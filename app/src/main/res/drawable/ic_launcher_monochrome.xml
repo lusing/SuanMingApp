@@ -4,16 +4,53 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- 单色(themed/monochrome)太极：整盘实色，阴鱼逗号与阳中阴眼镂空(evenOdd)，
-         阴中阳眼为实色点。阴阳与双鱼眼靠「实色/镂空」对比，不靠黑白，
-         故系统套任意主题色都不会糊成一坨，符合「阴在阳之内」。
-         镂空处透出 launcher 背景，实色处取主题色。 -->
+    <!-- 单色(themed)浑天仪：环圈 + 球心 + 横环/斜环 + 轴针 + 阶梯支座，
+         构图与栅格前景里的浑天仪一致（圆心 54,44.9，环半径 18.2）。 -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.7"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M35.8,44.9A18.2,18.2 0 1 0 72.2,44.9A18.2,18.2 0 1 0 35.8,44.9Z" />
+    <group
+        android:rotation="-24"
+        android:pivotX="54"
+        android:pivotY="44.9">
+        <path
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.4"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round"
+            android:pathData="M35.8,44.9A18.2,5.8 0 1 0 72.2,44.9A18.2,5.8 0 1 0 35.8,44.9Z" />
+    </group>
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.4"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M35.8,44.9A18.2,5.8 0 1 0 72.2,44.9A18.2,5.8 0 1 0 35.8,44.9Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M54,26.9L54,63.2" />
     <path
         android:fillColor="#FFFFFF"
-        android:fillType="evenOdd"
-        android:pathData="M20,54 a34,34 0 1,0 68,0 a34,34 0 1,0 -68,0 z M54,20 A34,34 0 0,1 54,88 A17,17 0 0,0 54,54 A17,17 0 0,1 54,20 Z M47.5,37 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 z" />
-    <!-- 阴中阳眼：实色点，落在镂空的阴鱼头内 -->
+        android:pathData="M51.7,30.9A2.3,2.3 0 1 0 56.3,30.9A2.3,2.3 0 1 0 51.7,30.9Z M51.7,58.7A2.3,2.3 0 1 0 56.3,58.7A2.3,2.3 0 1 0 51.7,58.7Z" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="1.3"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M33.2,44.9L74.8,44.9" />
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M47.5,71 a6.5,6.5 0 1,0 13,0 a6.5,6.5 0 1,0 -13,0 z" />
+        android:pathData="M31.4,44.9A1.8,1.8 0 1 0 35.0,44.9A1.8,1.8 0 1 0 31.4,44.9Z M73.0,44.9A1.8,1.8 0 1 0 76.6,44.9A1.8,1.8 0 1 0 73.0,44.9Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M45.3,44.9A8.7,8.7 0 1 0 62.7,44.9A8.7,8.7 0 1 0 45.3,44.9Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M50.6,63.0L57.4,63.0L58.2,65.0L49.8,65.0Z M48.6,65.0L59.4,65.0L60.6,67.6L47.4,67.6Z M45.8,67.6L62.2,67.6L63.8,70.4L44.2,70.4Z M42.4,70.4L65.6,70.4L67.6,73.4L40.4,73.4Z M37.6,73.4L70.4,73.4A1.0,1.0 0 1 71.4,74.4L71.4,75.2A1.0,1.0 0 1 70.4,76.2L37.6,76.2A1.0,1.0 0 1 36.6,75.2L36.6,74.4A1.0,1.0 0 1 37.6,73.4Z M40.2,76.2L43.8,76.2A1.2,1.2 0 0 1 45.0,77.4L45.0,77.8A1.2,1.2 0 0 1 43.8,79.0L40.2,79.0A1.2,1.2 0 0 1 39.0,77.8L39.0,77.4A1.2,1.2 0 0 1 40.2,76.2Z M64.2,76.2L67.8,76.2A1.2,1.2 0 0 1 69.0,77.4L69.0,77.8A1.2,1.2 0 0 1 67.8,79.0L64.2,79.0A1.2,1.2 0 0 1 63.0,77.8L63.0,77.4A1.2,1.2 0 0 1 64.2,76.2Z" />
 </vector>
