@@ -152,10 +152,7 @@ fun BaziDisplay(result: BaziResult, daYun: DaYunInfo?, gender: Gender, modifier:
                 }
             }
         }
-        // 盲派金镖门 · 专门分析模块（独立口径新引擎，置于老引擎之前便于双盘对照）
-        JinBiaoSection(result = JinBiaoCalculator.analyze(result, daYun, gender))
         // 以下为老引擎（传统综合）——带有事实的案例须以老引擎对照分析锚定
-        EngineDivider("以下为老引擎 · 传统综合分析（案例事实锚定口径）")
         cn.xulun.bazi.ui.components.ShiShenSection(result = shiShen)
         cn.xulun.bazi.ui.components.HangYeSection(result = cn.xulun.bazi.core.HangYeCalculator.analyze(result))
         cn.xulun.bazi.ui.components.XingGeSection(result = cn.xulun.bazi.core.XingGeCalculator.analyze(result), composite = cn.xulun.bazi.core.XingGeCalculator.analyzeComposite(result))
@@ -205,6 +202,9 @@ fun BaziDisplay(result: BaziResult, daYun: DaYunInfo?, gender: Gender, modifier:
             cn.xulun.bazi.model.Element.WATER -> ShuiQuYongSection(result = cn.xulun.bazi.core.ShuiQuYongCalculator.analyze(result))
             else -> {}
         }
+        // 盲派金镖门 · 专门分析模块（独立口径新引擎，置于老引擎之后便于双盘对照）
+        EngineDivider("以下为金镖门 · 盲派专门分析（独立口径新引擎）")
+        JinBiaoSection(result = JinBiaoCalculator.analyze(result, daYun, gender))
     }
 }
 
