@@ -541,4 +541,59 @@ class YunBoAnLiTest {
         println("[云博例七·老引擎·特殊格局] $teShu｜${teShu?.basis}")
         println("[云博例七·金镖门] 取用=${jb.quYongWay}｜弱极=${jb.ruoJi}｜${jb.ruoJiType}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}｜用神=${jb.yongShenElement}${jb.yongShenGod}")
     }
+
+    // ── 例八 · 癸丑 癸亥 癸丑 壬戌（第二章·地支作用·8 相刑节之例三——讲义原题「例3」；讲义原注十神：比 比 日元 劫） ──
+    // **师断：「丑戌为互刑均受伤，此命为从强格。」**——丑戌互刑之例；「从强格」为讲义首见之格局名（格局章未授）。
+    // 相刑之落地待行；本锚定先锁十神、季令旺衰、亢乘与三盘读数。
+    @Test
+    fun `例八 癸丑癸亥癸丑壬戌 丑戌为互刑均受伤 此命为从强格`() {
+        val bazi = chartOf(
+            HeavenlyStem.GUI, EarthlyBranch.CHOU,
+            HeavenlyStem.GUI, EarthlyBranch.HAI,
+            HeavenlyStem.GUI, EarthlyBranch.CHOU,
+            HeavenlyStem.REN, EarthlyBranch.XU,
+            fromYear = 1973, toYear = 1973,
+        )
+        println("[云博例八] 排盘 ${bazi.birthDateTime} ${bazi.fullBazi}")
+        val yb = YunBoCalculator.analyze(bazi, null, Gender.MALE)
+
+        // 讲义原注十神：比 比 日元 劫
+        assertEquals("比肩", tenGodOfStem(HeavenlyStem.GUI, bazi.yearPillar.stem).chinese)
+        assertEquals("比肩", tenGodOfStem(HeavenlyStem.GUI, bazi.monthPillar.stem).chinese)
+        assertEquals("劫财", tenGodOfStem(HeavenlyStem.GUI, bazi.hourPillar.stem).chinese)
+
+        // 云博已授部分：亥月水旺——水5字（癸癸癸壬亥）·旺，土3字（丑丑戌）·囚：亢乘·水旺得土（局中有土3字）亢而有制；
+        // 阴阳阳2阴6阴盛阳衰；四干皆水比和；旬空午未
+        assertEquals("月令亥·冬（水旺）", yb.wuXing.monthNote)
+        assertEquals(listOf(0 to "相", 0 to "死", 3 to "囚", 0 to "休", 5 to "旺"), yb.wuXing.items.map { it.count to it.state.chinese })
+        assertEquals("水旺得土", yb.wuXing.shiHeng.single().phrase)
+        assertEquals(cn.xulun.bazi.model.YunBoYinYangTai.YIN_SHENG_YANG_SHUAI, yb.yinYang.tai)
+        assertTrue(yb.ganGuanXi.all { g -> g.actions.single().contains("比和") })
+        assertEquals("日柱癸丑属甲辰旬——旬空寅卯", yb.xunKongNote)
+        assertEquals("局中之土：丑（湿土）、丑（湿土）、戌（干土）——干土者其中藏火，湿土则其中含水", yb.wuXing.tuNote)
+        // 引擎现读「亢而有制」——未计刑伤：师以丑戌互刑均受伤、土不任制，故断从强格（亢乘有制须看制神是否受伤——待落地）
+        assertTrue(yb.wuXing.shiHeng.single().detail.contains("局中有土（3字）制之，亢而有制"))
+
+        // ── 三盘互勘 ──
+        val old = YongShenCalculator.analyze(bazi)
+        val strength = StrengthEngine.analyze(bazi)
+        val teShu = TeShuGeJuCalculator.analyze(bazi)
+        val jb = JinBiaoCalculator.analyze(bazi, null, Gender.MALE)
+        // 老引擎：身强（扶7.53 对 耗2.05）；子平月劫格·格偏（无相无破）；特殊格局「土水池沼格，取土→水」（两气成象）；
+        // 金镖门：身强抑泄，清，用神七杀（土）——三盘皆取土为用，与师断「从强」（土互刑受伤不为用）不同向
+        assertTrue(
+            "老引擎身强·月劫格格偏·土水池沼格",
+            strength.verdict == cn.xulun.bazi.model.DayStrength.STRONG && old.strength == cn.xulun.bazi.model.DayStrength.STRONG &&
+                old.geJuName == "月劫格" && old.chengBai == cn.xulun.bazi.model.GeJuChengBai.PIAN &&
+                teShu?.kind == cn.xulun.bazi.model.TeShuKind.LIANG_QI && teShu.yongShen.first() == Element.EARTH,
+        )
+        assertEquals(cn.xulun.bazi.model.DayStrength.STRONG, jb.strength)
+        assertEquals(cn.xulun.bazi.model.JinBiaoQuYongWay.YI_SHEN, jb.quYongWay)
+
+        println("[云博例八·云博] ${yb.xunKongNote}｜${yb.yinYang.basis}｜${yb.wuXing.items.map { "${it.element.chinese}${it.count}字·${it.state.chinese}" }}｜${yb.wuXing.shiHeng.map { it.phrase to it.detail }}｜${yb.wuXing.tuNote}｜${yb.ganGuanXi.map { it.actions }}｜${yb.duanYu}")
+        println("[云博例八·老引擎·强弱] $strength")
+        println("[云博例八·老引擎·子平] ${old.geJuName}｜${old.chengBai}｜用神=${old.yongShen}｜相神=${old.xiangShen}｜${old.xiangShenRole}｜身${old.strength}")
+        println("[云博例八·老引擎·特殊格局] $teShu｜${teShu?.basis}")
+        println("[云博例八·金镖门] 取用=${jb.quYongWay}｜弱极=${jb.ruoJi}｜${jb.ruoJiType}｜旺极=${jb.wangJi}｜${jb.wangJiType}｜身${jb.strength}｜清浊=${jb.qingZhuo}｜用神=${jb.yongShenElement}${jb.yongShenGod}")
+    }
 }
