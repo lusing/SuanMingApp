@@ -92,6 +92,19 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
 
         Column(modifier = Modifier.padding(horizontal = 20.dp, vertical = 14.dp)) {
             Text(text = result.kouJing, fontSize = 11.sp, color = InkSecondary)
+            // 排盘口径注（第三章：子时为日的分界线——23 时后云博以次日之日柱论，与排盘引擎之夜子时不同）
+            if (result.paiPanNote.isNotEmpty()) {
+                Text(
+                    text = "排盘口径：${result.paiPanNote}",
+                    fontSize = 11.sp,
+                    color = InkPrimary,
+                    modifier = Modifier
+                        .padding(top = 6.dp)
+                        .fillMaxWidth()
+                        .background(WarnColor.copy(alpha = 0.14f), RoundedCornerShape(8.dp))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+            }
 
             // ── 日主之性（第二章·十天干） ──
             YunBoLabel("日主之性", Modifier.padding(top = 12.dp))

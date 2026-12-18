@@ -213,6 +213,8 @@ data class YunBoYun(
 data class YunBoResult(
     /** 口径说明（模块页眉展示） */
     val kouJing: String,
+    /** 排盘口径注（第三章·子时为日的分界线）：生于 23 时之后者云博以次日之日柱论——此注说明与排盘引擎之别；非此时段为空串 */
+    val paiPanNote: String,
     /** 日主之性 */
     val dayMaster: YunBoGanXing,
     val yinYang: YunBoYinYang,

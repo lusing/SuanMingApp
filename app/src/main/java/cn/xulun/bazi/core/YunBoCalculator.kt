@@ -33,7 +33,9 @@ import kotlin.math.roundToInt
 /**
  * 云博道家八字分析引擎。讲义存档见 `.yunbo-reference.md`
  * （已落地：第一章 阴阳五行——阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘；
- * 第二章 天干地支——十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行与干土湿土）。
+ * 第二章 天干地支——十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行与干土湿土·藏干；
+ * 第三章 推算八字——排盘口径（子时为日的分界线）；
+ * 第四章 排大运及流年、第五章 十神——十神五类之定义、生克、代表）。
  *
  * 口径总纲（第一章第一节·三）：「评判一个命局的好坏优劣，主要就是看其阴阳五行是否平衡」——
  * 本引擎只述阴阳之平衡消长、五行之旺衰与太过（反生为克／反克／亢乘）、天干之作用，
@@ -207,7 +209,8 @@ object YunBoCalculator {
     // ── 总入口 ──
 
     @Suppress("UNUSED_PARAMETER") // gender：格局／大运章待师传档后启用，先与老引擎、金镖门入口签名保持一致
-    fun analyze(bazi: BaziResult, daYun: DaYunInfo?, gender: Gender? = null): YunBoResult {
+    fun analyze(baziRaw: BaziResult, daYun: DaYunInfo?, gender: Gender? = null): YunBoResult {
+        val (bazi, paiPanNote) = ziShiRiJie(baziRaw)
         val yinYang = yinYangPart(bazi)
         val wuXing = wuXingPart(bazi)
         val byEl = wuXing.items.associateBy { it.element }
@@ -216,6 +219,7 @@ object YunBoCalculator {
         return YunBoResult(
             kouJing = "云博道家八字 · 阴阳五行平衡为纲——评判命局好坏优劣，主要看阴阳五行是否平衡；" +
                 "生中有克、克中有生，太过不及皆失其衡",
+            paiPanNote = paiPanNote,
             dayMaster = GAN_XING.getValue(bazi.dayPillar.stem),
             yinYang = yinYang,
             wuXing = wuXing,
@@ -228,16 +232,32 @@ object YunBoCalculator {
             yuns = yuns,
             duanYu = duanYu(yinYang, wuXing, ganGuanXi),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
-                "第二章 天干地支（十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行与干土湿土）。" +
+                "第二章 天干地支（十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行·干土湿土·藏干）、" +
+                "第三章 推算八字（六十花甲子·年月日时之排法——子时为日的分界线）、" +
+                "第四章 排大运及流年（阳年男阴年女顺排、逆排反是·三日为一年）、" +
+                "第五章 十神（十神定义·十神生克·十神代表）。" +
                 "基线参数（师未明示量化口径，以事实案例为准打补丁）：阴阳以八字本字计、藏干不计，" +
                 "阳占37.5%～62.5%为平衡、出带至25%／75%为阳盛阴衰／阴盛阳衰、越界为纯阳／纯阴；" +
                 "五行以天干＋地支本气计字数；太过＝字数≥3倍且季令不弱（母太过为反生为克、被克者太过为反克），" +
                 "当令一行≥5字为亢乘；天干作用以相邻二干论（隔干是否作用待师示）；" +
                 "相冲孰弱以原局＋所入运岁干支之字数较、同数以季令较；干生坐支而坐支当令＝干被旺化（据例三）。" +
-                "待师传档：合化条件其余各项、地支藏干与地支作用、格局用神、子女星、运断。" +
+                "待师传档：合化条件其余各项、地支作用之落地、格局用神、子女星、运断。" +
                 "师未授运断——大运只列阴阳消长、旺相休囚死、冲合之事实，不下吉凶。" +
                 "带有事实的案例须同时以老引擎（上方传统综合区块）对照分析。",
         )
+    }
+
+    /**
+     * 排盘口径（第三章·第二节（三）·2）：「一天是从交子时起至晚亥时末为今日，即子时为日的分界线」——23 时之后出生属次日。
+     * 排盘引擎 `BaziCalculator` 于 23 时作「夜子时」（日柱不进、时干以次日之干起子时）；云博依讲义以次日之日柱论，
+     * 时柱不变（本即以次日之干所起）。非 23 时者原样返回。返回（所用之盘， 口径注）。
+     */
+    private fun ziShiRiJie(bazi: BaziResult): Pair<BaziResult, String> {
+        if (bazi.birthDateTime.hour != 23) return bazi to ""
+        val nextDay = Pillar.fromCycleIndex(bazi.dayPillar.cycleIndex + 1)
+        return bazi.copy(dayPillar = nextDay) to
+            "生于 23 时之后——云博依讲义「子时为日的分界线」以次日论：日柱作${nextDay.fullName}" +
+            "（排盘引擎作夜子时、日柱不进，为${bazi.dayPillar.fullName}）"
     }
 
     // ── 第一章第一节 · 阴阳 ──
