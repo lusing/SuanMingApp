@@ -479,4 +479,66 @@ class YunBoAnLiTest {
         println("[云博例六·老引擎·特殊格局] $teShu｜${teShu?.basis}")
         println("[云博例六·金镖门] 取用=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜${jb.wangJiType}｜身${jb.strength}｜清浊=${jb.qingZhuo}｜用神=${jb.yongShenElement}${jb.yongShenGod}")
     }
+
+    // ── 例七 · 癸酉 丁巳 癸丑 戊午（第二章·地支作用·8 相刑节之例二——讲义原题「例2」；讲义原注十神：比 才 日元 官） ──
+    // **师断：「不论巳酉丑三合绊，只论酉巳互绊，丑土晦巳火，此命为身弱。」**
+    // 命局中年支酉、月支巳、日支丑三支齐备——师明示**命局之中不论三合绊**，只论巳酉互绊（半合：巳酉什么情况下皆互制）、丑土晦巳火。
+    // 地支作用待落地；本锚定先锁十神、月令旺衰、天干之冲合与三盘读数。
+    @Test
+    fun `例七 癸酉丁巳癸丑戊午 不论巳酉丑三合绊 只论酉巳互绊丑土晦巳火 此命为身弱`() {
+        val bazi = chartOf(
+            HeavenlyStem.GUI, EarthlyBranch.YOU,
+            HeavenlyStem.DING, EarthlyBranch.SI,
+            HeavenlyStem.GUI, EarthlyBranch.CHOU,
+            HeavenlyStem.WU, EarthlyBranch.WU,
+            fromYear = 1993, toYear = 1993,
+        )
+        println("[云博例七] 排盘 ${bazi.birthDateTime} ${bazi.fullBazi}")
+        val yb = YunBoCalculator.analyze(bazi, null, Gender.MALE)
+
+        // 讲义原注十神：比 才 日元 官
+        assertEquals("比肩", tenGodOfStem(HeavenlyStem.GUI, bazi.yearPillar.stem).chinese)
+        assertEquals("偏财", tenGodOfStem(HeavenlyStem.GUI, bazi.monthPillar.stem).chinese)
+        assertEquals("正官", tenGodOfStem(HeavenlyStem.GUI, bazi.hourPillar.stem).chinese)
+        // 年支酉、月支巳、日支丑——巳酉丑三支在局
+        assertEquals(listOf(EarthlyBranch.YOU, EarthlyBranch.SI, EarthlyBranch.CHOU), bazi.branches.take(3))
+
+        // 云博已授部分：月令巳·夏火旺——火3、土2（丑·湿土）、水2、金1、木0，未见太过；阴阳阳2阴6阴盛阳衰；
+        // 天干：月干丁—日干癸丁癸相冲（水2字·囚、火3字·旺——癸减力大，日主弱）；日干癸—时干戊戊癸相合互绊
+        assertEquals("月令巳·夏（火旺）", yb.wuXing.monthNote)
+        assertEquals(listOf(0 to "休", 3 to "旺", 2 to "相", 1 to "死", 2 to "囚"), yb.wuXing.items.map { it.count to it.state.chinese })
+        assertTrue(yb.wuXing.shiHeng.isEmpty())
+        assertEquals("局中之土：丑（湿土）——干土者其中藏火，湿土则其中含水", yb.wuXing.tuNote)
+        assertEquals(cn.xulun.bazi.model.YunBoYinYangTai.YIN_SHENG_YANG_SHUAI, yb.yinYang.tai)
+        assertEquals("丁癸相冲——相冲双方均减力，旺者减力小，弱者减力大（癸之水力弱，减力大）", yb.ganGuanXi[1].actions.first { it.contains("相冲") })
+        assertTrue(
+            yb.ganGuanXi[2].actions.contains("戊癸相合·合化火（五十之合）——命局相邻二干不以化论，相合为互绊"),
+        )
+        assertEquals("日柱癸丑属甲辰旬——旬空寅卯", yb.xunKongNote)
+
+        // ── 三盘互勘 ──
+        val old = YongShenCalculator.analyze(bazi)
+        val strength = StrengthEngine.analyze(bazi)
+        val teShu = TeShuGeJuCalculator.analyze(bazi)
+        val jb = JinBiaoCalculator.analyze(bazi, null, Gender.MALE)
+        // 老引擎：子平正官格成格——用神戊（正官）、相神丁（偏财），财生官，身弱——与师断「此命为身弱」同向；
+        //        强弱打分「中和」（扶2.00 对 耗2.38）；特殊格局判「从印格，取金」——与师断异（师以酉被巳互制）
+        assertTrue(
+            "老引擎子平：正官格成格，用神戊（正官）、相神丁（偏财），财生官，身弱",
+            old.geJuName == "正官格" && old.chengBai == cn.xulun.bazi.model.GeJuChengBai.CHENG &&
+                old.yongShen?.tenGod == cn.xulun.bazi.model.TenGod.ZHENG_GUAN && old.xiangShen?.tenGod == cn.xulun.bazi.model.TenGod.PIAN_CAI &&
+                old.xiangShenRole == "财生官" && old.strength == cn.xulun.bazi.model.DayStrength.WEAK,
+        )
+        assertEquals(cn.xulun.bazi.model.DayStrength.BALANCED, strength.verdict)
+        assertTrue("老引擎特殊格局：从印格取金——与师断异", teShu != null && teShu.name.contains("从印") && teShu.yongShen.first() == Element.METAL)
+        // 金镖门：气象调候·遇暖而发，身弱，满盘浊气，用神比肩（水）
+        assertEquals(cn.xulun.bazi.model.JinBiaoQuYongWay.TIAO_HOU, jb.quYongWay)
+        assertEquals(cn.xulun.bazi.model.DayStrength.WEAK, jb.strength)
+
+        println("[云博例七·云博] ${yb.xunKongNote}｜${yb.yinYang.basis}｜${yb.wuXing.items.map { "${it.element.chinese}${it.count}字·${it.state.chinese}" }}｜${yb.ganGuanXi.map { it.actions }}｜旺化：${yb.huaNotes}｜${yb.duanYu}")
+        println("[云博例七·老引擎·强弱] $strength")
+        println("[云博例七·老引擎·子平] ${old.geJuName}｜${old.chengBai}｜用神=${old.yongShen}｜相神=${old.xiangShen}｜${old.xiangShenRole}｜身${old.strength}")
+        println("[云博例七·老引擎·特殊格局] $teShu｜${teShu?.basis}")
+        println("[云博例七·金镖门] 取用=${jb.quYongWay}｜弱极=${jb.ruoJi}｜${jb.ruoJiType}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}｜用神=${jb.yongShenElement}${jb.yongShenGod}")
+    }
 }
