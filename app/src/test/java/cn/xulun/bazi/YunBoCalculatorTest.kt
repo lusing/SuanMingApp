@@ -9,14 +9,18 @@ import cn.xulun.bazi.model.Element
 import cn.xulun.bazi.model.HeavenlyStem
 import cn.xulun.bazi.model.LiuNian
 import cn.xulun.bazi.model.Pillar
+import cn.xulun.bazi.model.TenGod
 import cn.xulun.bazi.model.WangXiang
 import cn.xulun.bazi.model.WuJi
 import cn.xulun.bazi.model.YinYang
 import cn.xulun.bazi.model.YunBoGanXing
 import cn.xulun.bazi.model.YunBoResult
 import cn.xulun.bazi.model.YunBoShiHengType
+import cn.xulun.bazi.model.YunBoShiShenLei
 import cn.xulun.bazi.model.YunBoYinYangTai
 import cn.xulun.bazi.model.YunBoYunShi
+import cn.xulun.bazi.model.branchHiddenStems
+import cn.xulun.bazi.model.tenGodOfStem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -565,6 +569,100 @@ class YunBoCalculatorTest {
     fun `四支类象 身体与脏腑`() {
         val r = YunBoCalculator.analyze(chart("壬午", "乙巳", "癸未", "壬戌"), null)
         assertEquals(listOf("年支午：眼·小肠", "月支巳：面、咽喉·心", "日支未：脊梁·脾", "时支戌：命门、足·胃"), r.zhiLeiXiang)
+    }
+
+    // ── 第二章 · 十、地支藏干 ──
+
+    @Test
+    fun `地支藏干 十二支所藏与讲义逐支相符`() {
+        // 子中藏癸水／丑中藏己土辛金癸水／寅中藏甲木丙火戊土／卯中藏乙木／辰中藏戊土癸水乙木／巳中藏丙火庚金戊土／
+        // 午中藏己土丁火／未中藏丁火己土乙木／申中藏庚金戊土壬水／酉中藏辛金／戌中藏戊土丁火辛金／亥中藏甲木壬水
+        // （讲义列干之序与通例本气序不同处，待师示——此处只核集合）
+        val lecture = mapOf(
+            "子" to "癸", "丑" to "己辛癸", "寅" to "甲丙戊", "卯" to "乙", "辰" to "戊癸乙", "巳" to "丙庚戊",
+            "午" to "己丁", "未" to "丁己乙", "申" to "庚戊壬", "酉" to "辛", "戌" to "戊丁辛", "亥" to "甲壬",
+        )
+        assertEquals("十二支俱全", EarthlyBranch.entries.map { it.chinese }.toSet(), lecture.keys)
+        EarthlyBranch.entries.forEach { br ->
+            assertEquals(
+                "${br.chinese}中所藏",
+                lecture.getValue(br.chinese).toCharArray().sorted().joinToString(""),
+                branchHiddenStems.getValue(br).map { it.chinese }.sorted().joinToString(""),
+            )
+        }
+    }
+
+    // ── 第五章 · 十神 ──
+
+    @Test
+    fun `十神 日干代表自身 以五行生克与阴阳同异定十种 照讲义`() {
+        // 以壬水日主为例：我克者为财（正财异性、偏财同性）／克我者为官（正官异性、偏官同性）／
+        // 我生者为食伤（伤官异性、食神同性）／生我者为印绶（正印异性、偏印同性）／同我者为比劫（劫财异性、比肩同性）
+        val dm = HeavenlyStem.REN
+        assertEquals(TenGod.BI_JIAN, tenGodOfStem(dm, HeavenlyStem.REN))
+        assertEquals(TenGod.JIE_CAI, tenGodOfStem(dm, HeavenlyStem.GUI))
+        assertEquals(TenGod.SHI_SHEN, tenGodOfStem(dm, HeavenlyStem.JIA))
+        assertEquals(TenGod.SHANG_GUAN, tenGodOfStem(dm, HeavenlyStem.YI))
+        assertEquals(TenGod.PIAN_CAI, tenGodOfStem(dm, HeavenlyStem.BING))
+        assertEquals(TenGod.ZHENG_CAI, tenGodOfStem(dm, HeavenlyStem.DING))
+        assertEquals(TenGod.QI_SHA, tenGodOfStem(dm, HeavenlyStem.WU))
+        assertEquals(TenGod.ZHENG_GUAN, tenGodOfStem(dm, HeavenlyStem.JI))
+        assertEquals(TenGod.PIAN_YIN, tenGodOfStem(dm, HeavenlyStem.GENG))
+        assertEquals(TenGod.ZHENG_YIN, tenGodOfStem(dm, HeavenlyStem.XIN))
+        // 十种各自之阴阳同异：正者皆异性、偏者皆同性（比劫反是——比肩同性、劫财异性）
+        HeavenlyStem.entries.forEach { other ->
+            val same = other.yang == dm.yang
+            when (val g = tenGodOfStem(dm, other)) {
+                TenGod.ZHENG_CAI, TenGod.ZHENG_GUAN, TenGod.SHANG_GUAN, TenGod.ZHENG_YIN -> assertEquals("$g 异性", false, same)
+                TenGod.PIAN_CAI, TenGod.QI_SHA, TenGod.SHI_SHEN, TenGod.PIAN_YIN, TenGod.BI_JIAN -> assertEquals("$g 同性", true, same)
+                TenGod.JIE_CAI -> assertEquals("劫财 异性", false, same)
+            }
+        }
+    }
+
+    @Test
+    fun `十神五类生克 官杀生印枭…官杀克比劫… 与五行生克全同`() {
+        // 相生：官杀生印枭，印枭生日主劫比，日主劫比生伤食，伤食生正偏财，正偏财生官杀
+        assertEquals(YunBoShiShenLei.YIN_XIAO, YunBoShiShenLei.GUAN_SHA.sheng)
+        assertEquals(YunBoShiShenLei.BI_JIE, YunBoShiShenLei.YIN_XIAO.sheng)
+        assertEquals(YunBoShiShenLei.SHI_SHANG, YunBoShiShenLei.BI_JIE.sheng)
+        assertEquals(YunBoShiShenLei.CAI, YunBoShiShenLei.SHI_SHANG.sheng)
+        assertEquals(YunBoShiShenLei.GUAN_SHA, YunBoShiShenLei.CAI.sheng)
+        // 相克：官杀克日主比劫，日主比劫克正偏财，正偏财克印枭，印枭克伤食，伤食克官杀
+        assertEquals(YunBoShiShenLei.BI_JIE, YunBoShiShenLei.GUAN_SHA.ke)
+        assertEquals(YunBoShiShenLei.CAI, YunBoShiShenLei.BI_JIE.ke)
+        assertEquals(YunBoShiShenLei.YIN_XIAO, YunBoShiShenLei.CAI.ke)
+        assertEquals(YunBoShiShenLei.SHI_SHANG, YunBoShiShenLei.YIN_XIAO.ke)
+        assertEquals(YunBoShiShenLei.GUAN_SHA, YunBoShiShenLei.SHI_SHANG.ke)
+        // 以任一日主五行逐类核：十神五类之生克＝五行之生克
+        Element.entries.forEach { dayEl ->
+            assertEquals("同我者比劫", YunBoShiShenLei.BI_JIE, YunBoCalculator.shiShenLeiOf(dayEl, dayEl))
+            Element.entries.forEach { el ->
+                val lei = YunBoCalculator.shiShenLeiOf(dayEl, el)
+                assertEquals("$dayEl 之${lei.chinese}所生", lei.sheng, YunBoCalculator.shiShenLeiOf(dayEl, el.generates))
+                assertEquals("$dayEl 之${lei.chinese}所克", lei.ke, YunBoCalculator.shiShenLeiOf(dayEl, el.controls))
+            }
+        }
+    }
+
+    @Test
+    fun `十神代表 照录讲义`() {
+        // 官杀：测人社会活动能力，官运，工作，与领导关系，官司，牢狱皆看官杀，女测夫看官杀。
+        assertEquals(
+            listOf("社会活动能力", "官运", "工作", "与领导关系", "官司", "牢狱", "夫（女命）"),
+            YunBoShiShenLei.GUAN_SHA.daiBiao,
+        )
+        // 印枭：测人智力、母亲、姨妈、文凭、文书、车、房子、心地善恶等都看印枭。
+        assertEquals(
+            listOf("智力", "母亲", "姨妈", "文凭", "文书", "车", "房子", "心地善恶"),
+            YunBoShiShenLei.YIN_XIAO.daiBiao,
+        )
+        // 伤食：测子女，口才，身体灵活性，艺术天份看伤食。
+        assertEquals(listOf("子女", "口才", "身体灵活性", "艺术天份"), YunBoShiShenLei.SHI_SHANG.daiBiao)
+        // 比劫：测兄弟姐妹，同事，领导，义气看比劫。
+        assertEquals(listOf("兄弟姐妹", "同事", "领导", "义气"), YunBoShiShenLei.BI_JIE.daiBiao)
+        // 财：测父亲看偏才，男测妻，财富，勤快看财星。
+        assertEquals(listOf("父亲（看偏才）", "妻（男命）", "财富", "勤快"), YunBoShiShenLei.CAI.daiBiao)
     }
 
     @Test

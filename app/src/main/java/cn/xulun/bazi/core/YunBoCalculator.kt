@@ -18,6 +18,7 @@ import cn.xulun.bazi.model.YunBoGanGuanXi
 import cn.xulun.bazi.model.YunBoGanXing
 import cn.xulun.bazi.model.YunBoResult
 import cn.xulun.bazi.model.YunBoShiHeng
+import cn.xulun.bazi.model.YunBoShiShenLei
 import cn.xulun.bazi.model.YunBoShiHengType
 import cn.xulun.bazi.model.YunBoWuXing
 import cn.xulun.bazi.model.YunBoWuXingItem
@@ -179,6 +180,15 @@ object YunBoCalculator {
             p < PING_HENG_LOW -> YunBoYinYangTai.YIN_SHENG_YANG_SHUAI
             else -> YunBoYinYangTai.PING_HENG
         }
+    }
+
+    /** 五行 [el] 对日主 [dayEl] 所属之十神五类（第五章·十神）：克我者官杀、生我者印枭、同我者比劫、我生者食伤、我克者财 */
+    fun shiShenLeiOf(dayEl: Element, el: Element): YunBoShiShenLei = when {
+        el == dayEl -> YunBoShiShenLei.BI_JIE
+        dayEl.generates == el -> YunBoShiShenLei.SHI_SHANG
+        dayEl.controls == el -> YunBoShiShenLei.CAI
+        el.generates == dayEl -> YunBoShiShenLei.YIN_XIAO
+        else -> YunBoShiShenLei.GUAN_SHA
     }
 
     /** 太过之门一：前者之数≥此倍×后者之数 */

@@ -64,6 +64,25 @@ data class YunBoZi(
     val element: Element,
 )
 
+/**
+ * 十神五类（第五章·十神）：以日干代表自身，按五行生克分——克我者官杀、生我者印枭、同我者比劫、我生者食伤、我克者财。
+ * 枚举之序即相生之序：官杀→印枭→比劫→食伤→财→官杀；相克为隔二：官杀→比劫→财→印枭→食伤→官杀。
+ * [daiBiao]＝十神代表（第五章·十神代表，照录）。
+ */
+enum class YunBoShiShenLei(val chinese: String, val daiBiao: List<String>) {
+    GUAN_SHA("官杀", listOf("社会活动能力", "官运", "工作", "与领导关系", "官司", "牢狱", "夫（女命）")),
+    YIN_XIAO("印枭", listOf("智力", "母亲", "姨妈", "文凭", "文书", "车", "房子", "心地善恶")),
+    BI_JIE("比劫", listOf("兄弟姐妹", "同事", "领导", "义气")),
+    SHI_SHANG("食伤", listOf("子女", "口才", "身体灵活性", "艺术天份")),
+    CAI("财", listOf("父亲（看偏才）", "妻（男命）", "财富", "勤快"));
+
+    /** 我生之类（官杀生印枭、印枭生日主劫比、日主劫比生伤食、伤食生正偏财、正偏财生官杀） */
+    val sheng: YunBoShiShenLei get() = entries[(ordinal + 1) % 5]
+
+    /** 我克之类（官杀克日主比劫、日主比劫克正偏财、正偏财克印枭、印枭克伤食、伤食克官杀） */
+    val ke: YunBoShiShenLei get() = entries[(ordinal + 2) % 5]
+}
+
 /** 阴阳判读（第一章第一节） */
 data class YunBoYinYang(
     val yang: Int,
