@@ -30,6 +30,7 @@ import cn.xulun.bazi.core.TiaoHouCalculator
 import cn.xulun.bazi.core.WealthCalculator
 import cn.xulun.bazi.core.YongShenCalculator
 import cn.xulun.bazi.core.WuXingFlowCalculator
+import cn.xulun.bazi.core.YunBoCalculator
 import cn.xulun.bazi.model.BaziResult
 import cn.xulun.bazi.model.DaYunInfo
 import cn.xulun.bazi.model.Gender
@@ -61,6 +62,7 @@ import cn.xulun.bazi.ui.components.ShuiQuYongSection
 import cn.xulun.bazi.ui.components.TuQuYongSection
 import cn.xulun.bazi.ui.components.WuXingFlowSection
 import cn.xulun.bazi.ui.components.YongShenSection
+import cn.xulun.bazi.ui.components.YunBoSection
 import cn.xulun.bazi.ui.theme.CreamSurface
 import cn.xulun.bazi.ui.theme.elementColor
 
@@ -205,6 +207,9 @@ fun BaziDisplay(result: BaziResult, daYun: DaYunInfo?, gender: Gender, modifier:
         // 盲派金镖门 · 专门分析模块（独立口径新引擎，置于老引擎之后便于双盘对照）
         EngineDivider("以下为金镖门 · 盲派专门分析（独立口径新引擎）")
         JinBiaoSection(result = JinBiaoCalculator.analyze(result, daYun, gender))
+        // 云博道家八字 · 专门分析模块（独立口径新引擎，置于页面最末——老引擎在前、金镖门次之、云博殿后）
+        EngineDivider("以下为云博道家八字 · 专门分析（独立口径新引擎）")
+        YunBoSection(result = YunBoCalculator.analyze(result, daYun, gender))
     }
 }
 
