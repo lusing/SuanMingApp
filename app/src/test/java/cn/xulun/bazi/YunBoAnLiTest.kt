@@ -894,7 +894,7 @@ class YunBoAnLiTest {
         // 「辰土在局中即论土又论水」；八字纯阳；申月金旺——土4·休、金2·旺、木1·死、火1·囚、水0·相；
         // 天干：年干庚—月干甲甲庚相冲（甲之木力弱减力大）、庚克甲·力大；月干甲—日干戊甲克戊·力大（杀克身）；日时干戊戊比和
         assertEquals("", yb.wangShuaiNote)
-        assertEquals(listOf("日支辰——辰土在局中即论土又论水（辰为湿土、水之墓）"), yb.muKuNotes)
+        assertEquals(listOf("日支辰——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；辰又即论土又论水；在大运流年上有时亦会帮助戊己土"), yb.muKuNotes)
         assertEquals(cn.xulun.bazi.model.YunBoYinYangTai.YANG_JI, yb.yinYang.tai)
         assertEquals(listOf(1 to "死", 1 to "囚", 4 to "休", 2 to "旺", 0 to "相"), yb.wuXing.items.map { it.count to it.state.chinese })
         // 木1字（甲）克土4字·休——被克者三倍于克者而季令不弱：反克·土重木折
@@ -925,5 +925,68 @@ class YunBoAnLiTest {
         println("[云博例十三·老引擎·子平] ${old.geJuName}｜${old.chengBai}｜用神=${old.yongShen}｜相神=${old.xiangShen}｜${old.xiangShenRole}｜身${old.strength}")
         println("[云博例十三·老引擎·特殊格局] $teShu｜${teShu?.basis}")
         println("[云博例十三·金镖门] 取用=${jb.quYongWay}｜弱极=${jb.ruoJi}｜${jb.ruoJiType}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}｜用神=${jb.yongShenElement}${jb.yongShenGod}")
+    }
+
+    // ── 例十四 · 乾 戊寅 丁巳 戊辰 乙卯（第六章·4 辰丑土之例一——讲义原题「例1：乾」；讲义原注十神：比 印 日元 官；（戌亥空）（身旺用财官伤）） ──
+    // **师断：「戊土日元生于巳月旺，年支寅木又生月令巳火，戊土日元旺。辰土坐下不帮日元戊土泄身为用，
+    //   辰土之中藏水晦巳火，辰土亦为戊土之偏财，此命有外遇。」**
+    @Test
+    fun `例十四 乾 戊寅丁巳戊辰乙卯 戊土日元生于巳月旺 辰土坐下不帮日元 此命有外遇`() {
+        val bazi = chartOf(
+            HeavenlyStem.WU, EarthlyBranch.YIN,
+            HeavenlyStem.DING, EarthlyBranch.SI,
+            HeavenlyStem.WU, EarthlyBranch.CHEN,
+            HeavenlyStem.YI, EarthlyBranch.MAO,
+            fromYear = 1998, toYear = 1998,
+        )
+        val daYun = DaYunCalculator.compute(bazi, Gender.MALE)
+        println("[云博例十四] 排盘 ${bazi.birthDateTime} ${bazi.fullBazi}｜${daYun.qiYunText}｜${daYun.yuns.take(3).map { "${it.pillar.fullName}(${it.startYear})" }}")
+        val yb = YunBoCalculator.analyze(bazi, daYun, Gender.MALE)
+
+        // 讲义原注十神：比 印 日元 官；（戌亥空）
+        assertEquals("比肩", tenGodOfStem(HeavenlyStem.WU, bazi.yearPillar.stem).chinese)
+        assertEquals("正印", tenGodOfStem(HeavenlyStem.WU, bazi.monthPillar.stem).chinese)
+        assertEquals("正官", tenGodOfStem(HeavenlyStem.WU, bazi.hourPillar.stem).chinese)
+        assertEquals("日柱戊辰属甲子旬——旬空戌亥", yb.xunKongNote)
+
+        // 云博已授部分：巳月火旺——日主戊土于季令为「相」（「生于巳月旺」之法待授，引擎出推读身旺——与师断同向）；
+        // 年支寅生月支巳（地支相生待落地）；辰丑土不帮扶戊己土——「辰土坐下不帮日元戊土」；阴阳阳4阴4平衡
+        assertEquals("", yb.wangShuaiNote)
+        assertTrue(yb.tuiDuNote.endsWith("→ 推读身旺"))
+        assertEquals(
+            listOf("日支辰——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；辰又即论土又论水；在大运流年上有时亦会帮助戊己土"),
+            yb.muKuNotes,
+        )
+        assertEquals(4, yb.yinYang.yang)
+        assertEquals(4, yb.yinYang.yin)
+        assertEquals(listOf(3 to "休", 2 to "旺", 3 to "相", 0 to "死", 0 to "囚"), yb.wuXing.items.map { it.count to it.state.chinese })
+        assertTrue(yb.wuXing.shiHeng.isEmpty())
+        assertEquals(listOf("丁生戊·力小（异性相生力小）"), yb.ganGuanXi[0].actions)
+        assertEquals(listOf("丁生戊·力小（异性相生力小）"), yb.ganGuanXi[1].actions)
+        assertEquals(listOf("乙克戊·力小（异性相克力小）"), yb.ganGuanXi[2].actions)
+        // 辰中所藏癸水——对戊为正财（师曰「辰土亦为戊土之偏财」，以财论）
+        assertEquals("正财", tenGodOfStem(HeavenlyStem.WU, HeavenlyStem.GUI).chinese)
+        println("[云博例十四·云博] ${yb.yinYang.basis}｜${yb.wuXing.items.map { "${it.element.chinese}${it.count}字·${it.state.chinese}" }}｜${yb.wuXing.tuNote}｜${yb.ganGuanXi.map { it.actions }}｜${yb.tuiDuNote}｜${yb.muKuNotes}｜${yb.duanYu}")
+
+        val old = YongShenCalculator.analyze(bazi)
+        val strength = StrengthEngine.analyze(bazi)
+        val teShu = TeShuGeJuCalculator.analyze(bazi)
+        val jb = JinBiaoCalculator.analyze(bazi, daYun, Gender.MALE)
+        // 三盘同向：老引擎强弱「身强」（扶5.88 对 耗0.46）；子平偏印格成格——用神丙（偏印·月支本气）、相神乙（正官），杀印相生，身强；
+        //            特殊格局「木火土三气成象」；金镖门「身旺官弱·用官配财，身强，半浊半清，用神正官（木）」——皆与师断「戊土日元旺」同向
+        assertEquals(cn.xulun.bazi.model.DayStrength.STRONG, strength.verdict)
+        assertTrue(
+            "老引擎子平：偏印格成格，用神丙（偏印）、相神乙（正官），杀印相生，身强",
+            old.geJuName == "偏印格" && old.chengBai == cn.xulun.bazi.model.GeJuChengBai.CHENG &&
+                old.yongShen?.tenGod == cn.xulun.bazi.model.TenGod.PIAN_YIN && old.xiangShen?.tenGod == cn.xulun.bazi.model.TenGod.ZHENG_GUAN &&
+                old.xiangShenRole == "杀印相生" && old.strength == cn.xulun.bazi.model.DayStrength.STRONG,
+        )
+        assertTrue(teShu?.kind == cn.xulun.bazi.model.TeShuKind.SAN_QI)
+        assertEquals(cn.xulun.bazi.model.JinBiaoQuYongWay.PEI_CAI, jb.quYongWay)
+        assertEquals(cn.xulun.bazi.model.DayStrength.STRONG, jb.strength)
+        println("[云博例十四·老引擎·强弱] $strength")
+        println("[云博例十四·老引擎·子平] ${old.geJuName}｜${old.chengBai}｜用神=${old.yongShen}｜相神=${old.xiangShen}｜${old.xiangShenRole}｜身${old.strength}")
+        println("[云博例十四·老引擎·特殊格局] $teShu｜${teShu?.basis}")
+        println("[云博例十四·金镖门] 取用=${jb.quYongWay}｜弱极=${jb.ruoJi}｜${jb.ruoJiType}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}｜用神=${jb.yongShenElement}${jb.yongShenGod}")
     }
 }

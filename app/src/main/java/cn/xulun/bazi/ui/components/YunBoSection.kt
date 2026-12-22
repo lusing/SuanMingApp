@@ -132,15 +132,21 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 1.dp),
             )
 
-            // ── 日主旺衰（第六章·已授：阳干生于墓月皆以弱论／坐支墓为通根） ──
+            // ── 日主旺衰（第六章·已授：阳干生于墓月皆以弱论／坐支墓为通根；其余为推读——非师授） ──
             YunBoLabel("日主旺衰", Modifier.padding(top = 12.dp))
             if (result.wangShuaiNote.isNotEmpty()) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     NeutralBadge(if (result.wangShuaiNote.startsWith("阳干生于墓月")) "身弱" else "通根")
                     Text(text = "　${result.wangShuaiNote}", fontSize = 11.sp, color = InkSecondary)
                 }
-            } else {
-                Text(text = "不属「阳干生于墓月」「坐支墓通根」之例——旺衰余法待师传", fontSize = 11.sp, color = InkMuted)
+            }
+            if (result.tuiDuNote.isNotEmpty()) {
+                Text(
+                    text = "· ${result.tuiDuNote}",
+                    fontSize = 11.sp,
+                    color = InkMuted,
+                    modifier = Modifier.padding(top = if (result.wangShuaiNote.isNotEmpty()) 3.dp else 0.dp),
+                )
             }
 
             // ── 四墓库之论（第六章·已授：甲乙木见辰戌丑未均论财／戊己土见辰即论土又论水） ──

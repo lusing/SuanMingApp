@@ -704,20 +704,81 @@ class YunBoCalculatorTest {
         assertEquals("阳干生于墓月皆以弱论——戊土生戌月（土之墓），月令为墓说明此干的状态为弱：日主弱", note("戊戌", "戊戌"))
         // 坐支非墓者不注（戊辰、丙午、壬寅）
         listOf("戊辰", "丙午", "壬寅", "甲子", "庚申").forEach { assertEquals("$it 之日", "", note(it, "甲申")) }
-        // 小结随之为「坐支墓通根」
+        // 小结随之为「坐支墓通根」＋推读
         assertTrue(
-            YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).duanYu.startsWith("日主：坐支墓通根，对日元有帮扶作用。阴阳："),
+            YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).duanYu.startsWith("日主：坐支墓通根，对日元有帮扶作用；推读身弱"),
         )
     }
 
     @Test
-    fun `土日主见辰 在局中即论土又论水`() {
-        // 例十三同盘 庚戌 甲申 戊辰 戊午：「其中辰土在局中即论土又论水」
+    fun `土日主见辰丑 命局中不帮扶戊己土 启水论财启土论比劫`() {
+        // 第六章·4：「辰丑土在命局中不帮扶戊己土……但在大运流年上有时也会帮助戊己土。辰丑土见戊己土日元启水作用时论财，
+        //            启土作用时论比劫，视命局而定。」；第六章·3：「辰土在局中即论土又论水」
         assertEquals(
-            listOf("日支辰——辰土在局中即论土又论水（辰为湿土、水之墓）"),
+            listOf(
+                "日支辰——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；" +
+                    "辰又即论土又论水；在大运流年上有时亦会帮助戊己土",
+            ),
             YunBoCalculator.analyze(chart("庚戌", "甲申", "戊辰", "戊午"), null).muKuNotes,
         )
+        // 己丑日主见丑不见辰——不注「辰又即论土又论水」；见戌未（干土）者不属此条
+        assertEquals(
+            listOf("日支丑——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；在大运流年上有时亦会帮助戊己土"),
+            YunBoCalculator.analyze(chart("庚戌", "甲申", "己丑", "戊午"), null).muKuNotes,
+        )
         assertTrue(YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).muKuNotes.isEmpty())
+    }
+
+    // ── 旺衰推读（非师授——据已授诸例归纳） ──
+
+    @Test
+    fun `旺衰推读 月令旺相者旺 休囚死者弱 已授十四例师断逐一相符`() {
+        // 非师授：已授诸例中师断之旺弱，与日主于月令之旺相休囚死逐一相符（阳干墓月者另有明文）
+        val cases = listOf(
+            // 例一 甲子丁卯壬寅癸卯：壬生卯月·休——师断从弱格
+            Triple("甲子 丁卯 壬寅 癸卯", "休", "身弱"),
+            // 例二 辛未戊戌丙辰戊子：丙生戌月·休——从弱；又是阳干墓月，明文判弱（推读不出）
+            Triple("辛未 戊戌 丙辰 戊子", "休", null),
+            // 例三 壬午乙巳癸未壬戌：癸生巳月·囚——从弱格
+            Triple("壬午 乙巳 癸未 壬戌", "囚", "身弱"),
+            // 例四 戊午甲寅庚子丁丑：庚生寅月·囚——从弱格
+            Triple("戊午 甲寅 庚子 丁丑", "囚", "身弱"),
+            // 例五 丙午庚寅癸亥乙卯：癸生寅月·休——从弱格
+            Triple("丙午 庚寅 癸亥 乙卯", "休", "身弱"),
+            // 例六 甲寅己巳丙子庚寅：丙生巳月·旺——此命身旺
+            Triple("甲寅 己巳 丙子 庚寅", "旺", "身旺"),
+            // 例七 癸酉丁巳癸丑戊午：癸生巳月·囚——此命为身弱
+            Triple("癸酉 丁巳 癸丑 戊午", "囚", "身弱"),
+            // 例八 癸丑癸亥癸丑壬戌：癸生亥月·旺——从强格
+            Triple("癸丑 癸亥 癸丑 壬戌", "旺", "身旺"),
+            // 例九 庚寅甲申戊辰丁巳：戊生申月·休——从弱格
+            Triple("庚寅 甲申 戊辰 丁巳", "休", "身弱"),
+            // 例十 辛亥庚寅乙未己卯：乙生寅月·旺——从旺格
+            Triple("辛亥 庚寅 乙未 己卯", "旺", "身旺"),
+            // 例十一 戊申壬戌戊午甲寅：戊生戌月·旺——墓月明文判弱（推读不出）
+            Triple("戊申 壬戌 戊午 甲寅", "旺", null),
+            // 例十二 辛未戊戌丙辰戊子：同例二（墓月明文判弱）
+            // 例十三 庚戌甲申戊辰戊午：戊生申月·休——戊土日元生于申月弱
+            Triple("庚戌 甲申 戊辰 戊午", "休", "身弱"),
+            // 例十四 戊寅丁巳戊辰乙卯：戊生巳月·相——戊土日元旺
+            Triple("戊寅 丁巳 戊辰 乙卯", "相", "身旺"),
+        )
+        cases.forEach { (name, state, tui) ->
+            val p = name.split(" ")
+            val r = YunBoCalculator.analyze(chart(p[0], p[1], p[2], p[3]), null)
+            assertEquals("$name 之日主于月令", state, r.wuXing.items.first { it.element == r.dayMaster.element }.state.chinese)
+            if (tui == null) {
+                assertTrue("$name 已有明文之判", r.wangShuaiNote.startsWith("阳干生于墓月") && r.tuiDuNote.isEmpty())
+            } else {
+                assertEquals("$name", "", r.wangShuaiNote)
+                assertTrue("$name 之推读须为${tui}：${r.tuiDuNote}", r.tuiDuNote.endsWith("→ 推读$tui"))
+            }
+        }
+        // 例十四之推读全文
+        assertEquals(
+            "推读（旺衰通法师未授，据已授诸例归纳）：日主戊土于巳月为「相」——月令旺相者例证皆旺、休囚死者皆弱 → 推读身旺",
+            YunBoCalculator.analyze(chart("戊寅", "丁巳", "戊辰", "乙卯"), null).tuiDuNote,
+        )
     }
 
     @Test
@@ -767,7 +828,10 @@ class YunBoCalculatorTest {
     @Test
     fun `小结 只述阴阳五行之太过 不作格局用神运断`() {
         val r = YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null)
-        assertTrue(r.duanYu, r.duanYu.startsWith("阴阳：阳4阴4——阴阳平衡。五行：月令卯·春（木旺），木最多（4字·旺）；太过：反生为克·木多火塞。天干：丁壬相合。"))
+        assertTrue(
+            r.duanYu,
+            r.duanYu.startsWith("日主：推读身弱。阴阳：阳4阴4——阴阳平衡。五行：月令卯·春（木旺），木最多（4字·旺）；太过：反生为克·木多火塞。天干：丁壬相合。"),
+        )
         assertTrue(r.note, r.note.contains("师未授运断") && r.note.contains("待师传档"))
     }
 }
