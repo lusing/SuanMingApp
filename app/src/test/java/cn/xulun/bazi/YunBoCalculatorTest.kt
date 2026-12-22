@@ -675,6 +675,52 @@ class YunBoCalculatorTest {
     }
 
     @Test
+    fun `坐支墓为通根 丙戌 戊戌 壬辰 墓库不在月令而现于坐支`() {
+        // 「丙火、戊土、壬水见坐支墓为通根。即是丙戌，戊戌，壬辰。」「阳干的墓库不在月令时，而出现在坐支时是日元的根，
+        //   对日元有帮扶作用。」——甲无甲未、庚无庚丑之柱，故唯此三者
+        val pillars = (0..59).map { Pillar.fromCycleIndex(it) }
+        assertEquals(
+            setOf("丙戌", "戊戌", "壬辰"),
+            pillars.filter { it.stem.yang && it.branch == YunBoCalculator.muKuOf(it.stem.element) }.map { it.fullName }.toSet(),
+        )
+        assertEquals(3, pillars.count { it.stem.yang && it.branch == YunBoCalculator.muKuOf(it.stem.element) })
+        fun note(day: String, month: String): String {
+            val r = YunBoCalculator.analyze(chart("庚戌", month, day, "戊午"), null)
+            return r.wangShuaiNote
+        }
+        assertEquals(
+            "阳干之墓库不在月令而出现在坐支——丙坐戌（火之墓）为通根，是日元的根，对日元有帮扶作用",
+            note("丙戌", "甲申"),
+        )
+        assertEquals(
+            "阳干之墓库不在月令而出现在坐支——戊坐戌（土之墓）为通根，是日元的根，对日元有帮扶作用",
+            note("戊戌", "甲申"),
+        )
+        assertEquals(
+            "阳干之墓库不在月令而出现在坐支——壬坐辰（水之墓）为通根，是日元的根，对日元有帮扶作用",
+            note("壬辰", "甲申"),
+        )
+        // 墓库在月令者从「墓月弱」——戊戌日生戌月：弱；通根之注不出
+        assertEquals("阳干生于墓月皆以弱论——戊土生戌月（土之墓），月令为墓说明此干的状态为弱：日主弱", note("戊戌", "戊戌"))
+        // 坐支非墓者不注（戊辰、丙午、壬寅）
+        listOf("戊辰", "丙午", "壬寅", "甲子", "庚申").forEach { assertEquals("$it 之日", "", note(it, "甲申")) }
+        // 小结随之为「坐支墓通根」
+        assertTrue(
+            YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).duanYu.startsWith("日主：坐支墓通根，对日元有帮扶作用。阴阳："),
+        )
+    }
+
+    @Test
+    fun `土日主见辰 在局中即论土又论水`() {
+        // 例十三同盘 庚戌 甲申 戊辰 戊午：「其中辰土在局中即论土又论水」
+        assertEquals(
+            listOf("日支辰——辰土在局中即论土又论水（辰为湿土、水之墓）"),
+            YunBoCalculator.analyze(chart("庚戌", "甲申", "戊辰", "戊午"), null).muKuNotes,
+        )
+        assertTrue(YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).muKuNotes.isEmpty())
+    }
+
+    @Test
     fun `甲乙木见辰戌丑未均论财 未土不为甲木之根`() {
         // 例十同盘 辛亥 庚寅 乙未 己卯：日支未土为财星；局中有未（干土）而金（辛、庚）在——亦以伤食论
         val r = YunBoCalculator.analyze(chart("辛亥", "庚寅", "乙未", "己卯"), null)

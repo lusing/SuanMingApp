@@ -103,6 +103,9 @@ object YunBoCalculator {
     fun shengYuMuYue(dayStem: HeavenlyStem, monthBranch: EarthlyBranch): Boolean =
         dayStem.yang && MU_KU.getValue(dayStem.element) == monthBranch
 
+    /** 五行 [el] 之墓库支：木未、火戌、土戌、金丑、水辰 */
+    fun muKuOf(el: Element): EarthlyBranch = MU_KU.getValue(el)
+
     /** 十二地支配身体（第二章·十二地支·三）——照录原文 */
     val ZHI_SHEN_TI: Map<EarthlyBranch, String> = mapOf(
         EarthlyBranch.ZI to "耳", EarthlyBranch.CHOU to "胞肚", EarthlyBranch.YIN to "手", EarthlyBranch.MAO to "指",
@@ -280,13 +283,26 @@ object YunBoCalculator {
             "（排盘引擎作夜子时、日柱不进，为${bazi.dayPillar.fullName}）"
     }
 
-    /** 日主旺衰之已授判语——仅「阳干生于墓月皆以弱论」一条；余法待师传，不属此例者不判。 */
+    /**
+     * 日主旺衰之已授判语（第六章·2、3）——
+     * - 2「阳干生于墓月皆以弱论」：阳干生本行之墓月 → 日主弱；
+     * - 3「阳干的墓库不在月令时，而出现在坐支时是日元的根，对日元有帮扶作用」——「丙火、戊土、壬水见坐支墓为通根。即是丙戌，戊戌，壬辰」
+     *   （甲无甲未、庚无庚丑之柱，故唯此三者）→ 出通根之注，不独定旺衰。
+     * 余法待师传，不属此二例者不判。
+     */
     private fun wangShuaiNoteOf(bazi: BaziResult): String {
         val dayStem = bazi.dayPillar.stem
         val monthBranch = bazi.monthPillar.branch
-        if (!shengYuMuYue(dayStem, monthBranch)) return ""
-        return "阳干生于墓月皆以弱论——${dayStem.chinese}${dayStem.element.chinese}生${monthBranch.chinese}月" +
-            "（${dayStem.element.chinese}之墓），月令为墓说明此干的状态为弱：日主弱"
+        if (shengYuMuYue(dayStem, monthBranch)) {
+            return "阳干生于墓月皆以弱论——${dayStem.chinese}${dayStem.element.chinese}生${monthBranch.chinese}月" +
+                "（${dayStem.element.chinese}之墓），月令为墓说明此干的状态为弱：日主弱"
+        }
+        val mu = MU_KU.getValue(dayStem.element)
+        if (dayStem.yang && bazi.dayPillar.branch == mu) {
+            return "阳干之墓库不在月令而出现在坐支——${dayStem.chinese}坐${mu.chinese}（${dayStem.element.chinese}之墓）为通根，" +
+                "是日元的根，对日元有帮扶作用"
+        }
+        return ""
     }
 
     /**
@@ -296,11 +312,15 @@ object YunBoCalculator {
      * 【基线】「起克火／克金作用」姑以局中有火／有金（天干或地支本气）为据——何谓「起作用」待师示。余日主之论待师传。
      */
     private fun muKuNotes(bazi: BaziResult): List<String> {
-        if (bazi.dayPillar.stem.element != Element.WOOD) return emptyList()
+        val dayEl = bazi.dayPillar.stem.element
+        // 第六章·3（据例十三「其中辰土在局中即论土又论水」）：【基线】土日主（戊己）见辰皆注——辰为湿土、又为水之墓
+        if (dayEl == Element.EARTH) {
+            val chen = bazi.branches.withIndex().filter { it.value == EarthlyBranch.CHEN }
+            return if (chen.isEmpty()) emptyList() else listOf("${names(chen)}——辰土在局中即论土又论水（辰为湿土、水之墓）")
+        }
+        if (dayEl != Element.WOOD) return emptyList()
         val tu = bazi.branches.withIndex().filter { it.value.element == Element.EARTH }
         if (tu.isEmpty()) return emptyList()
-        fun names(bs: List<IndexedValue<EarthlyBranch>>) =
-            bs.joinToString("、") { "${PillarBranchLabels[it.index]}${it.value.chinese}" }
         val hasFire = bazi.stems.any { it.element == Element.FIRE } || bazi.branches.any { it.element == Element.FIRE }
         val hasMetal = bazi.stems.any { it.element == Element.METAL } || bazi.branches.any { it.element == Element.METAL }
         val out = mutableListOf<String>()
@@ -311,6 +331,10 @@ object YunBoCalculator {
         if (hasMetal && weiXu.isNotEmpty()) out += "${names(weiXu)}（干土）在局中起克金作用——亦以伤食论"
         return out
     }
+
+    /** 支之位名串，如「年支辰、日支辰」 */
+    private fun names(bs: List<IndexedValue<EarthlyBranch>>): String =
+        bs.joinToString("、") { "${PillarBranchLabels[it.index]}${it.value.chinese}" }
 
     // ── 第一章第一节 · 阴阳 ──
 
@@ -631,7 +655,11 @@ object YunBoCalculator {
     // ── 小结 ──
 
     private fun duanYu(yy: YunBoYinYang, wx: YunBoWuXing, gx: List<YunBoGanGuanXi>, wangShuai: String): String = buildString {
-        if (wangShuai.isNotEmpty()) append("日主：${wangShuai.substringAfterLast("：")}（阳干生于墓月）。")
+        if (wangShuai.startsWith("阳干生于墓月")) {
+            append("日主：日主弱（阳干生于墓月）。")
+        } else if (wangShuai.isNotEmpty()) {
+            append("日主：坐支墓通根，对日元有帮扶作用。")
+        }
         append("阴阳：阳${yy.yang}阴${yy.yin}——${yy.tai.chinese}")
         if (yy.tai != YunBoYinYangTai.PING_HENG) append("（阴阳失衡）")
         append("。五行：${wx.monthNote}，")
