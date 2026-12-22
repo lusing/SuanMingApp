@@ -132,6 +132,30 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 1.dp),
             )
 
+            // ── 日主旺衰（第六章·已授：阳干生于墓月皆以弱论） ──
+            YunBoLabel("日主旺衰", Modifier.padding(top = 12.dp))
+            if (result.wangShuaiNote.isNotEmpty()) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    NeutralBadge("身弱")
+                    Text(text = "　${result.wangShuaiNote}", fontSize = 11.sp, color = InkSecondary)
+                }
+            } else {
+                Text(text = "不属「阳干生于墓月」之例——旺衰余法待师传", fontSize = 11.sp, color = InkMuted)
+            }
+
+            // ── 四墓库之论（第六章·已授：甲乙木见辰戌丑未均论财） ──
+            if (result.muKuNotes.isNotEmpty()) {
+                YunBoLabel("四墓库之论（甲乙木见辰戌丑未均论财）", Modifier.padding(top = 12.dp))
+                result.muKuNotes.forEach { note ->
+                    Text(
+                        text = "· $note",
+                        fontSize = 12.sp,
+                        color = InkPrimary,
+                        modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+                    )
+                }
+            }
+
             // ── 阴阳（第一章第一节） ──
             YunBoLabel("阴阳（评判命局好坏优劣，主要看阴阳五行是否平衡）", Modifier.padding(top = 16.dp))
             YinYangBar(yang = result.yinYang.yang, yin = result.yinYang.yin)

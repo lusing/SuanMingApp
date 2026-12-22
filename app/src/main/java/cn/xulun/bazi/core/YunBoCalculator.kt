@@ -87,6 +87,22 @@ object YunBoCalculator {
     /** 干土（第二章·二·十二地支）：未戌为干土（其中藏火），辰丑为湿土（其中含水） */
     private val GAN_TU = setOf(EarthlyBranch.WEI, EarthlyBranch.XU)
 
+    /** 五行之墓库（阳干生于墓月皆以弱论）：木墓未、火墓戌、土墓戌、金墓丑、水墓辰 */
+    private val MU_KU: Map<Element, EarthlyBranch> = mapOf(
+        Element.WOOD to EarthlyBranch.WEI,
+        Element.FIRE to EarthlyBranch.XU,
+        Element.EARTH to EarthlyBranch.XU,
+        Element.METAL to EarthlyBranch.CHOU,
+        Element.WATER to EarthlyBranch.CHEN,
+    )
+
+    /**
+     * 阳干生于墓月皆以弱论（日主旺衰章·2）：「甲木生于未月、丙戊土生于戌月、庚金生于丑月、壬水生于辰月。
+     * 月令为墓说明此干的状态为弱。」——阴干不入。
+     */
+    fun shengYuMuYue(dayStem: HeavenlyStem, monthBranch: EarthlyBranch): Boolean =
+        dayStem.yang && MU_KU.getValue(dayStem.element) == monthBranch
+
     /** 十二地支配身体（第二章·十二地支·三）——照录原文 */
     val ZHI_SHEN_TI: Map<EarthlyBranch, String> = mapOf(
         EarthlyBranch.ZI to "耳", EarthlyBranch.CHOU to "胞肚", EarthlyBranch.YIN to "手", EarthlyBranch.MAO to "指",
@@ -216,10 +232,13 @@ object YunBoCalculator {
         val byEl = wuXing.items.associateBy { it.element }
         val ganGuanXi = ganGuanXiPart(bazi, byEl)
         val yuns = daYun?.yuns?.map { yunPing(bazi, yinYang, it, byEl) } ?: emptyList()
+        val wangShuaiNote = wangShuaiNoteOf(bazi)
         return YunBoResult(
             kouJing = "云博道家八字 · 阴阳五行平衡为纲——评判命局好坏优劣，主要看阴阳五行是否平衡；" +
                 "生中有克、克中有生，太过不及皆失其衡",
             paiPanNote = paiPanNote,
+            wangShuaiNote = wangShuaiNote,
+            muKuNotes = muKuNotes(bazi),
             dayMaster = GAN_XING.getValue(bazi.dayPillar.stem),
             yinYang = yinYang,
             wuXing = wuXing,
@@ -230,12 +249,13 @@ object YunBoCalculator {
                 "${PillarBranchLabels[i]}${br.chinese}：${ZHI_SHEN_TI.getValue(br)}·${ZHI_ZANG_FU.getValue(br)}"
             },
             yuns = yuns,
-            duanYu = duanYu(yinYang, wuXing, ganGuanXi),
+            duanYu = duanYu(yinYang, wuXing, ganGuanXi, wangShuaiNote),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
                 "第二章 天干地支（十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行·干土湿土·藏干）、" +
                 "第三章 推算八字（六十花甲子·年月日时之排法——子时为日的分界线）、" +
                 "第四章 排大运及流年（阳年男阴年女顺排、逆排反是·三日为一年）、" +
-                "第五章 十神（十神定义·十神生克·十神代表）。" +
+                "第五章 十神（十神定义·十神生克·十神代表）、" +
+                "第六章 辰戌丑未四墓库（甲乙木见辰戌丑未均论财·阳干生于墓月皆以弱论——余条待传）。" +
                 "基线参数（师未明示量化口径，以事实案例为准打补丁）：阴阳以八字本字计、藏干不计，" +
                 "阳占37.5%～62.5%为平衡、出带至25%／75%为阳盛阴衰／阴盛阳衰、越界为纯阳／纯阴；" +
                 "五行以天干＋地支本气计字数；太过＝字数≥3倍且季令不弱（母太过为反生为克、被克者太过为反克），" +
@@ -258,6 +278,38 @@ object YunBoCalculator {
         return bazi.copy(dayPillar = nextDay) to
             "生于 23 时之后——云博依讲义「子时为日的分界线」以次日论：日柱作${nextDay.fullName}" +
             "（排盘引擎作夜子时、日柱不进，为${bazi.dayPillar.fullName}）"
+    }
+
+    /** 日主旺衰之已授判语——仅「阳干生于墓月皆以弱论」一条；余法待师传，不属此例者不判。 */
+    private fun wangShuaiNoteOf(bazi: BaziResult): String {
+        val dayStem = bazi.dayPillar.stem
+        val monthBranch = bazi.monthPillar.branch
+        if (!shengYuMuYue(dayStem, monthBranch)) return ""
+        return "阳干生于墓月皆以弱论——${dayStem.chinese}${dayStem.element.chinese}生${monthBranch.chinese}月" +
+            "（${dayStem.element.chinese}之墓），月令为墓说明此干的状态为弱：日主弱"
+    }
+
+    /**
+     * 四墓库之论——已授者唯第六章·1「甲乙木见辰戌丑未均论财」：
+     * 「辰戌丑未在局中见日元甲乙木均论财，未土不为甲木之根。但辰丑土在局中起克火作用时也以印枭论，
+     *   未戌土在局中起克金作用时也以伤食论。」
+     * 【基线】「起克火／克金作用」姑以局中有火／有金（天干或地支本气）为据——何谓「起作用」待师示。余日主之论待师传。
+     */
+    private fun muKuNotes(bazi: BaziResult): List<String> {
+        if (bazi.dayPillar.stem.element != Element.WOOD) return emptyList()
+        val tu = bazi.branches.withIndex().filter { it.value.element == Element.EARTH }
+        if (tu.isEmpty()) return emptyList()
+        fun names(bs: List<IndexedValue<EarthlyBranch>>) =
+            bs.joinToString("、") { "${PillarBranchLabels[it.index]}${it.value.chinese}" }
+        val hasFire = bazi.stems.any { it.element == Element.FIRE } || bazi.branches.any { it.element == Element.FIRE }
+        val hasMetal = bazi.stems.any { it.element == Element.METAL } || bazi.branches.any { it.element == Element.METAL }
+        val out = mutableListOf<String>()
+        out += "${names(tu)}——辰戌丑未在局中见日元甲乙木均论财（未土不为甲木之根）"
+        val chenChou = tu.filter { it.value == EarthlyBranch.CHEN || it.value == EarthlyBranch.CHOU }
+        if (hasFire && chenChou.isNotEmpty()) out += "${names(chenChou)}（湿土）在局中起克火作用——亦以印枭论"
+        val weiXu = tu.filter { it.value == EarthlyBranch.WEI || it.value == EarthlyBranch.XU }
+        if (hasMetal && weiXu.isNotEmpty()) out += "${names(weiXu)}（干土）在局中起克金作用——亦以伤食论"
+        return out
     }
 
     // ── 第一章第一节 · 阴阳 ──
@@ -578,7 +630,8 @@ object YunBoCalculator {
 
     // ── 小结 ──
 
-    private fun duanYu(yy: YunBoYinYang, wx: YunBoWuXing, gx: List<YunBoGanGuanXi>): String = buildString {
+    private fun duanYu(yy: YunBoYinYang, wx: YunBoWuXing, gx: List<YunBoGanGuanXi>, wangShuai: String): String = buildString {
+        if (wangShuai.isNotEmpty()) append("日主：${wangShuai.substringAfterLast("：")}（阳干生于墓月）。")
         append("阴阳：阳${yy.yang}阴${yy.yin}——${yy.tai.chinese}")
         if (yy.tai != YunBoYinYangTai.PING_HENG) append("（阴阳失衡）")
         append("。五行：${wx.monthNote}，")

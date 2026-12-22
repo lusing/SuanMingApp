@@ -645,6 +645,59 @@ class YunBoCalculatorTest {
         }
     }
 
+    // ── 第六章 · 辰戌丑未四墓库 ──
+
+    @Test
+    fun `阳干生于墓月皆以弱论 甲未 丙戊戌 庚丑 壬辰 阴干不入`() {
+        // 「甲木生于未月、丙戊土生于戌月、庚金生于丑月、壬水生于辰月。月令为墓说明此干的状态为弱。」
+        assertTrue(YunBoCalculator.shengYuMuYue(HeavenlyStem.JIA, EarthlyBranch.WEI))
+        assertTrue(YunBoCalculator.shengYuMuYue(HeavenlyStem.BING, EarthlyBranch.XU))
+        assertTrue(YunBoCalculator.shengYuMuYue(HeavenlyStem.WU, EarthlyBranch.XU))
+        assertTrue(YunBoCalculator.shengYuMuYue(HeavenlyStem.GENG, EarthlyBranch.CHOU))
+        assertTrue(YunBoCalculator.shengYuMuYue(HeavenlyStem.REN, EarthlyBranch.CHEN))
+        val mu = mapOf(Element.WOOD to EarthlyBranch.WEI, Element.FIRE to EarthlyBranch.XU, Element.EARTH to EarthlyBranch.XU, Element.METAL to EarthlyBranch.CHOU, Element.WATER to EarthlyBranch.CHEN)
+        // 阳干唯生于本行之墓月为真；阴干一律不入
+        HeavenlyStem.entries.forEach { s ->
+            EarthlyBranch.entries.forEach { b ->
+                assertEquals("${s.chinese}生${b.chinese}月", s.yang && b == mu.getValue(s.element), YunBoCalculator.shengYuMuYue(s, b))
+            }
+        }
+    }
+
+    @Test
+    fun `阳干生于墓月 判日主弱 戊土生戌月`() {
+        // 例十一同盘 戊申 壬戌 戊午 甲寅：戊土日元生于戌月弱——师断「此命身弱」
+        val r = YunBoCalculator.analyze(chart("戊申", "壬戌", "戊午", "甲寅"), null)
+        assertEquals("阳干生于墓月皆以弱论——戊土生戌月（土之墓），月令为墓说明此干的状态为弱：日主弱", r.wangShuaiNote)
+        assertTrue(r.duanYu.startsWith("日主：日主弱（阳干生于墓月）。阴阳："))
+        // 不属此例者不判
+        assertEquals("", YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null).wangShuaiNote)
+    }
+
+    @Test
+    fun `甲乙木见辰戌丑未均论财 未土不为甲木之根`() {
+        // 例十同盘 辛亥 庚寅 乙未 己卯：日支未土为财星；局中有未（干土）而金（辛、庚）在——亦以伤食论
+        val r = YunBoCalculator.analyze(chart("辛亥", "庚寅", "乙未", "己卯"), null)
+        assertEquals(
+            listOf(
+                "日支未——辰戌丑未在局中见日元甲乙木均论财（未土不为甲木之根）",
+                "日支未（干土）在局中起克金作用——亦以伤食论",
+            ),
+            r.muKuNotes,
+        )
+        // 戊辰 丙辰 甲子 丁丑：甲木日元，辰丑在局而火（丙、丁）在——湿土起克火作用，亦以印枭论；局中无金不注伤食
+        assertEquals(
+            listOf(
+                "年支辰、月支辰、时支丑——辰戌丑未在局中见日元甲乙木均论财（未土不为甲木之根）",
+                "年支辰、月支辰、时支丑（湿土）在局中起克火作用——亦以印枭论",
+            ),
+            YunBoCalculator.analyze(chart("戊辰", "丙辰", "甲子", "丁丑"), null).muKuNotes,
+        )
+        // 日元非甲乙木者不论（余日主之论待师传）；甲乙木而局无辰戌丑未者亦不注
+        assertTrue(YunBoCalculator.analyze(chart("壬午", "乙巳", "癸未", "壬戌"), null).muKuNotes.isEmpty())
+        assertTrue(YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null).muKuNotes.isEmpty())
+    }
+
     @Test
     fun `十神代表 照录讲义`() {
         // 官杀：测人社会活动能力，官运，工作，与领导关系，官司，牢狱皆看官杀，女测夫看官杀。

@@ -215,6 +215,10 @@ data class YunBoResult(
     val kouJing: String,
     /** 排盘口径注（第三章·子时为日的分界线）：生于 23 时之后者云博以次日之日柱论——此注说明与排盘引擎之别；非此时段为空串 */
     val paiPanNote: String,
+    /** 日主旺衰之已授判语：阳干生于墓月皆以弱论（甲未·丙戊戌·庚丑·壬辰）；不属此例为空串（旺衰余法待师传） */
+    val wangShuaiNote: String,
+    /** 四墓库之论（第六章·已授者唯「甲乙木见辰戌丑未均论财」）：如「日支未——见甲乙木均论财（未土不为甲木之根）」；余日主待师传 */
+    val muKuNotes: List<String>,
     /** 日主之性 */
     val dayMaster: YunBoGanXing,
     val yinYang: YunBoYinYang,
