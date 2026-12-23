@@ -1157,6 +1157,7 @@ class YunBoAnLiTest {
             C("第十章三节十例五 乾 盲派专版", arrayOf("辛", "卯", "庚", "子", "辛", "亥", "辛", "卯"), M, 1951, 1952, "身弱格", "身弱", "寅卯"),
             C("第十章三节六亲作用论例1 绥凌李某", arrayOf("丙", "午", "戊", "戌", "己", "未", "丙", "寅"), M, 1966, 1966, "从强格", "身旺", "子丑"),
             C("第十章三节六亲作用论例2 易友提供", arrayOf("乙", "巳", "壬", "午", "壬", "寅", "戊", "申"), M, 1965, 1965, "从弱格", "身弱", "辰巳"),
+            C("第十章三节六亲作用论例3 绥凌荣某", arrayOf("癸", "卯", "庚", "申", "庚", "寅", "庚", "辰"), F, 1963, 1963, "身旺用财官伤", "身旺", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1668,5 +1669,20 @@ class YunBoAnLiTest {
         val renYin = ylSui.yuns.single { it.yunName.startsWith("壬寅") }
         assertTrue(renYin.chongNote, renYin.chongNote.startsWith("运干壬冲命局年干丙、时干丙：丙壬相冲")) // 「实忌神运」
         assertTrue("${renYin.laiYunNote}", renYin.laiYunNote.contains("支寅即命局时支寅")) // 命局之干支来到大运上
+        // 第三节·六亲作用论 例3 绥凌荣某 癸卯 庚申 庚寅 庚辰（1963；讲义未标乾坤——大运辛酉、壬戌、癸亥、甲子、乙丑为顺排，癸年顺排
+        //   为坤造；壬戌运庚午年（1990）、癸亥运壬申年（1992）与己卯年（1999）各在其运）：「年干癸水生于申月旺泄庚金有力，日支寅木虽二次
+        //   受伤，庚金日元身旺却不从旺。……壬戌大运，庚午年。寅午戌三合绊不吉，寅木用神被制不吉。……癸亥大运，壬申年，亥水泄申金大吉，
+        //   癸水用神到位，此年结婚生女。癸亥大运，己卯年，己土克癸水不吉，寅卯辰三合绊不吉，此年离婚」——格局与师断不合，运岁之条皆合
+        val rong = chartOf(s("癸"), b("卯"), s("庚"), b("申"), s("庚"), b("寅"), s("庚"), b("辰"), fromYear = 1963, toYear = 1963)
+        val yr = YunBoCalculator.analyze(rong, DaYunCalculator.compute(rong, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1963-08-15T07:00", rong.birthDateTime.toString())
+        assertEquals(listOf("辛酉运", "壬戌运", "癸亥运", "甲子运", "乙丑运"), yr.yuns.take(5).map { it.yunName })
+        val renXu = yr.yuns.single { it.yunName.startsWith("壬戌") }
+        assertTrue("${renXu.liuNianZhiNotes}", renXu.liuNianZhiNotes.any { it.startsWith("1990庚午：流年支午与运支戌、命局日支寅成三合火局") }) // 「寅午戌三合绊」
+        val guiHai = yr.yuns.single { it.yunName.startsWith("癸亥") }
+        assertTrue("${guiHai.laiYunNote}", guiHai.laiYunNote.contains("运干癸即命局年干癸")) // 「癸水用神到位」
+        assertTrue("${guiHai.yunZhiShengKeNotes}", guiHai.yunZhiShengKeNotes.contains("运支亥泄命局月支申（命局月支申生亥）")) // 「亥水泄申金大吉」
+        assertTrue("${guiHai.liuNianZhiNotes}", guiHai.liuNianZhiNotes.any { it.startsWith("1999己卯：流年支卯与命局日支寅、时支辰成三会东方木局") }) // 「寅卯辰三合绊」——寅卯辰为三会
+        assertTrue("${guiHai.liuNianGanNotes}", guiHai.liuNianGanNotes.contains("1999己卯：流年干己克年干癸·力大（同性相克力大）")) // 「己土克癸水」
     }
 }
