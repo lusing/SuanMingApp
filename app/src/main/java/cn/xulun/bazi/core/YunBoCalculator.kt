@@ -770,6 +770,7 @@ object YunBoCalculator {
             zhiLiDu = zhiLiDu,
             tongZhuNotes = tongZhuNotes(bazi),
             qiYunQianLiuNianZhi = qiYunQianLiuNianZhi(bazi, daYun, zhiLiDu),
+            qiYunQianLiuNianGan = qiYunQianLiuNianGan(bazi, daYun, byEl),
             yuns = yuns,
             duanYu = duanYu(yinYang, wuXing, ganGuanXi, ws, genJiNote, zhiLiDu) + yongShenDuanYu(ws.verdict),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
@@ -1661,8 +1662,32 @@ object YunBoCalculator {
             liuNianNotes = yun.liuNian.mapNotNull { liuNianNote(bazi, it, byEl, yunEl) },
             yunZhiNotes = YunBoDiZhi.yunZhi(bazi, zhiLiDu, zhi),
             liuNianZhiNotes = yun.liuNian.flatMap { YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, zhi, it) },
+            yunGanNotes = suiGanNotes(gan, "运干", bazi),
+            liuNianGanNotes = yun.liuNian.flatMap { ln ->
+                suiGanNotes(ln.pillar.stem, "流年干", bazi, "${ln.year}${ln.pillar.fullName}：")
+            },
         )
     }
+
+    /**
+     * 运岁之干（运干／流年干）之于命局之干：克、生、泄（命局之干生运岁之干）、帮——第十章第二节·四「大运流年对命局中的天干地支有
+     * 刑、冲、合、害、泄、生、克、帮的作用关系」；例：二节七例3「癸水官星直接克日元丙火绊戊土」、二节四例1「壬水泄庚金生乙木」、
+     * 二节六例1「癸水克制年干丙火」。合、冲另列（heNote、chongNote、liuNianNotes）。只列事实，不下吉凶。
+     */
+    private fun suiGanNotes(gan: HeavenlyStem, what: String, bazi: BaziResult, prefix: String = ""): List<String> =
+        bazi.stems.indices.mapNotNull { i ->
+            val t = bazi.stems[i]
+            val where = PillarStemLabels[i] + t.chinese
+            val act = when {
+                TIAN_GAN_CHONG[gan] == t -> null // 四冲另列（heNote、chongNote、liuNianNotes、起运前流年干之冲）
+                gan.element.controls == t.element -> "${gan.chinese}克${where}·${force(gan, t, "克")}"
+                t.element.generates == gan.element -> "${gan.chinese}泄${where}（${where}生${what}${gan.chinese}）·${force(t, gan, "生")}"
+                gan.element.generates == t.element -> "${gan.chinese}生${where}·${force(gan, t, "生")}"
+                gan.element == t.element -> "${gan.chinese}帮${where}（同属${gan.element.chinese}）"
+                else -> null
+            }
+            act?.let { "$prefix${what}$it" }
+        }
 
     /** [what]之干（运干／流年干）与命局之干相冲之断语（旺者减力小、弱者减力大）；无则空串 */
     private fun chongNoteOf(
@@ -1703,6 +1728,31 @@ object YunBoCalculator {
         val first = daYun?.yuns?.firstOrNull() ?: return emptyList()
         return (bazi.birthDateTime.year until first.startYear).take(15).flatMap { y ->
             YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, null, LiuNian(year = y, pillar = Pillar.fromCycleIndex(y - 4)))
+        }
+    }
+
+    /**
+     * 起运前之流年干与命局之干之合、冲、克、生、泄、帮——第十章第二节·七「在未行大运之前，流年与命局作用」；
+     * 例3（癸未年）「癸水官星直接克日元丙火绊戊土」。只列事实，不下吉凶。
+     */
+    private fun qiYunQianLiuNianGan(bazi: BaziResult, daYun: DaYunInfo?, byEl: Map<Element, YunBoWuXingItem>): List<String> {
+        val first = daYun?.yuns?.firstOrNull() ?: return emptyList()
+        return (bazi.birthDateTime.year until first.startYear).take(15).flatMap { y ->
+            val pillar = Pillar.fromCycleIndex(y - 4)
+            val s = pillar.stem
+            val prefix = "${y}${pillar.fullName}："
+            val heEntry = WU_HE[s]
+            val heTargets = if (heEntry == null) emptyList() else bazi.stems.indices.filter { bazi.stems[it] == heEntry.first }
+            val heNotes = if (heEntry == null || heTargets.isEmpty()) {
+                emptyList()
+            } else {
+                listOf(
+                    "$prefix" + "流年干${s.chinese}合命局${heTargets.joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese }}" +
+                        "（${heEntry.second.name}合化${heEntry.second.hua.chinese}）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化",
+                )
+            }
+            val chong = chongNoteOf(s, "流年干", bazi, byEl, listOf(s.element)).takeIf { it.isNotEmpty() }?.let { listOf("$prefix$it") } ?: emptyList()
+            heNotes + chong + suiGanNotes(s, "流年干", bazi, prefix)
         }
     }
 

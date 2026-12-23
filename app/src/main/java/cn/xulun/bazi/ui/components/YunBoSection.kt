@@ -356,6 +356,13 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         Text(text = "· $note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                     }
                 }
+                // 起运前之流年干与命局之干（第十章二节·七例3：癸未年「癸水官星直接克日元丙火绊戊土」）
+                if (result.qiYunQianLiuNianGan.isNotEmpty()) {
+                    Text(text = "起运前之流年干：", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = InkPrimary)
+                    result.qiYunQianLiuNianGan.forEach { note ->
+                        Text(text = "· $note", fontSize = 11.sp, color = actColor(note), modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                    }
+                }
                 result.yuns.forEach { y ->
                     Column(modifier = Modifier.padding(top = 8.dp)) {
                         Text(
@@ -391,6 +398,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         if (y.chongNote.isNotEmpty()) {
                             Text(text = y.chongNote, fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(top = 3.dp))
                         }
+                        // 运干之于命局之干：克、生、泄、帮（第十章·四）
+                        y.yunGanNotes.forEach { note ->
+                            Text(text = "· $note", fontSize = 11.sp, color = actColor(note), modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                        }
                         y.yunZhiNotes.forEach { note ->
                             Text(
                                 text = "· $note",
@@ -408,6 +419,15 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                             )
                         }
                         y.liuNianNotes.forEach { note ->
+                            Text(
+                                text = "· $note",
+                                fontSize = 11.sp,
+                                color = actColor(note),
+                                modifier = Modifier.padding(start = 8.dp, top = 2.dp),
+                            )
+                        }
+                        // 流年干之于命局之干：克、生、泄、帮（第十章·四）
+                        y.liuNianGanNotes.forEach { note ->
                             Text(
                                 text = "· $note",
                                 fontSize = 11.sp,

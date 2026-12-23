@@ -225,6 +225,10 @@ data class YunBoYun(
     val yunZhiNotes: List<String>,
     /** 本运十年中，流年支与命局之支（并运支）成合、冲、刑、三合、三会之年；无则空 */
     val liuNianZhiNotes: List<String>,
+    /** 运干之于命局之干：克、生、泄（命局之干生运干）、帮（第十章·四）；合、冲见 heNote、chongNote；无则空 */
+    val yunGanNotes: List<String> = emptyList(),
+    /** 本运十年中，流年干之于命局之干：克、生、泄、帮之年；合、冲见 liuNianNotes；无则空 */
+    val liuNianGanNotes: List<String> = emptyList(),
 )
 
 /** 地支作用之类型（第二章·地支作用 1～9） */
@@ -362,6 +366,8 @@ data class YunBoResult(
     val tongZhuNotes: List<String>,
     /** 起运前诸流年之支与命局之支之合、冲、刑、三合、三会（例十七「壬戌年命主尚未行大运，戌土冲时支辰土」） */
     val qiYunQianLiuNianZhi: List<String>,
+    /** 起运前诸流年之干与命局之干之合、冲、克、生、泄、帮（第十章二节·七例3「癸水官星直接克日元丙火绊戊土」）；无则空 */
+    val qiYunQianLiuNianGan: List<String> = emptyList(),
     /** 大运判读（无大运时为空；只列事实，不下吉凶） */
     val yuns: List<YunBoYun>,
     /** 综合小结（只述阴阳之平衡消长与五行之太过，不作格局用神、运断吉凶之断） */

@@ -1138,6 +1138,7 @@ class YunBoAnLiTest {
             C("第十章二节六例二 王庆提供", arrayOf("辛", "亥", "丁", "酉", "丙", "午", "乙", "未"), M, 1971, 1971, "从强格", "身旺", "寅卯"),
             C("第十章二节六例三 易友所送", arrayOf("丙", "午", "丁", "酉", "辛", "未", "己", "丑"), M, 1966, 1966, "从弱格", "身弱", "戌亥"),
             C("第十章二节七例一 绥凌粮库张某", arrayOf("辛", "卯", "戊", "戌", "己", "丑", "丙", "寅"), M, 1951, 1951, "从强格", "身旺", "午未"),
+            C("第十章二节七例三 上集镇某儿童张某", arrayOf("癸", "未", "丁", "巳", "丙", "午", "戊", "戌"), M, 2003, 2003, "从强用伤食", "身旺", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1192,5 +1193,37 @@ class YunBoAnLiTest {
         assertTrue("${yz2.yuns.first().yearRange}", yz2.yuns.first().yearRange.startsWith("1954"))
         assertTrue("${yz2.qiYunQianLiuNianZhi}", yz2.qiYunQianLiuNianZhi.any { it.startsWith("1952壬辰：流年支辰冲命局月支戌（辰戌相冲）") })
         assertTrue("${yz2.qiYunQianLiuNianZhi}", yz2.qiYunQianLiuNianZhi.any { it.startsWith("1952壬辰：流年支辰与命局年支卯、时支寅成三会东方木局") })
+        // 二节七例三 上集镇某儿童张某 癸未 丁巳 丙午 戊戌（2003）：「癸未年，命主尚未行运。癸水官星直接克日元丙火绊戊土不吉」——
+        //   引擎：首运自 2012 年起；起运前之流年干列「流年干癸克日干丙」「流年干癸合命局时干戊」（第十章·四「大运流年对命局中的天干地支有
+        //   刑、冲、合、害、泄、生、克、帮的作用关系」——干之克、生、泄、帮自此列之，四冲与五合仍另列）
+        val ertong = chartOf(s("癸"), b("未"), s("丁"), b("巳"), s("丙"), b("午"), s("戊"), b("戌"), fromYear = 2003, toYear = 2003)
+        val ye = YunBoCalculator.analyze(ertong, DaYunCalculator.compute(ertong, Gender.MALE), Gender.MALE)
+        assertEquals("2003-06-02T19:00", ertong.birthDateTime.toString())
+        assertTrue("${ye.yuns.first().yearRange}", ye.yuns.first().yearRange.startsWith("2012"))
+        val guiWei = ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：") }
+        assertTrue("$guiWei", guiWei.any { it.startsWith("2003癸未：流年干癸克日干丙·力小（异性相克力小）") }) // 「癸水官星直接克日元丙火」
+        assertTrue("$guiWei", guiWei.any { it.startsWith("2003癸未：流年干癸合命局时干戊（戊癸合化火）") }) // 「绊戊土」
+        assertTrue("$guiWei", guiWei.any { it.startsWith("2003癸未：流年干癸帮年干癸（同属水）") })
+        assertEquals(
+            listOf(
+                "2003癸未：流年干癸帮年干癸（同属水）",
+                "2003癸未：流年干癸克日干丙·力小（异性相克力小）",
+            ),
+            ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：流年干癸") && !it.contains("合命局") && !it.contains("冲命局") },
+        )
+        // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
+        val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
+        val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
+        val yiHai = ym.yuns.single { it.yunName.startsWith("乙亥") }
+        assertTrue(yiHai.heNote, yiHai.heNote.startsWith("运干乙合命局时干庚（乙庚合化金）")) // 「乙木合绊庚金」
+        assertEquals(listOf("运干乙帮年干乙（同属木）", "运干乙克月干己·力大（同性相克力大）"), yiHai.yunGanNotes)
+        assertEquals(
+            listOf(
+                "2002壬午：流年干壬生年干乙·力小（异性相生力小）",
+                "2002壬午：流年干壬泄日干辛（日干辛生流年干壬）·力小（异性相生力小）",
+                "2002壬午：流年干壬泄时干庚（时干庚生流年干壬）·力大（同性相生力大）",
+            ),
+            yiHai.liuNianGanNotes.filter { it.startsWith("2002壬午：") },
+        )
     }
 }
