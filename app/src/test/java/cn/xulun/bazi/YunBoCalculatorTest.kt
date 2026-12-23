@@ -1501,7 +1501,7 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第七章 已授诸例之旺弱核对 五十二例相符 二例不合 一例待决`() {
+    fun `第七章 已授诸例之旺弱核对 五十三例相符 二例不合 一例待决`() {
         fun ws(vararg names: String) = YunBoCalculator.analyze(chart(*names), null).wangShuai
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "身弱",      // 例一：壬生卯月·伤官——师断从弱格
@@ -1568,6 +1568,7 @@ class YunBoCalculatorTest {
             "癸巳 甲子 丁酉 甲辰" to "身弱",      // 第八章例一——此命身弱，甲木生身为用神（化官生身而身弱）
             "甲子 丙寅 己丑 甲子" to "身弱",      // 第八章四例三——有月干丙火化官生身，此命身弱（刘中堂）
             "壬子 壬寅 辛卯 庚寅" to "身弱",      // 第八章四例四——时干庚金虚浮无根帮身力弱，此命只能从弱
+            "癸丑 甲寅 己丑 甲子" to "身弱",      // 第八章六例一——丑为湿土不帮己土，此命从弱格
         ).forEach { (name, wang) ->
             val p = name.split(" ")
             assertEquals(name, wang, ws(p[0], p[1], p[2], p[3]))
@@ -1583,6 +1584,19 @@ class YunBoCalculatorTest {
         val w5 = YunBoCalculator.analyze(chart("丁酉", "甲辰", "丙寅", "乙未"), null)
         assertEquals("三次受制", w5.ld("月支辰").zhiZhi)
         assertEquals("身弱", w5.wangShuai)
+        // 六例一（上集镇占某 癸丑 甲寅 己丑 甲子）：「丑为湿土不帮己土，此命从弱格。全局皆为用神，官旺而逢生，
+        //   但此人无工作更淡不上什么官……」「没有忌神且组合不佳的命局格局不高」——扶组无字（二丑另列），财官伤即全局
+        val z6 = YunBoCalculator.analyze(chart("癸丑", "甲寅", "己丑", "甲子"), null)
+        assertEquals("日柱己丑属甲申旬——旬空午未", z6.xunKongNote)
+        assertEquals("身弱", z6.wangShuai)
+        assertEquals(
+            listOf(
+                "印枭·比劫（扶持日元）：局中无",
+                "财·官·伤（抑制日元）：年干癸（偏财）、月干甲（正官）、月支寅（正官）、时干甲（正官）、时支子（偏财）",
+                "另列（五行之名虽为比劫、印枭而不帮扶）：年支丑（比肩——辰丑不帮扶戊己土）、日支丑（比肩——辰丑不帮扶戊己土）",
+            ),
+            z6.yongShenNotes.drop(1),
+        )
         // 从旺、从弱（及从强、从财）之格：师断从者十二例（例一、二、三、四、五、九、十二、十五、三例2、四例1、五例1、七例2）、
         // 弱而不从者七例（例七、十三、十六、二十、三例1、六例2、七例1、七例3）——引擎皆只作「身弱」，从与不从之别待授
     }
