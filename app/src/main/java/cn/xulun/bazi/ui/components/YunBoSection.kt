@@ -160,6 +160,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                     modifier = Modifier.padding(top = 2.dp),
                 )
             }
+            // 病药取用（第九章·扶抑格：病在印取财、病在比劫取官杀、病在官杀食伤取印、病在财取比劫）
+            if (result.bingYaoNote.isNotEmpty()) {
+                Text(text = result.bingYaoNote, fontSize = 12.sp, color = YunBoLilac, modifier = Modifier.padding(top = 4.dp))
+            }
 
             // 逐字衰旺之度（第七章·八：生于官杀月最衰，依次伤食月、财月，印比月最旺；余字同日主论）
             YunBoLabel("逐字衰旺之度", Modifier.padding(top = 8.dp))

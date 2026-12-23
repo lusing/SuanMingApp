@@ -42,7 +42,8 @@ import kotlin.math.roundToInt
  * 第三章 推算八字——排盘口径（子时为日的分界线）；
  * 第四章 排大运及流年、第五章 十神——十神五类之定义、生克、代表；
  * 第六章 辰戌丑未四墓库 1～10；第七章 旺衰判断·一～九——令之帮扶与否、月令受制之数、月支空亡以年支为令、日支之力、
- * 坐下之根与印星生身、制神受伤则不任制、衰旺之度；第八章 用神忌神·一～三——身旺格或从弱格用财官伤忌印比、身弱格或从强格用印比忌财官伤；相邻二干相生者生者被化泄）。
+ * 坐下之根与印星生身、制神受伤则不任制、衰旺之度；第八章 用神忌神·一～六——身旺格或从弱格用财官伤忌印比、身弱格或从强格用印比忌财官伤；相邻二干相生者生者被化泄；
+ * 第九章 八字分格·第一节 扶抑格——病药取用五则）。
  *
  * 口径总纲（第一章第一节·三）：「评判一个命局的好坏优劣，主要就是看其阴阳五行是否平衡」——
  * 本引擎只述阴阳之平衡消长、五行之旺衰与太过（反生为克／反克／亢乘）、干支之作用、日主之旺衰，
@@ -273,12 +274,7 @@ object YunBoCalculator {
     private fun yongShenNotes(bazi: BaziResult, verdict: String): List<String> {
         val day = bazi.dayPillar.stem
         val dayEl = day.element
-        val zi = bazi.pillars.flatMapIndexed { i, p ->
-            listOf(
-                ZiLei(PillarStemLabels[i], p.stem.chinese, shiShenLeiOf(dayEl, p.stem.element), tenGodOfStem(day, p.stem).chinese, null),
-                ZiLei(PillarBranchLabels[i], p.branch.chinese, shiShenLeiOf(dayEl, p.branch.element), tenGodOfBranch(day, p.branch).chinese, p.branch),
-            )
-        }.filter { it.label != "日干" }
+        val zi = ziLeis(bazi)
         // 不帮扶：辰丑之于戊己土（第六章·4）、未戌之于庚辛金（第二章·地支作用·1）
         val buBang = { z: ZiLei ->
             z.branch != null && (
@@ -325,6 +321,71 @@ object YunBoCalculator {
             )
         }
         return if (lingNote.isEmpty()) base else base + lingNote
+    }
+
+    /** 八字逐字之于日主（日干除外） */
+    private fun ziLeis(bazi: BaziResult): List<ZiLei> {
+        val day = bazi.dayPillar.stem
+        val dayEl = day.element
+        return bazi.pillars.flatMapIndexed { i, p ->
+            listOf(
+                ZiLei(PillarStemLabels[i], p.stem.chinese, shiShenLeiOf(dayEl, p.stem.element), tenGodOfStem(day, p.stem).chinese, null),
+                ZiLei(PillarBranchLabels[i], p.branch.chinese, shiShenLeiOf(dayEl, p.branch.element), tenGodOfBranch(day, p.branch).chinese, p.branch),
+            )
+        }.filter { it.label != "日干" }
+    }
+
+    /**
+     * 病药取用（第九章·第一节 扶抑格 1～5）——「确立了日元旺衰，还要看日元之所以旺是因为印旺而生日元……还是因为比劫旺，
+     * 而帮扶日元……日元之所以是弱，是因为命局中官杀旺而克身所致，还是因为食伤旺而泄身所致，或是因为财多身弱」：
+     * 【基线】以局中各字之数（天干＋地支本气；辰丑之于戊己不计比劫、未戌之于庚辛不计印）较其多寡定病——
+     * 1 旺·印旺生身→财星（无财则官杀或食伤）；2 旺·比劫多帮扶→官杀（无官杀则食神或财星）；
+     * 3 弱·官杀旺强→印星（无印则比劫）；4 弱·财星旺→比劫（无比劫则印星）；5 弱·食伤旺→印星（无印则比劫）。
+     * 多寡相当者两存之（官杀、食伤相当则皆取印星）；旺衰待决者为空串。
+     */
+    private fun bingYaoNote(bazi: BaziResult, verdict: String): String {
+        val dayEl = bazi.dayPillar.stem.element
+        val zi = ziLeis(bazi)
+        val yin = zi.filter { it.lei == YunBoShiShenLei.YIN_XIAO && !(dayEl == Element.METAL && it.branch != null && ganTu(it.branch)) }
+        val bi = zi.filter { it.lei == YunBoShiShenLei.BI_JIE && !(dayEl == Element.EARTH && it.branch != null && (it.branch == EarthlyBranch.CHEN || it.branch == EarthlyBranch.CHOU)) }
+        val guan = zi.filter { it.lei == YunBoShiShenLei.GUAN_SHA }
+        val shi = zi.filter { it.lei == YunBoShiShenLei.SHI_SHANG }
+        val cai = zi.filter { it.lei == YunBoShiShenLei.CAI }
+        fun names(zs: List<ZiLei>) = if (zs.isEmpty()) "局中无" else zs.joinToString("、") { "${it.label}${it.name}" }
+        val head = "第九章·扶抑格（病药取用）："
+        return when (verdict) {
+            "身旺" -> {
+                val h = "${head}日元旺——印星${yin.size}字（${names(yin)}）、比劫${bi.size}字（${names(bi)}）；"
+                when {
+                    yin.size > bi.size ->
+                        "${h}病在印旺生身——首取财星为用（财制印，又能生官）；局中财星：${names(cai)}" +
+                            (if (cai.isEmpty()) "——无财，亦可取官杀（${names(guan)}）或食伤（${names(shi)}）" else "")
+                    bi.size > yin.size ->
+                        "${h}病在比劫多帮扶——首取官杀为用（官杀制比劫，又能护财）；局中官杀：${names(guan)}" +
+                            (if (guan.isEmpty()) "——无官杀，亦可取食伤（${names(shi)}）或财星（${names(cai)}）" else "")
+                    else ->
+                        "${h}印、比劫之多寡相当（各${yin.size}字）——病在印旺生身则取财星，病在比劫多帮扶则取官杀，视命局而定（待师示）"
+                }
+            }
+            "身弱" -> {
+                val h = "${head}日元弱——官杀${guan.size}字（${names(guan)}）、食伤${shi.size}字（${names(shi)}）、财${cai.size}字（${names(cai)}）；"
+                val m = maxOf(guan.size, shi.size, cai.size)
+                val top = listOf("官杀" to guan, "食伤" to shi, "财" to cai).filter { it.second.size == m && m > 0 }
+                when {
+                    top.isEmpty() -> "${h}官杀、食伤、财俱无——弱自何来，视命局而定（待师示）"
+                    top.all { it.first != "财" } ->
+                        "${h}病在${top.joinToString("、") { it.first }}旺（${if (top.any { it.first == "官杀" }) "克身" else ""}${if (top.size == 2) "、" else ""}${if (top.any { it.first == "食伤" }) "泄身" else ""}）" +
+                            "——首取印星为用（${if (top.any { it.first == "官杀" }) "通关：化泄官杀、生扶日元" else "制食伤、生身"}）；局中印星：${names(yin)}" +
+                            (if (yin.isEmpty()) "——无印，亦可取比劫（${names(bi)}）" else "")
+                    top.size > 1 ->
+                        "${h}官杀、食伤、财之多寡相当——病在官杀旺（克身）或食伤旺（泄身）取印星，病在财旺（耗身）取比劫，视命局而定（待师示）"
+                    else ->
+                        "${h}病在财星旺（财多身弱，耗日元之力）——首取比劫为用（帮身、共同制财）；局中比劫：${names(bi)}" +
+                            (if (bi.isEmpty()) "——无比劫，亦可取印星（${names(yin)}）" else "")
+                }
+            }
+            else -> ""
+        }
     }
 
     /** 小结论用神之一句（第八章·一）；旺衰待决者为空串 */
@@ -381,6 +442,7 @@ object YunBoCalculator {
             riZhiNote = ws.riZhiNote,
             wangDuNotes = wangDuNotes(bazi),
             yongShenNotes = yongShenNotes(bazi, ws.verdict),
+            bingYaoNote = bingYaoNote(bazi, ws.verdict),
             genJiNote = genJiNote,
             muKuNotes = muKuNotes(bazi),
             dayMaster = GAN_XING.getValue(bazi.dayPillar.stem),
@@ -427,6 +489,8 @@ object YunBoCalculator {
                 "用神忌神（第八章·一、二）：身旺格或从弱格用财、官、伤、忌印枭比劫，身弱格或从强格用印枭、比劫、忌财官伤——扶抑格依旺衰而定，从格之判待授故只注其反向；" +
                 "局中之字分扶（印比）、抑（财官伤）、另列（辰丑之于戊己、未戌之于庚辛不帮扶）三组，通根身库之日支为强根归扶组；" +
                 "用神与忌神有时会在局中启两重作用（三）；相邻二干相生者生者被化泄（三例1）。" +
+                "扶抑格病药取用（第九章·一）：旺——病在印取财星、病在比劫取官杀；弱——病在官杀或食伤取印星、病在财取比劫；" +
+                "病以局中各字之多寡定之【基线】，相当者两存。" +
                 "空亡者出世时是空的，只在出世的这个旬中空，出旬不空。从旺、从弱之别不在其列（待授——分格最难定者为从格与抑扶格之间）。" +
                 "待师传档：合化条件其余各项、地支作用之余（未戌刑帮扶之辨、相害之用、三合化局之条件、谁绊谁之例外）、" +
                 "旺衰之决之余（四土双重属性之判、根法、从旺从弱）、格局用神、子女星、运断。" +
