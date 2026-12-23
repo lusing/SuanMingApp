@@ -1388,5 +1388,17 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十章三节六例 绥凌孙某 己酉 庚午 甲子 丁卯（乾造，1969；第七章·四例1 重出）：大运「己巳 戊辰 丁卯 丙寅 乙丑」；
+        //   「局中印比皆伤甲木日元只能顺其自然从弱。……戊辰大运，辰土生酉，酉增力泄己力大此运克父。辛未年，未土财星合绊
+        //   月令午火不吉，午火受伤庚旺泄己有力丧父」
+        val sun69 = chartOf(s("己"), b("酉"), s("庚"), b("午"), s("甲"), b("子"), s("丁"), b("卯"), fromYear = 1969, toYear = 1969)
+        val ys = YunBoCalculator.analyze(sun69, DaYunCalculator.compute(sun69, Gender.MALE), Gender.MALE)
+        assertEquals("1969-06-18T05:00", sun69.birthDateTime.toString())
+        assertEquals(listOf("己巳运", "戊辰运", "丁卯运", "丙寅运", "乙丑运"), ys.yuns.take(5).map { it.yunName })
+        assertEquals("从弱格·从官杀、从食伤（从儿）", ys.geJu) // 「局中印比皆伤……从弱」——日支子水冲伤一次、又泄于时支卯木
+        val wuChen = ys.yuns.single { it.yunName.startsWith("戊辰") }
+        assertTrue(wuChen.yearRange, wuChen.yearRange.startsWith("1983"))
+        assertTrue("${wuChen.yunZhiNotes}", wuChen.yunZhiNotes.any { it.startsWith("运支辰合命局年支酉（辰酉合绊") && it.contains("酉增力") }) // 「辰土生酉，酉增力」
+        assertTrue("${wuChen.liuNianZhiNotes}", wuChen.liuNianZhiNotes.any { it.startsWith("1991辛未：流年支未合命局月支午（午未合绊") }) // 「未土财星合绊月令午火」
     }
 }
