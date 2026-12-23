@@ -1549,10 +1549,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十四例相合 十例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十五例相合 十例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 师断从格而引擎亦从（二十例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共六十四盘：从二十、扶抑三十四、不合十——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
+        // （核对表共六十五盘：从二十一、扶抑三十四、不合十——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1575,6 +1575,7 @@ class YunBoCalculatorTest {
             "乙亥 戊寅 丙子 甲午" to "从强格·从印", // 九章例二（《滴天髓》命例）——师：从强格
             "壬申 庚戌 乙卯 乙酉" to "从弱格·从官杀", // 第十章二例一 蔡成勋命造——日支卯木二次受伤无力帮身，乙木日元从弱
             "甲寅 丙寅 甲午 乙丑" to "从强格·从比", // 第十章二节二例二 海伦某女——时支丑土弱而被乙木盖头克无力，伤食泄身为用，从强用伤食
+            "乙巳 己卯 辛巳 庚寅" to "从弱格·从财", // 第十章二节四例一 长山乡马某——月干己土无根又被乙木、卯木克制无力生身，辛金日元从弱
         ).forEach { (name, geJu) ->
             val r = g(*name.split(" ").toTypedArray())
             assertEquals(name, geJu, r.geJu)
@@ -1661,6 +1662,17 @@ class YunBoCalculatorTest {
         assertTrue(rong.tongZhuNotes.any { it.startsWith("日支卯木克日干己土") }) // 「日支卯木克身」
         assertTrue(rong.zhiYong.any { it.pair == "日支卯—时支巳" && it.text.startsWith("日支卯木生时支巳火") }) // 「时支巳火泄卯木」
         assertTrue(rong.huaNotes.contains("时支巳生时干己——巳火生己土，时支巳火被时干己土化泄")) // 「生时干己土比肩帮身为用」
+        // 二节四例一 长山乡马某（乙巳 己卯 辛巳 庚寅）：「辛金日元生于卯月弱，月干己土无根又被年干乙木、月支卯木克制无力生身。
+        //   辛金日元从弱。辛金日元坐下巳火官星逢寅卯木生克身有力，命主有官。但年支巳火官星化泄乙木、卯木为命局之大忌。……庚金克寅木组合不吉」
+        val ma = g("乙巳", "己卯", "辛巳", "庚寅")
+        assertEquals("日柱辛巳属甲戌旬——旬空申酉", ma.xunKongNote)
+        assertEquals("身弱", ma.wangShuai)
+        assertEquals("从弱格·从财", ma.geJu)
+        assertEquals(listOf("乙克己·力大（同性相克力大）"), ma.ganGuanXi[0].actions) // 「被年干乙木……克制」
+        assertTrue(ma.tongZhuNotes.any { it.startsWith("月支卯木克月干己土") }) // 「月干己土无根又被……月支卯木克制」
+        assertTrue(ma.tongZhuNotes.any { it.startsWith("日支巳火克日干辛金") }) // 「坐下巳火官星……克身有力」
+        assertTrue(ma.huaNotes.contains("年干乙坐年支巳——乙木生巳火，乙木被坐下巳火化泄")) // 「年支巳火官星化泄乙木」
+        assertTrue(ma.tongZhuNotes.any { it.startsWith("时干庚金克时支寅木") }) // 「庚金克寅木组合不吉」
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
