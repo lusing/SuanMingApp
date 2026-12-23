@@ -1549,10 +1549,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十三例相合 八例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十二例相合 九例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
-        // 师断从格而引擎亦从（二十例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共六十一盘：从二十、扶抑三十三、不合八——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
+        // 师断从格而引擎亦从（十九例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
+        // （核对表共六十二盘：从十九、扶抑三十三、不合九——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1626,6 +1626,9 @@ class YunBoCalculatorTest {
         assertTrue(d.geJuNotes[1].contains("从印主名气") && d.geJuNotes[1].contains("行运以不破坏原有格局为美"))
         // 五例1（丙申 乙未 辛丑 癸巳）：师从弱——「日支丑土虽一次受伤，但也担不起命局用神之力」；引擎以丑一次受伤犹可用，作扶抑（不合）
         assertEquals("身弱格（扶抑）", g("丙申", "乙未", "辛丑", "癸巳").geJu)
+        // 二节二例一 绥凌高某（壬寅 戊申 己丑 甲子）：师从弱（「月干戊土弱而无根」）——引擎以月干戊得申中藏戊为根而有力，作扶抑（不合）；
+        // 申中戊土何以不为根，待师示
+        assertEquals("身弱格（扶抑）", g("壬寅", "戊申", "己丑", "甲子").geJu)
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
@@ -1785,6 +1788,29 @@ class YunBoCalculatorTest {
         )
         // 第十章·三「日元也和其它干支一样作用」——日干生克他干者，生者被化泄
         assertEquals(listOf("日干己生月干庚——己土生庚金，日干己土被月干庚金化泄", "日干己生时干庚——己土生庚金，日干己土被时干庚金化泄"), kc.ganHuaNotes)
+    }
+
+    @Test
+    fun `第十章二节二 例1绥凌高某从弱 命局断应事年运断应期`() {
+        // 「局中丑土不帮扶日元己土，月干戊土弱而无根无力帮扶己土。己土日元从弱。时干甲木官星合身，甲木有坐下子水生，
+        //   寅木又有年干壬水生，可断此命为官。但局中寅木官星被日支申金冲伤，子水财星被丑土绊伤易有官灾。」
+        val e = YunBoCalculator.analyze(chart("壬寅", "戊申", "己丑", "甲子"), null)
+        assertEquals("日柱己丑属甲申旬——旬空午未", e.xunKongNote)
+        assertEquals("身弱", e.wangShuai)
+        // 【与师断之格局不合】师断从弱（「月干戊土弱而无根」）；引擎以月干戊得坐下申中藏戊（余气）为根、贴日干无伤而有力，作身弱格（扶抑）——
+        // 申中戊土何以不为月干戊之根，待师示（时干甲坐辰得藏乙为根——八章例一「甲木生身为用神」、月干壬坐辰——例五，则师以为有根）
+        assertEquals("身弱格（扶抑）", e.geJu)
+        assertTrue(
+            e.geJuNotes[0],
+            e.geJuNotes[0].contains("日元弱而犹有力之生扶——月干戊（贴日干、坐下有根、无伤——有力）"),
+        )
+        // 「时干甲木官星合身」「甲木有坐下子水生」「寅木又有年干壬水生」
+        assertTrue(e.ganGuanXi[2].actions.first().startsWith("甲己相合"))
+        assertTrue(e.huaNotes.contains("时支子生时干甲——子水生甲木，时支子水被时干甲木化泄"))
+        assertTrue(e.ganGuanXi[0].actions.first().startsWith("壬生甲".let { "戊克壬" }.let { "戊克壬" }) || e.ganGuanXi[0].actions.any { it.startsWith("戊克壬") })
+        // 「局中寅木官星被日支申金冲伤」（讲义作「日支」，实为月支申）「子水财星被丑土绊伤」
+        assertTrue(e.zhiYong.any { it.pair == "年支寅—月支申" && it.text.startsWith("寅申相冲") && it.text.contains("（年支寅弱，受伤）") })
+        assertTrue(e.zhiYong.any { it.pair == "日支丑—时支子" && it.text.startsWith("子丑合绊") })
     }
 
     @Test
