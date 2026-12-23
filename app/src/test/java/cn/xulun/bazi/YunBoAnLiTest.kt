@@ -1148,6 +1148,7 @@ class YunBoAnLiTest {
             C("第十章三节二例 绥凌管某", arrayOf("壬", "子", "乙", "巳", "庚", "申", "甲", "申"), M, 1972, 1972, "身弱用印比", "身弱", "子丑"),
             C("第十章三节四例 龚某", arrayOf("壬", "辰", "癸", "丑", "戊", "午", "庚", "申"), M, 1952, 1953, "身弱格", "身弱", "子丑"),
             C("阎锡山命造", arrayOf("癸", "未", "辛", "酉", "乙", "酉", "丁", "亥"), M, 1883, 1883, "身弱格（有旺印化泄却不从弱）", "身弱", "午未"),
+            C("第十章三节八例 乾", arrayOf("癸", "巳", "癸", "亥", "丙", "子", "戊", "戌"), M, 1953, 1953, "身弱格（讲义标从弱格）", "身弱", "申酉"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1466,5 +1467,25 @@ class YunBoAnLiTest {
         // 「亥子丑三会绊亥水被制」——流年支子、运支丑、命局时支亥成三会北方水局。引擎所排癸丑运自 1963 年起，庚子年（1960）在甲寅运，
         // 与师断「癸丑大运，庚子年」差三年（起运之数存疑）——三会之式见同运壬子年（1972）
         assertTrue("${guiChouY.liuNianZhiNotes}", guiChouY.liuNianZhiNotes.any { it.startsWith("1972壬子：流年支子与运支丑、命局时支亥成三会北方水局") })
+        // 第十章三节八例 乾 癸巳 癸亥 丙子 戊戌（1953）：大运「壬戌 辛酉 庚申 己未 戊午」；「庚申大运，壬戌年。壬水逢庚金生克丙有力，
+        //   偏财作用不吉此年父亲病重耗财。癸亥年，癸亥逢庚申生必不吉」——运与年之间：运干庚生流年干壬、流年干癸，运支申生流年支亥
+        val xu8 = chartOf(s("癸"), b("巳"), s("癸"), b("亥"), s("丙"), b("子"), s("戊"), b("戌"), fromYear = 1953, toYear = 1953)
+        val yx8 = YunBoCalculator.analyze(xu8, DaYunCalculator.compute(xu8, Gender.MALE), Gender.MALE)
+        assertEquals("1953-11-21T19:00", xu8.birthDateTime.toString())
+        assertEquals(listOf("壬戌运", "辛酉运", "庚申运", "己未运", "戊午运"), yx8.yuns.take(5).map { it.yunName })
+        assertEquals("从弱格·从官杀", yx8.geJu) // 讲义标从弱格（文曰身弱格）
+        val gengShen = yx8.yuns.single { it.yunName.startsWith("庚申") }
+        assertEquals("1978-1987", gengShen.yearRange) // 壬戌年（1982）、癸亥年（1983）在其中
+        assertEquals("", gengShen.laiYunNote) // 庚申之干支皆不在命局
+        assertTrue("${gengShen.liuNianNotes}", gengShen.liuNianNotes.any { it.startsWith("1982壬戌：流年干壬冲命局日干丙：丙壬相冲") }) // 「壬水……克丙有力」
+        assertTrue("${gengShen.liuNianDuiYunNotes}", gengShen.liuNianDuiYunNotes.any { it == "1982壬戌：流年干壬泄运干庚（运干庚生流年干壬）·力大（同性相生力大）" }) // 「壬水逢庚金生」
+        assertEquals(
+            listOf(
+                "1983癸亥：流年支亥泄运支申（运支申生流年支亥）", // 「癸亥逢庚申生」
+                "1983癸亥：流年干癸泄运干庚（运干庚生流年干癸）·力小（异性相生力小）",
+            ),
+            gengShen.liuNianDuiYunNotes.filter { it.startsWith("1983癸亥：") },
+        )
+        assertEquals(listOf("1983癸亥：命局之干支来到流年上——流年干癸即命局年干癸、月干癸、支亥即命局月支亥"), gengShen.liuNianLaiYunNotes)
     }
 }
