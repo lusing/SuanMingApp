@@ -1158,6 +1158,7 @@ class YunBoAnLiTest {
             C("第十章三节六亲作用论例1 绥凌李某", arrayOf("丙", "午", "戊", "戌", "己", "未", "丙", "寅"), M, 1966, 1966, "从强格", "身旺", "子丑"),
             C("第十章三节六亲作用论例2 易友提供", arrayOf("乙", "巳", "壬", "午", "壬", "寅", "戊", "申"), M, 1965, 1965, "从弱格", "身弱", "辰巳"),
             C("第十章三节六亲作用论例3 绥凌荣某", arrayOf("癸", "卯", "庚", "申", "庚", "寅", "庚", "辰"), F, 1963, 1963, "身旺用财官伤", "身旺", "午未"),
+            C("第十章三节六亲作用论例4 一书中命例", arrayOf("丙", "申", "庚", "子", "辛", "酉", "戊", "戌"), M, 1956, 1956, "身弱而不从（讲义标从强格）", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1684,5 +1685,21 @@ class YunBoAnLiTest {
         assertTrue("${guiHai.yunZhiShengKeNotes}", guiHai.yunZhiShengKeNotes.contains("运支亥泄命局月支申（命局月支申生亥）")) // 「亥水泄申金大吉」
         assertTrue("${guiHai.liuNianZhiNotes}", guiHai.liuNianZhiNotes.any { it.startsWith("1999己卯：流年支卯与命局日支寅、时支辰成三会东方木局") }) // 「寅卯辰三合绊」——寅卯辰为三会
         assertTrue("${guiHai.liuNianGanNotes}", guiHai.liuNianGanNotes.contains("1999己卯：流年干己克年干癸·力大（同性相克力大）")) // 「己土克癸水」
+        // 第三节·六亲作用论 例4 一书中命例 丙申 庚子 辛酉 戊戌（1956）：大运「辛丑 壬寅 癸卯 甲辰 乙巳」；「月令子水空，以年支申金为令。
+        //   辛金生于申年虽旺。但年干丙火克制申金、庚金。时支戌土制坐下酉金。时干戊土坐下有强根戌土生身，辛金日元弱而不从。……乙巳大运，
+        //   辛巳年，乙木冲辛金合庚金，巳火官星合绊申金、酉金大凶」——引擎所排乙巳运自 2002 年起（起运之年取整），辛巳年（2001）列于甲辰运；
+        //   师断之「乙巳运」当自 2001 年中起（辛巳年庚子月在其内），运年之界存疑；流年作用之条皆有其条
+        val shu = chartOf(s("丙"), b("申"), s("庚"), b("子"), s("辛"), b("酉"), s("戊"), b("戌"), fromYear = 1956, toYear = 1956)
+        val ys4 = YunBoCalculator.analyze(shu, DaYunCalculator.compute(shu, Gender.MALE), Gender.MALE)
+        assertEquals("1956-12-20T19:00", shu.birthDateTime.toString())
+        assertEquals(listOf("辛丑运", "壬寅运", "癸卯运", "甲辰运", "乙巳运"), ys4.yuns.take(5).map { it.yunName })
+        assertEquals("身弱格（扶抑）", ys4.geJu) // 「辛金日元弱而不从」（讲义标从强格，与文不合——从其文）
+        val yiSi4 = ys4.yuns.single { it.yunName.startsWith("乙巳") }
+        assertTrue(yiSi4.heNote, yiSi4.heNote.startsWith("运干乙合命局月干庚（乙庚合化金）")) // 「乙木……合庚金」——乙为运干
+        assertTrue(yiSi4.chongNote, yiSi4.chongNote.startsWith("运干乙冲命局日干辛：乙辛相冲")) // 「乙木冲辛金」
+        assertTrue("${yiSi4.yunZhiNotes}", yiSi4.yunZhiNotes.any { it.startsWith("运支巳合命局年支申（巳申合绊") }) // 「巳火官星合绊申金」——巳为运支
+        assertTrue("${yiSi4.yunZhiNotes}", yiSi4.yunZhiNotes.any { it.startsWith("运支巳合命局日支酉（巳酉合绊") }) // 「……酉金」
+        val lnHe = ys4.yuns.flatMap { it.liuNianNotes }.filter { it.startsWith("2001辛巳：") }
+        assertTrue("$lnHe", lnHe.any { it.startsWith("2001辛巳：流年干辛合命局年干丙（丙辛合化水）") }) // 辛巳年流年干辛合年干丙
     }
 }
