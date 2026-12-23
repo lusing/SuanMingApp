@@ -1159,6 +1159,7 @@ class YunBoAnLiTest {
             C("第十章三节六亲作用论例2 易友提供", arrayOf("乙", "巳", "壬", "午", "壬", "寅", "戊", "申"), M, 1965, 1965, "从弱格", "身弱", "辰巳"),
             C("第十章三节六亲作用论例3 绥凌荣某", arrayOf("癸", "卯", "庚", "申", "庚", "寅", "庚", "辰"), F, 1963, 1963, "身旺用财官伤", "身旺", "午未"),
             C("第十章三节六亲作用论例4 一书中命例", arrayOf("丙", "申", "庚", "子", "辛", "酉", "戊", "戌"), M, 1956, 1956, "身弱而不从（讲义标从强格）", "身弱", "子丑"),
+            C("第十章三节六亲作用论例5 长山彤某", arrayOf("壬", "子", "丙", "午", "癸", "巳", "庚", "申"), M, 1972, 1972, "从强格", "身旺", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1701,5 +1702,21 @@ class YunBoAnLiTest {
         assertTrue("${yiSi4.yunZhiNotes}", yiSi4.yunZhiNotes.any { it.startsWith("运支巳合命局日支酉（巳酉合绊") }) // 「……酉金」
         val lnHe = ys4.yuns.flatMap { it.liuNianNotes }.filter { it.startsWith("2001辛巳：") }
         assertTrue("$lnHe", lnHe.any { it.startsWith("2001辛巳：流年干辛合命局年干丙（丙辛合化水）") }) // 辛巳年流年干辛合年干丙
+        // 第三节·六亲作用论 例5 长山彤某 壬子 丙午 癸巳 庚申（1972）：大运「丁未 戊申 己酉 庚戌 辛亥」；「月令午火空亡，癸水日元生于子年旺，
+        //   月干丙火及时支巳火均弱又被制无力耗身，癸水日元从强。……己酉大运，丙子年，子水用神逢生冲午火正财有力，己土化泄丙火正财
+        //   大吉，此年结婚。己酉大运，丁丑年。丑土合绊年支子水大凶，丁合壬。财星无制，此年离婚」
+        val tong = chartOf(s("壬"), b("子"), s("丙"), b("午"), s("癸"), b("巳"), s("庚"), b("申"), fromYear = 1972, toYear = 1972)
+        val yt5 = YunBoCalculator.analyze(tong, DaYunCalculator.compute(tong, Gender.MALE), Gender.MALE)
+        assertEquals("1972-07-01T15:00", tong.birthDateTime.toString())
+        assertEquals(listOf("丁未运", "戊申运", "己酉运", "庚戌运", "辛亥运"), yt5.yuns.take(5).map { it.yunName })
+        assertEquals("从强格·从比", yt5.geJu) // 「癸水日元从强」
+        val jiYou = yt5.yuns.single { it.yunName.startsWith("己酉") }
+        assertEquals("1994-2003", jiYou.yearRange) // 丙子年（1996）、丁丑年（1997）在其中
+        assertTrue("${jiYou.yunGanNotes}", jiYou.yunGanNotes.contains("运干己泄月干丙（月干丙生运干己）·力小（异性相生力小）")) // 「己土化泄丙火正财」
+        val lnZhi5 = jiYou.liuNianZhiNotes
+        assertTrue("$lnZhi5", lnZhi5.any { it.startsWith("1996丙子：流年支子冲命局月支午（子午相冲）") }) // 「冲午火正财」
+        assertTrue("$lnZhi5", lnZhi5.any { it.startsWith("1997丁丑：流年支丑合命局年支子（子丑合绊") }) // 「丑土合绊年支子水」
+        assertTrue("${jiYou.liuNianDuiYunNotes}", jiYou.liuNianDuiYunNotes.contains("1996丙子：流年支子泄运支酉（运支酉生流年支子）")) // 「子水用神逢生」
+        assertTrue("${jiYou.liuNianNotes}", jiYou.liuNianNotes.any { it.startsWith("1997丁丑：流年干丁合命局年干壬（丁壬合化木）") }) // 「丁合壬」
     }
 }
