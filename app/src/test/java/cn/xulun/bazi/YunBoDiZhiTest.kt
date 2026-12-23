@@ -299,7 +299,7 @@ class YunBoDiZhiTest {
         assertEquals("身弱", e.wangShuai)
         assertTrue(
             e.wangShuaiNote,
-            e.wangShuaiNote.contains("月支巳在局中三次受制") && e.wangShuaiNote.contains("月令三次受制，月令之力小于30%") &&
+            e.wangShuaiNote.contains("月支巳在局中三次受制") && e.wangShuaiNote.contains("月令三次受伤，月令之力小于30%") &&
                 e.wangShuaiNote.endsWith("（受伤之程度视制神之力、是否逢生而定——第七章·七）：日主弱"),
         )
     }

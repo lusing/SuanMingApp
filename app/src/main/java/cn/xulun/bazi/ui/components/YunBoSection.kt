@@ -149,7 +149,16 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 )
             }
 
-            // ── 用神忌神（第八章·一、二：身旺格或从弱格用财官伤、忌印比；身弱格或从强格用印比、忌财官伤；从格之判待授） ──
+            // ── 格局（第九章：扶抑格／从弱格（从财·从官杀·从食伤）／从强格（从印·从比）——从格之判为基线） ──
+            if (result.geJuNotes.isNotEmpty()) {
+                YunBoLabel("格局（第九章·扶抑格／从格——从格之判为基线，待师示）", Modifier.padding(top = 10.dp))
+                Text(text = "格局：${result.geJu}", fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InkPrimary, modifier = Modifier.padding(top = 2.dp))
+                result.geJuNotes.forEach { line ->
+                    Text(text = line, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(top = 2.dp))
+                }
+            }
+
+            // ── 用神忌神（第八章·一、二：身旺格或从弱格用财官伤、忌印比；身弱格或从强格用印比、忌财官伤；从格者以格局区块为准） ──
             YunBoLabel("用神忌神（身旺格或从弱格用财、官、伤；身弱格或从强格用印枭、比劫——忌神与之相对）", Modifier.padding(top = 10.dp))
             result.yongShenNotes.forEachIndexed { i, line ->
                 Text(
