@@ -1149,6 +1149,7 @@ class YunBoAnLiTest {
             C("第十章三节四例 龚某", arrayOf("壬", "辰", "癸", "丑", "戊", "午", "庚", "申"), M, 1952, 1953, "身弱格", "身弱", "子丑"),
             C("阎锡山命造", arrayOf("癸", "未", "辛", "酉", "乙", "酉", "丁", "亥"), M, 1883, 1883, "身弱格（有旺印化泄却不从弱）", "身弱", "午未"),
             C("第十章三节八例 乾", arrayOf("癸", "巳", "癸", "亥", "丙", "子", "戊", "戌"), M, 1953, 1953, "身弱格（讲义标从弱格）", "身弱", "申酉"),
+            C("第十章三节九例二 乾", arrayOf("己", "酉", "甲", "戌", "辛", "未", "癸", "巳"), M, 1969, 1969, "身旺格", "身旺", "戌亥"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1501,5 +1502,31 @@ class YunBoAnLiTest {
         assertTrue("${xinHai9.liuNianLaiYunNotes}", xinHai9.liuNianLaiYunNotes.contains("2004甲申：命局之干支来到流年上——流年干甲即命局月干甲、时干甲、支申不在命局"))
         assertTrue("${xinHai9.liuNianDuiYunNotes}", xinHai9.liuNianDuiYunNotes.contains("2004甲申：运干辛克流年干甲·力小（异性相克力小）"))
         assertTrue("${xinHai9.liuNianDuiYunNotes}", xinHai9.liuNianDuiYunNotes.contains("2004甲申：流年支申生运支亥·金生水"))
+        // 第十章三节九例2 乾 己酉 甲戌 辛未 癸巳（1969）：大运「癸酉 壬申 辛未 庚午 己巳」；「月令戌土空亡，辛金日元反旺。取甲木、未土、
+        //   癸水、巳火为用。……庚午大运，庚金冲甲木力大。巳午未三合绊不吉，此运甲木受伤为伤灾运。……丙年绊辛克庚不会受伤，庚年庚不增力
+        //   亦不会受伤，辛年泄己也不会受伤，丁亥年丁冲癸力大，辛旺克甲伤灾。……实际此人在07 年被坍塌的楼板砸折双腿。……丁克庚只是
+        //   外因与外因作用，庚金被克应有力量作用于命局」
+        val e9 = chartOf(s("己"), b("酉"), s("甲"), b("戌"), s("辛"), b("未"), s("癸"), b("巳"), fromYear = 1969, toYear = 1969)
+        val y92 = YunBoCalculator.analyze(e9, DaYunCalculator.compute(e9, Gender.MALE), Gender.MALE)
+        assertEquals("1969-10-23T09:00", e9.birthDateTime.toString())
+        assertEquals(listOf("癸酉运", "壬申运", "辛未运", "庚午运", "己巳运"), y92.yuns.take(5).map { it.yunName })
+        assertEquals("身旺格（扶抑）", y92.geJu)
+        val gengWu = y92.yuns.single { it.yunName.startsWith("庚午") }
+        assertEquals("2004-2013", gengWu.yearRange) // 丁亥年（2007）在其中
+        assertEquals(
+            "运干庚冲命局月干甲：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（甲之木力弱，减力大）",
+            gengWu.chongNote, // 「庚金冲甲木力大」
+        )
+        assertTrue("${gengWu.yunZhiNotes}", gengWu.yunZhiNotes.any { it.startsWith("运支午与命局日支未、时支巳成三会南方火局") }) // 「巳午未三合绊」——巳午未为三会
+        val d9 = gengWu.liuNianDuiYunNotes.joinToString("\n")
+        assertTrue(d9, d9.contains("2006丙戌：流年干丙克运干庚·力大（同性相克力大）")) // 「丙年绊辛克庚」
+        assertTrue("${gengWu.liuNianNotes}", gengWu.liuNianNotes.any { it.startsWith("2006丙戌：流年干丙合命局日干辛（丙辛合化水）") }) // 「绊辛」
+        assertTrue(d9, d9.contains("2010庚寅：流年干庚帮运干庚（同属金）")) // 「庚年庚不增力亦不会受伤」
+        assertTrue("${gengWu.liuNianGanNotes}", gengWu.liuNianGanNotes.contains("2011辛卯：流年干辛泄年干己（年干己生流年干辛）·力大（同性相生力大）")) // 「辛年泄己」
+        assertTrue(
+            "${gengWu.liuNianNotes}",
+            gengWu.liuNianNotes.any { it.startsWith("2007丁亥：流年干丁冲命局时干癸：丁癸相冲") && it.contains("（癸之水力弱，减力大）") }, // 「丁亥年丁冲癸力大」
+        )
+        assertTrue(d9, d9.contains("2007丁亥：流年干丁克运干庚·力小（异性相克力小）")) // 「丁克庚只是外因与外因作用」
     }
 }
