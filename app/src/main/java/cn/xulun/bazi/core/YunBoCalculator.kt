@@ -1690,13 +1690,11 @@ object YunBoCalculator {
                 "命局之干支来到大运上（第十章三节四）：运$t——运岁干支与大运流年直接作用时，以命局之干支被作用论" +
                     (if (bazi.stems.contains(gan) && bazi.branches.contains(zhi)) "；干支同时离开此运必不吉（师断，引擎不判吉凶）" else "")
             } ?: "",
-            // 流年干支与命局某柱全同者方列（干支同至——如戊午年之于日柱戊午），以免逐年皆见
+            // 流年之干、支有与命局相同者即列（第十章三节四「大运流年的天干地支为命局中的天干地支时」——分干支论；
+            // 三节九例1「甲木为命局中出现即辛金克制甲木」——唯干同至者亦是）
             liuNianLaiYunNotes = yun.liuNian.mapNotNull { ln ->
-                val same = bazi.pillars.indexOfFirst { it.stem == ln.pillar.stem && it.branch == ln.pillar.branch }
-                if (same < 0) {
-                    null
-                } else {
-                    "${ln.year}${ln.pillar.fullName}：命局之干支来到流年上——流年" + laiZhiText(ln.pillar.stem, ln.pillar.branch, bazi)
+                laiZhiText(ln.pillar.stem, ln.pillar.branch, bazi)?.let {
+                    "${ln.year}${ln.pillar.fullName}：命局之干支来到流年上——流年$it"
                 }
             },
             liuNianDuiYunNotes = yun.liuNian.flatMap { ln ->

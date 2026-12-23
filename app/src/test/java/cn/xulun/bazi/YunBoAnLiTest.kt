@@ -1346,14 +1346,12 @@ class YunBoAnLiTest {
         assertEquals(listOf("甲寅运", "乙卯运", "丙辰运", "丁巳运", "戊午运"), ygo.yuns.take(5).map { it.yunName })
         val yiMao = ygo.yuns.single { it.yunName.startsWith("乙卯") }
         assertTrue(yiMao.heNote, yiMao.heNote.startsWith("运干乙合命局时干庚（乙庚合化金）")) // 「乙木官星合绊庚金」
-        assertEquals(
-            listOf(
-                "1973癸丑：命局之干支来到流年上——流年干癸即命局月干癸、支丑即命局月支丑",
-                "1978戊午：命局之干支来到流年上——流年干戊即命局日干戊、支午即命局日支午",
-                "1980庚申：命局之干支来到流年上——流年干庚即命局时干庚、支申即命局时支申",
-            ),
-            yiMao.liuNianLaiYunNotes,
-        )
+        // 命局之干支来到流年上——分干支论（三节四；三节九例1）：干支全同者三，另有一支或一干同至者
+        val lai = yiMao.liuNianLaiYunNotes.joinToString("\n")
+        assertTrue(lai, lai.contains("1973癸丑：命局之干支来到流年上——流年干癸即命局月干癸、支丑即命局月支丑"))
+        assertTrue(lai, lai.contains("1978戊午：命局之干支来到流年上——流年干戊即命局日干戊、支午即命局日支午"))
+        assertTrue(lai, lai.contains("1980庚申：命局之干支来到流年上——流年干庚即命局时干庚、支申即命局时支申"))
+        assertTrue(lai, lai.contains("1976丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局年支辰"))
         assertEquals("", yiMao.laiYunNote)
         val wuWu = ygo.yuns.single { it.yunName.startsWith("戊午") }
         assertTrue(wuWu.yearRange, wuWu.yearRange.startsWith("2002"))
@@ -1433,13 +1431,11 @@ class YunBoAnLiTest {
         // 「遇辛亥流年，亥水被巳火冲」——运与年之间；辛亥又即命局月柱，命局之干支来到流年上
         assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年支亥冲运支巳（巳亥相冲）——受冲两方均减力；运与年相冲，大运之支受伤" })
         assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年干辛冲运干乙：辛乙相冲——相冲双方均减力" })
-        assertEquals(
-            listOf(
-                "1967丁未：命局之干支来到流年上——流年干丁即命局年干丁、支未即命局年支未",
-                "1971辛亥：命局之干支来到流年上——流年干辛即命局月干辛、支亥即命局月支亥",
-            ),
-            yiSi.liuNianLaiYunNotes,
-        )
+        // 命局之干支来到流年上——分干支论（三节四）：干支全同者二（丁未＝年柱、辛亥＝月柱），一干或一支同至者亦列
+        val laiL = yiSi.liuNianLaiYunNotes.joinToString("\n")
+        assertTrue(laiL, laiL.contains("1967丁未：命局之干支来到流年上——流年干丁即命局年干丁、支未即命局年支未"))
+        assertTrue(laiL, laiL.contains("1971辛亥：命局之干支来到流年上——流年干辛即命局月干辛、支亥即命局月支亥"))
+        assertTrue(laiL, laiL.contains("1974甲寅：命局之干支来到流年上——流年干甲不在命局、支寅即命局日支寅"))
         // 阎锡山命造 癸未 辛酉 乙酉 丁亥（乾造，1883）：大运「庚申 己未 戊午 丁巳 丙辰 乙卯 甲寅 癸丑」；「局中官杀虽旺，有旺印
         //   化泄却不从弱。……己未、戊午、丁巳、丙辰运皆是火旺制官杀之运，乙卯、甲寅运是帮身之旺运，癸丑大运，丑冲未又合而待用
         //   必为寿终运。癸丑大运，庚子年，亥子丑三会绊亥水被制，丑旺冲未，局中官旺无制克身死于台湾」
@@ -1486,6 +1482,24 @@ class YunBoAnLiTest {
             ),
             gengShen.liuNianDuiYunNotes.filter { it.startsWith("1983癸亥：") },
         )
-        assertEquals(listOf("1983癸亥：命局之干支来到流年上——流年干癸即命局年干癸、月干癸、支亥即命局月支亥"), gengShen.liuNianLaiYunNotes)
+        val lai8 = gengShen.liuNianLaiYunNotes.joinToString("\n")
+        assertTrue(lai8, lai8.contains("1983癸亥：命局之干支来到流年上——流年干癸即命局年干癸、月干癸、支亥即命局月支亥"))
+        assertTrue(lai8, lai8.contains("1982壬戌：命局之干支来到流年上——流年干壬不在命局、支戌即命局时支戌"))
+        // 第十章三节九例1 乾 癸丑 甲寅 己丑 甲子（乾造，1973；第七章·例十五、第八章·六例1 重出）：「日支丑土不帮日元己土为用，己土日元
+        //   从弱。局中无印星……辛亥大运甲申年，辛金克制甲木，甲木为命局中出现即辛金克制甲木，申金又冲局中寅木大凶。印星为火，
+        //   金为忌无火克制火必不吉，火印为母此年母去世」
+        val zhan = chartOf(s("癸"), b("丑"), s("甲"), b("寅"), s("己"), b("丑"), s("甲"), b("子"), fromYear = 1973, toYear = 1973)
+        val yz9 = YunBoCalculator.analyze(zhan, DaYunCalculator.compute(zhan, Gender.MALE), Gender.MALE)
+        assertEquals("1973-02-22T00:00", zhan.birthDateTime.toString())
+        assertEquals(listOf("癸丑运", "壬子运", "辛亥运", "庚戌运"), yz9.yuns.take(4).map { it.yunName })
+        assertEquals("从弱格·从官杀", yz9.geJu) // 「己土日元从弱」
+        val xinHai9 = yz9.yuns.single { it.yunName.startsWith("辛亥") }
+        assertEquals("1999-2008", xinHai9.yearRange) // 甲申年（2004）在其中
+        assertTrue("${xinHai9.yunGanNotes}", xinHai9.yunGanNotes.contains("运干辛克月干甲·力小（异性相克力小）")) // 「辛金克制甲木」
+        assertTrue("${xinHai9.liuNianZhiNotes}", xinHai9.liuNianZhiNotes.any { it.startsWith("2004甲申：流年支申冲命局月支寅（寅申相冲）") }) // 「申金又冲局中寅木」
+        // 「甲木为命局中出现即辛金克制甲木」——流年干甲即命局月干、时干：命局之干来到流年上（三节四，唯干同至者亦是）；运干辛克之
+        assertTrue("${xinHai9.liuNianLaiYunNotes}", xinHai9.liuNianLaiYunNotes.contains("2004甲申：命局之干支来到流年上——流年干甲即命局月干甲、时干甲、支申不在命局"))
+        assertTrue("${xinHai9.liuNianDuiYunNotes}", xinHai9.liuNianDuiYunNotes.contains("2004甲申：运干辛克流年干甲·力小（异性相克力小）"))
+        assertTrue("${xinHai9.liuNianDuiYunNotes}", xinHai9.liuNianDuiYunNotes.contains("2004甲申：流年支申生运支亥·金生水"))
     }
 }
