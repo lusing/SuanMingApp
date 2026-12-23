@@ -1152,6 +1152,7 @@ class YunBoAnLiTest {
             C("第十章三节九例二 乾", arrayOf("己", "酉", "甲", "戌", "辛", "未", "癸", "巳"), M, 1969, 1969, "身旺格", "身旺", "戌亥"),
             C("第十章三节九例三 某书中命例", arrayOf("戊", "寅", "甲", "子", "乙", "酉", "辛", "巳"), M, 1938, 1938, "身旺格（从旺不成）", "身旺", "午未"),
             C("第十章三节十例二 易友之子", arrayOf("辛", "酉", "庚", "子", "甲", "子", "甲", "子"), M, 1981, 1982, "身旺格", "身旺", "戌亥"),
+            C("第十章三节十例三 坤 盲派专版", arrayOf("乙", "巳", "乙", "酉", "庚", "寅", "甲", "申"), F, 1965, 1965, "身旺格", "身旺", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1612,5 +1613,17 @@ class YunBoAnLiTest {
         val dingYou = y102.yuns.single { it.yunName.startsWith("丁酉") }
         assertEquals("2003-2012", dingYou.yearRange) // 起运 03.4；乙酉年（2005）在其中
         assertTrue("${dingYou.liuNianNotes}", dingYou.liuNianNotes.any { it.startsWith("2005乙酉：流年干乙合命局月干庚（乙庚合化金）") }) // 「乙木合绊庚金」
+        // 第十章三节十例3 盲派命理专版中的命例 坤 乙巳 乙酉 庚寅 甲申（1965）：大运「丙戌 丁亥 戊子 己丑 庚寅」；「此命身旺格，局中的用神甲、寅
+        //   均受伤无力，幸好年支巳火逢乙木生克制月令酉金有力，但巳在局中也受伤。巳火为此命局中的第一用神，伤之大凶。己丑大运，丑三合巳酉。
+        //   遇流年庚辰，庚合去乙木巳火无生，此年命主车祸身亡」
+        val mp = chartOf(s("乙"), b("巳"), s("乙"), b("酉"), s("庚"), b("寅"), s("甲"), b("申"), fromYear = 1965, toYear = 1965)
+        val y103 = YunBoCalculator.analyze(mp, DaYunCalculator.compute(mp, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1965-10-03T15:00", mp.birthDateTime.toString())
+        assertEquals(listOf("丙戌运", "丁亥运", "戊子运", "己丑运", "庚寅运"), y103.yuns.take(5).map { it.yunName })
+        assertEquals("身旺格（扶抑）", y103.geJu) // 「此命身旺格」
+        val jiChou = y103.yuns.single { it.yunName.startsWith("己丑") }
+        assertEquals("1997-2006", jiChou.yearRange) // 庚辰年（2000）在其中
+        assertTrue("${jiChou.yunZhiNotes}", jiChou.yunZhiNotes.any { it.startsWith("运支丑与命局年支巳、月支酉成三合金局") }) // 「丑三合巳酉」
+        assertTrue("${jiChou.liuNianNotes}", jiChou.liuNianNotes.any { it.startsWith("2000庚辰：流年干庚合命局年干乙、月干乙（乙庚合化金）") }) // 「庚合去乙木」
     }
 }
