@@ -1151,6 +1151,7 @@ class YunBoAnLiTest {
             C("第十章三节八例 乾", arrayOf("癸", "巳", "癸", "亥", "丙", "子", "戊", "戌"), M, 1953, 1953, "身弱格（讲义标从弱格）", "身弱", "申酉"),
             C("第十章三节九例二 乾", arrayOf("己", "酉", "甲", "戌", "辛", "未", "癸", "巳"), M, 1969, 1969, "身旺格", "身旺", "戌亥"),
             C("第十章三节九例三 某书中命例", arrayOf("戊", "寅", "甲", "子", "乙", "酉", "辛", "巳"), M, 1938, 1938, "身旺格（从旺不成）", "身旺", "午未"),
+            C("第十章三节十例二 易友之子", arrayOf("辛", "酉", "庚", "子", "甲", "子", "甲", "子"), M, 1981, 1982, "身旺格", "身旺", "戌亥"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1600,5 +1601,16 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十章三节十例2 易友之子 辛酉 庚子 甲子 甲子（1981；起运之年「83.4 93.4 03.4 13.4 23.4」）：大运「己亥 戊戌 丁酉 丙申 乙未」；
+        //   「甲木生于子月旺无疑，月干庚金在年支有根可克身为有，为身旺不从。取局中庚、辛、酉为用。身旺官克身为用被子印化不吉有官灾。
+        //   丁酉大运，乙酉年，乙木合绊庚金入狱」
+        val zi = chartOf(s("辛"), b("酉"), s("庚"), b("子"), s("甲"), b("子"), s("甲"), b("子"), fromYear = 1981, toYear = 1982)
+        val y102 = YunBoCalculator.analyze(zi, DaYunCalculator.compute(zi, Gender.MALE), Gender.MALE)
+        assertEquals("1981-12-12T00:00", zi.birthDateTime.toString())
+        assertEquals(listOf("己亥运", "戊戌运", "丁酉运", "丙申运", "乙未运"), y102.yuns.take(5).map { it.yunName })
+        assertEquals("身旺格（扶抑）", y102.geJu) // 「为身旺不从」
+        val dingYou = y102.yuns.single { it.yunName.startsWith("丁酉") }
+        assertEquals("2003-2012", dingYou.yearRange) // 起运 03.4；乙酉年（2005）在其中
+        assertTrue("${dingYou.liuNianNotes}", dingYou.liuNianNotes.any { it.startsWith("2005乙酉：流年干乙合命局月干庚（乙庚合化金）") }) // 「乙木合绊庚金」
     }
 }
