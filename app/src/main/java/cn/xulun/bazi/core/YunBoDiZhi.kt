@@ -185,11 +185,14 @@ internal object YunBoDiZhi {
     }
 
     /**
-     * 空亡之支不制人（【基线】）：局中落旬空之支，其克、冲、刑、合绊、辰丑泄火之于对方，不计对方受制
-     * （其自身之减力与受制、其生人如常——五例1「出旬不空。巳生丑土助其身」）。
-     * 所以然：师断凡言受伤之数而有空亡之支在其间者，唯此论与之吻合——
-     * 三例1「坐下辰土一次受伤」（辰酉合绊之酉空亡，唯计寅木克辰）、例二十「日支未土一次受伤」（时支寅空亡，唯计丑未冲）、
-     * 例十八「日元庚金生于辰年旺」（月支寅空亡不克年支辰）。
+     * 空亡之支不作用于人（第十章四节·一（一）空亡填实法则 2、3：月支空「等于没有，日元的旺衰以年支来确定，但在分析时必须与其他一样，
+     * 看成弱即可」；时支空「空亡在分析旺衰时不予考虑，但在分析时必须与其他一样，看成弱即可」）——局中落旬空之月支、时支，
+     * 其加于对方之效（受克、受冲、互刑、合绊减力、被泄火，并得生、增力）皆不计；对方加之于空亡之支者如常。
+     * 所以然：五例1「巳火在出世时是空的，只是在出世的这个旬中空。出旬不空。巳生丑土助其身」、蒋介石例「局中戌土空为吉，
+     * 戌土填实时泄巳火印星不吉」；师断凡言受伤之数而有空亡之支在其间者，亦唯此论与之吻合——三例1「坐下辰土一次受伤」
+     * （辰酉合绊之月支酉空亡，唯计时支寅木克辰）、例二十「日支未土一次受伤」（时支寅空亡，唯计丑未冲）、二节五例1
+     * 「时支子水空亡……丙火在局中无制」。逢流年刑、冲、合则填实（同节 5，见 YunBoCalculator.tianShiNotes）。
+     * 年支虽在旬空亦不论空（同节 1「年支为太岁……太岁不能空，不以空亡而论」）。
      */
     private fun pairYong(
         a: EarthlyBranch,
@@ -201,8 +204,10 @@ internal object YunBoDiZhi {
         kong: Set<EarthlyBranch>,
     ): List<YunBoZhiYong> {
         val raw = pairYongRaw(a, ia, b, ib, byEl, ling)
-        val ka = a in kong
-        val kb = b in kong
+        // 第十章·四·一（一）1「空亡在年支出现不为空，年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论」——
+        // 年支（位序 0）不论空，唯月支、时支之落旬空者论空
+        val ka = ia != 0 && a in kong
+        val kb = ib != 0 && b in kong
         val la = PillarBranchLabels[ia] + a.chinese
         val lb = PillarBranchLabels[ib] + b.chinese
         // 第十章·二「干支之间的相合，相冲，相刑为双方均受伤，旺者受伤力轻，弱者受伤力重」——
@@ -221,20 +226,61 @@ internal object YunBoDiZhi {
         }
         fun kongSide(l: String) = (l == la && ka) || (l == lb && kb)
         if (!ka && !kb) return annotated
-        // 受制之效（被克、被冲、互刑、合绊减力、被泄火）落在非空亡之一方，而对方空亡者，去之
-        val shouZhi = { e: String -> (e.contains("减力") || e.contains("受伤") || e.contains("受克")) && !e.contains("泄（减力）") }
+        // 空亡之支空则不作用于人：凡落在对方之效（受制、得生、增力）皆去之，空亡之支自身之效如常
+        val tiao = if ((ka && ia == 1) || (kb && ib == 1)) "2" else "3"
         return annotated.map { z ->
-            val kept = z.effects.filter { e -> !shouZhi(e) || kongSide(e.substringBefore(" ")) }
+            val kept = z.effects.filter { e -> kongSide(e.substringBefore(" ")) }
             if (kept.size == z.effects.size) {
                 z
             } else {
                 val kongZhe = if (ka && kb) "$la、$lb" else if (ka) la else lb
-                val dropped = z.effects.filter { it !in kept }.joinToString("、") { it.substringBefore(" ") }
+                val dropped = z.effects.filter { it !in kept }.joinToString("、") { it.replace(" ", "") }
                 z.copy(
-                    text = "${z.text}——然${kongZhe}空亡，空亡之支不制人（【基线】），不计${dropped}受制",
+                    text = "${z.text}——然${kongZhe}空亡（等于没有，分析旺衰时不予考虑——第十章四节·一（一）$tiao），空则不作用于人，不计${dropped}",
                     effects = kept,
                 )
             }
+        }
+    }
+
+    // ── 空亡填实（第十章四节·一（一）5「大运支，命局中月支，时支空亡时逢流年刑、冲、合后应与正常的作用关系论」） ──
+
+    /**
+     * 流年支 [s] 与空亡之支 [c] 所以为填实的关系：合（六合、半合）、冲、刑，或流年支即其支；不填实则 null。
+     * 返回（合／冲／刑／即，其名）。流年支即空亡之支者亦是填实——蒋介石例「1922 年壬戌。戌土填实」；合——三节四例「乙酉年，酉绊丑丑填实」；
+     * 刑——空亡填实法则例1 绥凌牟某「丁丑流年……戌土为官为盗，此年被盗破财」。
+     * 寅巳依运岁作用之例（巳火旺论生、弱论刑）、子卯「运岁相作用时可论刑」、未戌「有时论刑、有时论帮扶」两存之。
+     */
+    fun tianShiRel(s: EarthlyBranch, c: EarthlyBranch, ling: Element): Pair<String, String>? {
+        if (s == c) return "即" to ""
+        val k = key(s, c)
+        HE[k]?.let { r -> return "合" to "${r.name}合绊（${r.kind}）" }
+        CHONG[k]?.let { name -> return "冲" to "${name}相冲" }
+        return when (k) {
+            K_CHOU_XU -> "刑" to "丑戌互刑"
+            K_CHEN_WEI -> "刑" to "辰未相刑"
+            K_WEI_XU -> "刑" to "未戌（有时论刑、有时论帮扶）"
+            K_YIN_SI -> if (YunBoCalculator.stateOf(Element.FIRE, ling) == WangXiang.WANG) null else "刑" to "寅巳（巳火弱，论刑）"
+            K_ZI_MAO -> "刑" to "子卯（运岁相作用可论刑）"
+            else -> null
+        }
+    }
+
+    /**
+     * 流年支 [s] 与空亡之支 [c] 并另一支（运支 [yunZhi]，或命局之他支）凑成三合、三会者——亦「合」；无则 null
+     * （流年支即其支者不属此，见 [tianShiRel]）
+     */
+    fun tianShiJu(s: EarthlyBranch, c: EarthlyBranch, bazi: BaziResult, yunZhi: EarthlyBranch?): String? {
+        if (s == c) return null
+        val jus = SAN_HE.map { it to "三合" } + SAN_HUI.map { it to "三会" }
+        return jus.firstNotNullOfOrNull { p ->
+            val trio = p.first.first
+            val hua = p.first.second
+            val dir = p.first.third
+            val name = p.second
+            if (s !in trio || c !in trio) return@firstNotNullOfOrNull null
+            val t = (trio - s - c).first()
+            if ((yunZhi != null && yunZhi == t) || bazi.branches.any { it == t }) "$name${dir}${hua.chinese}局" else null
         }
     }
 

@@ -517,6 +517,8 @@ object YunBoCalculator {
         val shengFu: Boolean,
         val youLi: Boolean,
         val why: String,
+        /** 空亡之支（月支、时支之落旬空者——第十章四节·一（一））：不以力论，不计其字 */
+        val kong: Boolean = false,
     )
 
     /**
@@ -549,6 +551,8 @@ object YunBoCalculator {
         // 令之制神皆受伤则不任制——令虽三次受制仍然有力量（第七章·七例1「月令子水虽然三次受制但是仍然有力量……并非从弱格」）
         val lingZs = zhiShen(PillarBranchLabels[lingLi] + lingBranch.chinese, bazi, zhiYong)
         val lingZhiShenJieShang = lingZs.isNotEmpty() && lingZs.all { it.second }
+        // 第十章四节·一（一）2、3：空亡之月支、时支「等于没有」「分析旺衰时不予考虑」——生扶、克泄耗皆不以力论，亦不计其字
+        val kongZhi = kongZhiOf(bazi).toSet()
         val zi = mutableListOf<GeZi>()
         bazi.pillars.forEachIndexed { i, p ->
             val ls = "${PillarStemLabels[i]}${p.stem.chinese}"
@@ -580,26 +584,28 @@ object YunBoCalculator {
             // 四例1「日支子水受月令午火一次冲伤，又受时支卯木二次泄伤」——泄于他支亦计受伤；生同柱之干者别计
             val xieTa = zd.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") }
             val net = maxOf(0, zd.zhi + xieTa + (if (diverted) 1 else 0) - zd.zeng)
-            val youLi = bsf && !diverted && (
+            val isKong = i in kongZhi
+            val youLi = bsf && !diverted && !isKong && (
                 net <= 1 || (i == 2 && net == 2 && !riZhiJinShi) || (i == lingLi && net <= 2) ||
                     (i == lingLi && lingZhiShenJieShang)
                 )
             val why = when {
                 !bsf -> if (shiShenKeXie(bl)) "克泄耗" else "不帮扶（另列）"
                 diverted -> "生同柱之干${s.chinese}（${gl.chinese}）而化泄——生扶尽失"
+                isKong -> "空亡——等于没有，分析旺衰时不予考虑，看成弱（第十章四节·一（一）${if (i == 1) "2" else "3"}）"
                 net == 0 -> "生扶、无伤"
                 youLi && net >= 2 && i == lingLi && lingZhiShenJieShang -> "生扶、净受伤${net}次而制神皆受伤——仍然有力量（第七章·七例1）"
                 youLi -> "生扶、净受伤${net}次（犹可用）"
                 else -> "生扶、净受伤${net}次（无力）"
             }
-            zi += GeZi(lb, p.branch.chinese, p.branch.element, p.branch, bl, bsf, youLi, why)
+            zi += GeZi(lb, p.branch.chinese, p.branch.element, p.branch, bl, bsf, youLi, why, kong = isKong)
         }
         fun names(pred: (GeZi) -> Boolean) = zi.filter(pred).joinToString("、") { it.label }
         fun youLiNames() = zi.filter { it.shengFu && it.youLi }.joinToString("、") { "${it.label}（${it.why}）" }
         fun wuLiNames() = zi.filter { it.shengFu && !it.youLi }.joinToString("、") { "${it.label}（${it.why}）" }
         val head = "第九章·格局【基线】：扶抑格者日元或旺或弱而不至于太旺、太弱；从弱者「无根亦无印比帮扶，满局克泄日主」，" +
             "从强者「重重印比生扶，财官伤无或衰于月令」；生扶有力与否——支以净受伤不逾一次为限（日支二次受伤而制神皆受伤者犹有力），" +
-            "干唯贴日干而坐下有根、无伤者；生同柱之干（非比劫）者其支之生扶尽失。"
+            "干唯贴日干而坐下有根、无伤者；生同柱之干（非比劫）者其支之生扶尽失；空亡之月支、时支等于没有、分析旺衰时不予考虑（第十章四节·一（一））。"
         if (verdict == "身弱") {
             val wuLi = wuLiNames()
             if (zi.any { it.shengFu && it.youLi }) {
@@ -612,7 +618,7 @@ object YunBoCalculator {
             val groups = listOf(
                 YunBoShiShenLei.GUAN_SHA to "从官杀", YunBoShiShenLei.CAI to "从财", YunBoShiShenLei.SHI_SHANG to "从食伤（从儿）",
             )
-            val cnt = groups.associate { (lei, _) -> lei to zi.count { it.lei == lei && !it.shengFu } }
+            val cnt = groups.associate { (lei, _) -> lei to zi.count { it.lei == lei && !it.shengFu && !it.kong } }
             val m = cnt.values.maxOrNull() ?: 0
             val top = groups.filter { cnt.getValue(it.first) == m && m > 0 }
             if (top.isEmpty()) {
@@ -634,8 +640,8 @@ object YunBoCalculator {
                     "凡行身旺运不吉或应凶。" + quXiang,
             )
         }
-        // 身旺
-        val shengFuN = zi.count { it.shengFu }
+        // 身旺（空亡之月支、时支等于没有——不计其字，不以力论）
+        val shengFuN = zi.count { it.shengFu && !it.kong }
         val keXie = zi.filter { !it.shengFu && shiShenKeXie(it.lei) }
         val netOf = { g: GeZi ->
             if (g.branch == null) {
@@ -652,7 +658,7 @@ object YunBoCalculator {
             g.branch != null && netOf(g) >= 1 && zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zeng == 0 &&
                 wangDuOfZhi(g.el, lingBranch) < 3
         }
-        val youLi = { g: GeZi -> if (g.branch == null) youLiOfGan(bazi, g) else !zhiWuLi(g) }
+        val youLi = { g: GeZi -> if (g.branch == null) youLiOfGan(bazi, g) else !g.kong && !zhiWuLi(g) }
         // 【基线】从强（第九章·二「在从强格中，若有食伤出现，伤食在格局中泄身，行食伤运亦吉」；第八章例「只有伤食旺于月令并且泄身有力时
         // 才可能从强用伤食」）：财、官杀须皆有力者无；克泄耗之月令须净受伤逾二次方无力（月令本占 50%——二次受制犹「属身旺用酉」第七章例三）；
         // 食伤有力无力皆不碍——有力者曰「从强用伤食」（第十章二节二例2 海伦某女「伤食泄身为用，从强用伤食」、八章三例一之日干癸水）。
@@ -713,7 +719,7 @@ object YunBoCalculator {
             }
             val shangShiText = if (shangShiYouLi.isEmpty()) "" else "；食伤${shangShiYouLi.joinToString("、") { it.label }}泄身为用——从强用伤食"
             return "从强格·$sub" to listOf(
-                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu }}），$keXieText$shangShiText——从强格·$sub。",
+                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}），$keXieText$shangShiText——从强格·$sub。",
                 "用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
                     "有食伤者行食伤运亦吉，食伤生财者行财运亦吉；" +
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。"),
@@ -811,6 +817,7 @@ object YunBoCalculator {
             huaNotes = huaNotes(bazi),
             ganHuaNotes = ganHuaNotes(bazi),
             xunKongNote = xunKongNote(bazi),
+            kongWangNotes = kongWangNotes(bazi),
             zhiLeiXiang = bazi.branches.mapIndexed { i, br ->
                 "${PillarBranchLabels[i]}${br.chinese}：${ZHI_SHEN_TI.getValue(br)}·${ZHI_ZANG_FU.getValue(br)}"
             },
@@ -819,6 +826,7 @@ object YunBoCalculator {
             tongZhuNotes = tongZhuNotes(bazi),
             qiYunQianLiuNianZhi = qiYunQianLiuNianZhi(bazi, daYun, zhiLiDu),
             qiYunQianLiuNianGan = qiYunQianLiuNianGan(bazi, daYun, byEl),
+            qiYunQianTianShi = qiYunQianTianShi(bazi, daYun),
             yuns = yuns,
             duanYu = duanYu(yinYang, wuXing, ganGuanXi, ws, genJiNote, zhiLiDu) + yongShenDuanYu(ws.verdict),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
@@ -830,7 +838,8 @@ object YunBoCalculator {
                 "5 辰丑土藏水不克水泄火／6 未戌土为戊己土之根·月令空亡以年支为令／7 未戌土藏火克金制水／8 巳午火生辰戌丑未土／" +
                 "9 丙戌丁未壬辰癸丑通根身库／10 四土双重属性）。" +
                 "地支作用（第二章·地支作用 1～9）已落地：原局以相邻二支论（年–月、月–日、日–时；同柱干克支计其支受制、支生干计其支泄；" +
-                "空亡之支不制人、地支反克须被克者亢极（当令且≥5字）——皆【基线】，待师示），" +
+                "空亡填实法则（第十章四节·一（一），明文）：年支虽在旬空不为空（太岁不能空）；月支、时支空亡者等于没有、分析旺衰时不予考虑，空则不作用于人，逢流年刑、冲、合则填实；" +
+                "大运支不为空，与空亡之月支、时支相同者亦空；地支反克须被克者亢极（当令且≥5字）——【基线】，待师示），" +
                 "六合合绊·半合·冲·刑·生克·泄火之增减入力度簿，运岁之支与命局之支论合冲刑及三合三会；" +
                 "未戌有时刑有时帮扶、相害之用、三合化局之条件、谁绊谁之例外（例五）待授。" +
                 "基线参数（师未明示量化口径，以事实案例为准打补丁）：阴阳以八字本字计、藏干不计，" +
@@ -1314,6 +1323,15 @@ object YunBoCalculator {
             }
         }
 
+    /**
+     * 局中空亡之支的位序（第十章四节·一（一）空亡填实法则：「空亡是以日柱为主，局中年、月、时支见者为空」——
+     * 而 1「空亡在年支出现不为空，年支为太岁……太岁不能空，不以空亡而论」）：唯月支（1）、时支（3）之落旬空者论空。
+     */
+    fun kongZhiOf(bazi: BaziResult): List<Int> {
+        val kong = xunKongOf(bazi)
+        return listOf(1, 3).filter { bazi.branches[it] in kong }
+    }
+
     /** 旬空二支：日柱所在旬（甲子／甲戌／甲申／甲午／甲辰／甲寅旬）之空亡 */
     fun xunKongOf(bazi: BaziResult): List<EarthlyBranch> {
         val xunShou = Pillar.fromCycleIndex(bazi.dayPillar.cycleIndex / 10 * 10)
@@ -1614,22 +1632,89 @@ object YunBoCalculator {
     }
 
     /**
-     * 旬空之注：日柱所在旬之空亡二支；月支落空者记「以年支为令」（第六章·6、7），年支亦空者记其待授；
-     * 命局四支中落空者并列出（空亡于他处之义用待授）。
+     * 旬空之注：日柱所在旬之空亡二支；月支空亡者记「以年支为令」（第六章·6、7；第十章四节·一（一）2）。
+     * 年支虽在旬空亦不以空亡论（同节 1「太岁不能空」），不列；空亡之义用见 [kongWangNotes]。
      */
     private fun xunKongNote(bazi: BaziResult): String {
         val day = bazi.dayPillar
         val kong = xunKongOf(bazi)
         val xunShou = Pillar.fromCycleIndex(day.cycleIndex / 10 * 10)
         val base = "日柱${day.fullName}属${xunShou.fullName}旬——旬空${kong.joinToString("") { it.chinese }}"
-        val kongZhi = bazi.branches.withIndex().filter { it.value in kong }
+        val kongZhi = kongZhiOf(bazi)
         if (kongZhi.isEmpty()) return base
-        val labels = kongZhi.joinToString("、") { PillarBranchLabels[it.index] + it.value.chinese }
-        return when {
-            bazi.monthPillar.branch !in kong -> "$base（局中${labels}落空——空亡之义用待授）"
-            bazi.yearPillar.branch !in kong ->
-                "$base（局中${labels}落空）——月令${bazi.monthPillar.branch.chinese}空亡，以年支${bazi.yearPillar.branch.chinese}为令"
-            else -> "$base（局中${labels}落空）——月令、年支皆空亡，何以代令待师示（暂以年支为令）"
+        val labels = kongZhi.joinToString("、") { PillarBranchLabels[it] + bazi.branches[it].chinese }
+        return if (bazi.monthPillar.branch in kong) {
+            "$base（局中${labels}空亡）——月令${bazi.monthPillar.branch.chinese}空亡，以年支${bazi.yearPillar.branch.chinese}为令"
+        } else {
+            "$base（局中${labels}空亡）"
+        }
+    }
+
+    /**
+     * 空亡填实法则（第十章四节·一（一）1～8）之落在本局者：年支虽在旬空而不以空亡论（1）、月支空亡（2、7）、时支空亡（3）各一行，
+     * 有空亡之支者末述其义用（空则不作用于人、逢流年刑冲合则填实——5；大运支不空而与空亡之月支时支相同者亦空——4、6；断事时必需考虑——8）。
+     * 局中月支、时支、年支皆不在旬空者为空。只列事实——「用神被制凶，反之则吉，忌神被制吉，反之则凶」「空亡之支在命局断事时
+     * 必需考虑」，吉凶与断事之法未授，不判。
+     */
+    private fun kongWangNotes(bazi: BaziResult): List<String> {
+        val kong = xunKongOf(bazi)
+        val br = bazi.branches
+        val kongZhi = kongZhiOf(bazi)
+        val out = mutableListOf<String>()
+        if (br[0] in kong) out += "年支${br[0].chinese}虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"
+        if (1 in kongZhi) {
+            out += "月支${br[1].chinese}空亡——月令为地方官，可以没有：月支等于没有，日元的旺衰以年支${br[0].chinese}来确定，" +
+                "分析时与其他一样，看成弱即可（2）；月令空亡，年支与日支也不直接发生作用（7）"
+        }
+        if (3 in kongZhi) out += "时支${br[3].chinese}空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）"
+        if (kongZhi.isEmpty()) return out
+        val kongZhe = kongZhi.joinToString("、") { PillarBranchLabels[it] + br[it].chinese }
+        return out + (
+            "空亡之支空则不作用于人（第九章五例1「巳火在出世时是空的，只是在出世的这个旬中空。出旬不空」、第十章二节例2 蒋介石" +
+                "「局中戌土空为吉，戌土填实时泄巳火印星不吉」）；逢流年刑、冲、合后则填实，应与正常的作用关系论（5）——" +
+                "即用神被制凶，反之则吉，忌神被制吉，反之则凶（吉凶不判）；大运支出现空亡不为空（4），" +
+                "唯与局中空亡之${kongZhe}相同者则大运支亦空（6）；空亡之支在命局断事时必需考虑（8）——断事之法未授"
+            )
+    }
+
+    /** 起运前诸流年之空亡填实之年（空亡填实法则5——无运支）；无运、无空亡之支或无填实者空 */
+    private fun qiYunQianTianShi(bazi: BaziResult, daYun: DaYunInfo?): List<String> {
+        val first = daYun?.yuns?.firstOrNull() ?: return emptyList()
+        return tianShiNotes(
+            bazi, null,
+            (bazi.birthDateTime.year until first.startYear).take(15).map { LiuNian(year = it, pillar = Pillar.fromCycleIndex(it - 4)) },
+        )
+    }
+
+    /**
+     * 空亡填实之年（第十章四节·一（一）5「大运支，命局中月支，时支空亡时逢流年刑、冲、合后应与正常的作用关系论」）：
+     * 诸流年中，流年支与空亡之月支／时支（并空亡之运支 [kongYunZhi]——6）成合、冲、刑，或流年支即其支者。
+     * 例：空亡填实法则例1 绥凌牟某「丁丑流年……戌土为官为盗，此年被盗破财」（丑戌互刑）、「甲辰大运，壬午年，午火财星合绊戌土」（午戌合）；
+     * 蒋介石例「1922 年壬戌。戌土填实」（流年支即空亡之支）。只列其年与所成之关系——吉凶不判。
+     */
+    private fun tianShiNotes(bazi: BaziResult, kongYunZhi: EarthlyBranch?, liuNians: List<LiuNian>): List<String> {
+        val kongIdx = kongZhiOf(bazi)
+        if (kongIdx.isEmpty() && kongYunZhi == null) return emptyList()
+        val ling = lingOf(bazi)
+        val targets = kongIdx.map { "命局${PillarBranchLabels[it]}${bazi.branches[it].chinese}" to bazi.branches[it] } +
+            listOfNotNull(kongYunZhi?.let { "运支${it.chinese}" to it })
+        return liuNians.flatMap { ln ->
+            val s = ln.pillar.branch
+            val rels = targets.mapNotNull { (name, c) ->
+                val r = YunBoDiZhi.tianShiRel(s, c, ling)
+                val ju = YunBoDiZhi.tianShiJu(s, c, bazi, kongYunZhi)
+                when {
+                    r != null -> Triple(r.first, r.second, name)
+                    ju != null -> Triple("合", ju, name)
+                    else -> null
+                }
+            }
+            if (rels.isEmpty()) return@flatMap emptyList()
+            rels.groupBy { it.first to it.second }.map { (rel, ts) ->
+                "${ln.year}${ln.pillar.fullName}：流年支${s.chinese}${rel.first}${ts.joinToString("、") { it.third }}" +
+                    (if (rel.second.isEmpty()) "" else "（${rel.second}）") +
+                    "——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"
+            }
         }
     }
 
@@ -1700,6 +1785,17 @@ object YunBoCalculator {
         val heTargets = if (he == null) emptyList() else bazi.stems.indices.filter { bazi.stems[it] == he.first }
         val yunZhiNotes = YunBoDiZhi.yunZhi(bazi, zhiLiDu, zhi)
         val liuNianZhiNotes = yun.liuNian.flatMap { YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, zhi, it) }
+        // 第十章四节·一（一）4、6：大运支出现空亡不为空；唯与局中空亡之月支、时支相同者，大运支亦空——
+        // 空则不作用于人，逢流年刑、冲、合则填实（5）：运支之合冲刑、生克泄帮诸条注「填实之年后方论」，填实之年另列
+        val yunKong = kongZhiOf(bazi).any { bazi.branches[it] == zhi }
+        val kongTail = if (yunKong) "——运支${zhi.chinese}空亡（空亡填实法则6），填实之年后方论" else ""
+        val yunKongNote = when {
+            yunKong -> "运支${zhi.chinese}与局中空亡之" +
+                kongZhiOf(bazi).filter { bazi.branches[it] == zhi }.joinToString("、") { PillarBranchLabels[it] + zhi.chinese } +
+                "相同——月支、时支为空时则大运支亦空（第十章四节·一（一）6）：空则不作用于人，逢流年刑、冲、合则填实（见「空亡填实」）"
+            zhi in xunKongOf(bazi) -> "运支${zhi.chinese}虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）"
+            else -> ""
+        }
         // 运支、流年支之于命局之支：生、克、泄、帮（第十章·四）——已列合、冲、刑、三合、三会之对不重出
         val yunZhiShengKe = suiZhiNotes(zhi, "运支", bazi, yunZhiNotes.filter { it.contains("命局") })
         val liuNianZhiShengKe = yun.liuNian.flatMap { ln ->
@@ -1727,9 +1823,11 @@ object YunBoCalculator {
             },
             chongNote = chongNoteOf(gan, "运干", bazi, byEl, yunEl),
             liuNianNotes = yun.liuNian.flatMap { liuNianNote(bazi, it, byEl, yunEl) },
-            yunZhiNotes = yunZhiNotes,
+            yunZhiNotes = yunZhiNotes.map { it + kongTail },
             liuNianZhiNotes = liuNianZhiNotes,
-            yunZhiShengKeNotes = yunZhiShengKe,
+            yunZhiShengKeNotes = yunZhiShengKe.map { it + kongTail },
+            yunKongNote = yunKongNote,
+            tianShiNotes = tianShiNotes(bazi, if (yunKong) zhi else null, yun.liuNian),
             liuNianZhiShengKeNotes = liuNianZhiShengKe,
             yunGanNotes = suiGanNotes(gan, "运干", bazi),
             liuNianGanNotes = yun.liuNian.flatMap { ln ->

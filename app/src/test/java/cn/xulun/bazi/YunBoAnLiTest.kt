@@ -833,7 +833,17 @@ class YunBoAnLiTest {
         assertEquals("正财", tenGodOfStem(HeavenlyStem.BING, bazi.yearPillar.stem).chinese)
         assertEquals("食神", tenGodOfStem(HeavenlyStem.BING, bazi.monthPillar.stem).chinese)
         assertEquals("食神", tenGodOfStem(HeavenlyStem.BING, bazi.hourPillar.stem).chinese)
-        assertEquals("日柱丙辰属甲寅旬——旬空子丑（局中时支子落空——空亡之义用待授）", yb.xunKongNote)
+        assertEquals("日柱丙辰属甲寅旬——旬空子丑（局中时支子空亡）", yb.xunKongNote)
+        assertEquals(
+            listOf(
+                "时支子空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）",
+                "空亡之支空则不作用于人（第九章五例1「巳火在出世时是空的，只是在出世的这个旬中空。出旬不空」、第十章二节例2 蒋介石" +
+                    "「局中戌土空为吉，戌土填实时泄巳火印星不吉」）；逢流年刑、冲、合后则填实，应与正常的作用关系论（5）——" +
+                    "即用神被制凶，反之则吉，忌神被制吉，反之则凶（吉凶不判）；大运支出现空亡不为空（4），" +
+                    "唯与局中空亡之时支子相同者则大运支亦空（6）；空亡之支在命局断事时必需考虑（8）——断事之法未授",
+            ),
+            yb.kongWangNotes,
+        )
 
         // 云博：阳干生于墓月皆以弱论——丙火生戌月：日主弱（师断「丙火生于戌月弱」✓）；
         //       日干丙坐日支辰——丙火生辰土、辰丑藏水泄火（晦火）：丙火被坐下辰土晦伤（即「日支辰土泄身」；第七章·五例2「被坐下丑土晦伤」）；
@@ -897,7 +907,13 @@ class YunBoAnLiTest {
         assertEquals("食神", tenGodOfStem(HeavenlyStem.WU, bazi.yearPillar.stem).chinese)
         assertEquals("七杀", tenGodOfStem(HeavenlyStem.WU, bazi.monthPillar.stem).chinese)
         assertEquals("比肩", tenGodOfStem(HeavenlyStem.WU, bazi.hourPillar.stem).chinese)
-        assertEquals("日柱戊辰属甲子旬——旬空戌亥（局中年支戌落空——空亡之义用待授）", yb.xunKongNote)
+        // 第十章四节·一（一）1「空亡在年支出现不为空，年支为太岁……太岁不能空，不以空亡而论」——年支戌不以空亡论，其藏火克月支申照计
+        assertEquals("日柱戊辰属甲子旬——旬空戌亥", yb.xunKongNote)
+        assertEquals(
+            listOf("年支戌虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"),
+            yb.kongWangNotes,
+        )
+        assertEquals("受制一次", yb.zhiLiDu.first { it.label == "月支申" }.zhiZhi)
 
         // 云博已授部分：戊辰日——坐支辰非戊之墓（墓在戌）；第七章·一：戊土生申月（食伤）本以弱论，月支申为年支戌所克一次
         // （未戌藏火克金）——月令不帮扶而受制，日主无坐下强根（辰丑之于戊己土不为根），仍以弱论（师断「戊土日元生于申月弱」✓）；
@@ -1789,5 +1805,118 @@ class YunBoAnLiTest {
             listOf("局中无印枭（金）：无金克木（食伤：月干乙）；无金泄土（官杀：日支未、时支戌——未戌土不生金）；无金生水（比劫：年干壬、时干壬）"),
             YunBoCalculator.analyze(li3, null, null).queShiNotes.drop(1),
         )
+        // ── 第十章四节·一（一）空亡填实法则 例1 绥凌牟某 丁亥 庚戌 壬申 甲戌——讲义四柱自相矛盾：壬日之戌时为庚戌（甲戌时属甲日、己日），
+        //   真实历法排不出；以直接构造四柱锚定，占位生辰取 1947 年戌月内之壬申日 1947-10-20 戌时（丁亥年、逆排、起运约四年——
+        //   乙巳运 1991–2000 含丁丑年 1997，甲辰运 2001–2010 含壬午年 2002，与师断合；起运之数存疑）。大运「己酉 戊申 丁未 丙午 乙巳」
+        //   （师断又及甲辰）：「月令戌土及时支戌土空亡。壬水日元生于亥年旺，年干丁火财星生于亥年弱又被亥水克，壬水日元从强格。时干甲木
+        //   生于亥年亦旺泄身有力，从强用伤食，甲木亦为用神。丁火虽弱但在此局中必有不吉之处。乙巳大运，巳火财星合绊申金冲年支亥水大凶，
+        //   乙木合绊庚金不吉，此运财上应凶。丁丑流年，丁火财上逢生不吉。戌土为官为盗，此年被盗破财一万余元。甲辰大运，壬午年，
+        //   午火财星合绊戌土，午火偏财启了坏作用，此年丧父」
+        val mouBazi = BaziResult(
+            Pillar(s("丁"), b("亥")), Pillar(s("庚"), b("戌")), Pillar(s("壬"), b("申")), Pillar(s("甲"), b("戌")),
+            LocalDateTime.of(1947, 10, 20, 20, 0),
+        )
+        val yMou = YunBoCalculator.analyze(mouBazi, DaYunCalculator.compute(mouBazi, Gender.MALE), Gender.MALE)
+        assertEquals(listOf("己酉运", "戊申运", "丁未运", "丙午运", "乙巳运", "甲辰运"), yMou.yuns.take(6).map { it.yunName })
+        // 「月令戌土及时支戌土空亡」——年支亥虽在旬空，太岁不能空（1），师未以为空而以为令；月支（2、7）、时支（3）
+        assertEquals("日柱壬申属甲子旬——旬空戌亥（局中月支戌、时支戌空亡）——月令戌空亡，以年支亥为令", yMou.xunKongNote)
+        assertEquals(
+            listOf(
+                "年支亥虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）",
+                "月支戌空亡——月令为地方官，可以没有：月支等于没有，日元的旺衰以年支亥来确定，分析时与其他一样，看成弱即可（2）；" +
+                    "月令空亡，年支与日支也不直接发生作用（7）",
+                "时支戌空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）",
+                "空亡之支空则不作用于人（第九章五例1「巳火在出世时是空的，只是在出世的这个旬中空。出旬不空」、第十章二节例2 蒋介石" +
+                    "「局中戌土空为吉，戌土填实时泄巳火印星不吉」）；逢流年刑、冲、合后则填实，应与正常的作用关系论（5）——" +
+                    "即用神被制凶，反之则吉，忌神被制吉，反之则凶（吉凶不判）；大运支出现空亡不为空（4），" +
+                    "唯与局中空亡之月支戌、时支戌相同者则大运支亦空（6）；空亡之支在命局断事时必需考虑（8）——断事之法未授",
+            ),
+            yMou.kongWangNotes,
+        )
+        assertEquals("身旺", yMou.wangShuai) // 「壬水日元生于亥年旺」
+        assertEquals("从强格·从比", yMou.geJu) // 「壬水日元从强格」
+        assertTrue(yMou.geJuNotes[0], yMou.geJuNotes[0].contains("生扶3字（年支亥、月干庚、日支申），财官皆无力——年干丁、月支戌、时支戌"))
+        // 「时干甲木生于亥年亦旺泄身有力，从强用伤食」——引擎以时干甲坐戌无根不以力论（未注「从强用伤食」）：干之有力可否由得令而定，待师示
+        assertTrue(yMou.geJuNotes[0], !yMou.geJuNotes[0].contains("从强用伤食"))
+        // 空亡之月支戌、时支戌不作用于人：不克年支亥（亥不受制——以旺论）、不克日支申
+        assertEquals(0, yMou.zhiLiDu.first { it.label == "年支亥" }.zhi)
+        assertEquals(0, yMou.zhiLiDu.first { it.label == "日支申" }.zhi)
+        assertEquals("月支戌土克年支亥水·力小（异性相克力小）——然月支戌空亡（等于没有，分析旺衰时不予考虑——第十章四节·一（一）2），空则不作用于人，不计年支亥受克（减力）", yMou.zhiYong.first { it.pair == "月支戌—年支亥" }.text)
+        assertEquals("时支戌土克日支申金·力大（同性相克力大）——未戌土之中藏火，克金——然时支戌空亡（等于没有，分析旺衰时不予考虑——第十章四节·一（一）3），空则不作用于人，不计日支申受克（减力）", yMou.zhiYong.first { it.pair == "时支戌—日支申" }.text)
+        // 「年干丁火财星生于亥年弱又被亥水克」；「丁火虽弱但在此局中必有不吉之处」——丁克月干庚（枭）；时干甲「泄身」
+        assertTrue(yMou.tongZhuNotes.any { it.startsWith("年支亥水克年干丁火") })
+        assertEquals(listOf("丁克庚·力小（异性相克力小）"), yMou.ganGuanXi[0].actions)
+        assertEquals(listOf("壬生甲·力大（同性相生力大）"), yMou.ganGuanXi[2].actions)
+        // 起运前之填实：1949 己丑——丑刑空亡之月支戌、时支戌
+        assertEquals(
+            listOf("1949己丑：流年支丑刑命局月支戌、命局时支戌（丑戌互刑）——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"),
+            yMou.qiYunQianTianShi,
+        )
+        // 乙巳大运（1991–2000）：「巳火财星合绊申金冲年支亥水大凶，乙木合绊庚金不吉」
+        val mouYiSi = yMou.yuns.single { it.yunName.startsWith("乙巳") }
+        assertEquals("1991-2000", mouYiSi.yearRange) // 丁丑年（1997）在其中
+        assertTrue(mouYiSi.heNote, mouYiSi.heNote.startsWith("运干乙合命局月干庚（乙庚合化金）")) // 「乙木合绊庚金」
+        assertEquals(
+            listOf(
+                "运支巳冲命局年支亥（巳亥相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤", // 「冲年支亥水」
+                "运支巳合命局日支申（巳申合绊·六合·合化水）——两方均减力", // 「巳火财星合绊申金」
+            ),
+            mouYiSi.yunZhiNotes,
+        )
+        // 丁丑流年：「戌土为官为盗，此年被盗破财」——流年支丑刑空亡之月支戌、时支戌：填实（法则 5）；「丁火财上逢生」——运干乙生流年干丁
+        assertTrue("${mouYiSi.tianShiNotes}", mouYiSi.tianShiNotes.contains("1997丁丑：流年支丑刑命局月支戌、命局时支戌（丑戌互刑）——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        assertEquals(6, mouYiSi.tianShiNotes.size) // 辛未（未戌）、癸酉（三会西方金局）、甲戌（流年支即空亡之支）、丁丑（丑戌互刑）、己卯（卯戌合）、庚辰（辰戌冲）
+        assertTrue("${mouYiSi.liuNianZhiNotes}", mouYiSi.liuNianZhiNotes.contains("1997丁丑：流年支丑与命局月支戌（丑戌）互刑——两方均受伤"))
+        assertTrue("${mouYiSi.liuNianDuiYunNotes}", mouYiSi.liuNianDuiYunNotes.contains("1997丁丑：流年干丁泄运干乙（运干乙生流年干丁）·力大（同性相生力大）"))
+        // 甲辰大运（2001–2010）壬午年：「午火财星合绊戌土，午火偏财启了坏作用，此年丧父」——流年支午合空亡之月支戌、时支戌：填实
+        val mouJiaChen = yMou.yuns.single { it.yunName.startsWith("甲辰") }
+        assertEquals("2001-2010", mouJiaChen.yearRange) // 壬午年（2002）在其中
+        assertTrue("${mouJiaChen.tianShiNotes}", mouJiaChen.tianShiNotes.contains("2002壬午：流年支午合命局月支戌、命局时支戌（午戌合绊（墓地半合））——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        assertTrue("${mouJiaChen.liuNianZhiNotes}", mouJiaChen.liuNianZhiNotes.contains("2002壬午：流年支午合命局月支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
+        // 旧例回验：蒋介石（丁亥 庚戌 己巳 庚午，月令戌空亡）——「1922 年壬戌。戌土填实可帮助日元吉，但是戌土泄巳火印星不吉」
+        //   （流年支即空亡之支）、「1927 年丁卯。卯木合绊月令戌土，戌土填实泄巳火印星不吉」（合）；龚某（月令丑空亡）——
+        //   「乙酉年，酉绊丑丑填实泄午火大凶」（酉丑墓地半合）
+        val jiangBazi = chartOf(s("丁"), b("亥"), s("庚"), b("戌"), s("己"), b("巳"), s("庚"), b("午"), fromYear = 1887, toYear = 1887)
+        val yJiang = YunBoCalculator.analyze(jiangBazi, DaYunCalculator.compute(jiangBazi, Gender.MALE), Gender.MALE)
+        val jiangDingWei = yJiang.yuns.single { it.yunName.startsWith("丁未") }
+        assertTrue("${jiangDingWei.tianShiNotes}", jiangDingWei.tianShiNotes.contains("1922壬戌：流年支戌即命局月支戌——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        val jiangBingWu = yJiang.yuns.single { it.yunName.startsWith("丙午") }
+        assertTrue("${jiangBingWu.tianShiNotes}", jiangBingWu.tianShiNotes.contains("1927丁卯：流年支卯合命局月支戌（卯戌合绊（六合））——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        assertEquals("", jiangBingWu.yunKongNote) // 运支午不在旬空
+        val gongWuWu = ygo.yuns.single { it.yunName.startsWith("戊午") }
+        assertTrue("${gongWuWu.tianShiNotes}", gongWuWu.tianShiNotes.contains("2005乙酉：流年支酉合命局月支丑（酉丑合绊（墓地半合））——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+    }
+
+    @Test
+    fun `空亡填实法则 大运支不为空 唯与局中空亡之月支时支相同者亦空 逢流年刑冲合则填实`() {
+        fun s(c: String) = HeavenlyStem.entries.first { it.chinese == c }
+        fun b(c: String) = EarthlyBranch.entries.first { it.chinese == c }
+        fun k(vararg names: String) = BaziResult(
+            Pillar(s(names[0]), b(names[1])), Pillar(s(names[2]), b(names[3])), Pillar(s(names[4]), b(names[5])), Pillar(s(names[6]), b(names[7])),
+            LocalDateTime.of(1984, 2, 15, 12, 0),
+        )
+        // 第十章四节·一（一）4「大运支出现空亡不为空」；6「大运支与命局中月支、时支相同，月支、时支为空时则大运支亦空」；
+        //   5「大运支，命局中月支，时支空亡时逢流年刑、冲、合后应与正常的作用关系论」——已授诸例无运支与空亡之月支、时支相同者，以合成盘锚定
+        // 合成盘 壬子 甲辰 壬寅 乙巳（日柱壬寅属甲午旬——旬空辰巳：月支辰、时支巳皆空亡）；壬年男顺排——首运乙巳：
+        //   运支巳与时支巳相同——大运支亦空；次运丙午不在旬空——不空
+        val a = k("壬", "子", "甲", "辰", "壬", "寅", "乙", "巳")
+        val ya = YunBoCalculator.analyze(a, DaYunCalculator.compute(a, Gender.MALE), Gender.MALE)
+        assertEquals("日柱壬寅属甲午旬——旬空辰巳（局中月支辰、时支巳空亡）——月令辰空亡，以年支子为令", ya.xunKongNote)
+        assertEquals(listOf("乙巳运", "丙午运"), ya.yuns.take(2).map { it.yunName })
+        val yiSi = ya.yuns.first()
+        assertEquals("运支巳与局中空亡之时支巳相同——月支、时支为空时则大运支亦空（第十章四节·一（一）6）：空则不作用于人，逢流年刑、冲、合则填实（见「空亡填实」）", yiSi.yunKongNote)
+        assertTrue("${yiSi.yunZhiNotes}", yiSi.yunZhiNotes.isNotEmpty() && yiSi.yunZhiNotes.all { it.endsWith("——运支巳空亡（空亡填实法则6），填实之年后方论") })
+        assertTrue("${yiSi.yunZhiShengKeNotes}", yiSi.yunZhiShengKeNotes.all { it.endsWith("——运支巳空亡（空亡填实法则6），填实之年后方论") })
+        // 填实之年：流年支与空亡之运支巳（并时支巳）——寅年刑（巳火于子年不旺，论刑）、申年合、亥年冲
+        assertTrue("${yiSi.tianShiNotes}", yiSi.tianShiNotes.any { it.contains("流年支寅刑命局时支巳、运支巳（寅巳（巳火弱，论刑））") })
+        assertTrue("${yiSi.tianShiNotes}", yiSi.tianShiNotes.any { it.contains("流年支申合命局时支巳、运支巳（巳申合绊（六合））") })
+        assertTrue("${yiSi.tianShiNotes}", yiSi.tianShiNotes.any { it.contains("流年支亥冲命局时支巳、运支巳（巳亥相冲）") })
+        assertEquals("", ya.yuns[1].yunKongNote) // 丙午运：运支午不在旬空
+        assertTrue("${ya.yuns[1].yunZhiNotes}", ya.yuns[1].yunZhiNotes.none { it.contains("填实之年后方论") })
+        // 运支在旬空而与局中空亡之支不同者不为空：壬子 甲辰 壬寅 乙未（唯月支辰空亡）——首运乙巳，巳虽在旬空而不空
+        val c = k("壬", "子", "甲", "辰", "壬", "寅", "乙", "未")
+        val yc = YunBoCalculator.analyze(c, DaYunCalculator.compute(c, Gender.MALE), Gender.MALE)
+        assertEquals("运支巳虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", yc.yuns.first().yunKongNote)
+        assertTrue("${yc.yuns.first().yunZhiNotes}", yc.yuns.first().yunZhiNotes.none { it.contains("填实之年后方论") })
     }
 }

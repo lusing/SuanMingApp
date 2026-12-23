@@ -125,6 +125,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 2.dp),
             )
             Text(text = result.xunKongNote, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(top = 2.dp))
+            // 空亡填实法则（第十章四节·一（一）：年支不为空；月支、时支空亡者等于没有、看成弱；空则不作用于人，逢流年刑冲合则填实）
+            result.kongWangNotes.forEach { note ->
+                Text(text = "空亡：$note", fontSize = 10.sp, color = InkMuted, modifier = Modifier.padding(top = 1.dp))
+            }
             Text(
                 text = "十干类象——${dm.stem.chinese}：人体为${dm.renTi}，脏腑为${dm.zangFu}",
                 fontSize = 11.sp,
@@ -372,6 +376,13 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         Text(text = "· $note", fontSize = 11.sp, color = actColor(note), modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                     }
                 }
+                // 起运前之空亡填实之年（第十章四节·一（一）5）
+                if (result.qiYunQianTianShi.isNotEmpty()) {
+                    Text(text = "起运前之空亡填实：", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = InkPrimary)
+                    result.qiYunQianTianShi.forEach { note ->
+                        Text(text = "· $note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                    }
+                }
                 result.yuns.forEach { y ->
                     Column(modifier = Modifier.padding(top = 8.dp)) {
                         Text(
@@ -411,6 +422,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         if (y.laiYunNote.isNotEmpty()) {
                             Text(text = y.laiYunNote, fontSize = 11.sp, color = YunBoLilac, modifier = Modifier.padding(top = 3.dp))
                         }
+                        // 运支空亡之注（第十章四节·一（一）4、6：大运支不为空；与局中空亡之月支、时支相同者亦空）
+                        if (y.yunKongNote.isNotEmpty()) {
+                            Text(text = y.yunKongNote, fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(top = 3.dp))
+                        }
                         y.liuNianLaiYunNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = YunBoLilac, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                         }
@@ -449,6 +464,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                                 color = actColor(note),
                                 modifier = Modifier.padding(start = 8.dp, top = 2.dp),
                             )
+                        }
+                        // 空亡填实之年（第十章四节·一（一）5：空亡之月支、时支、运支逢流年刑、冲、合——与正常的作用关系论；吉凶不判）
+                        y.tianShiNotes.forEach { note ->
+                            Text(text = "空亡填实：$note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                         }
                         // 流年干之于命局之干：克、生、泄、帮（第十章·四）
                         y.liuNianGanNotes.forEach { note ->
