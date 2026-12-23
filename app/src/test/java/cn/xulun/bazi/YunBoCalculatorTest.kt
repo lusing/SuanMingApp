@@ -1552,10 +1552,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十五例相合 十二例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十六例相合 十二例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 师断从格而引擎亦从（二十八例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共七十七盘：从二十八、扶抑三十七、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
+        // （核对表共七十八盘：从二十八、扶抑三十八、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1591,7 +1591,7 @@ class YunBoCalculatorTest {
             assertEquals(name, geJu, r.geJu)
             assertTrue(name, r.geJuNotes.size == 2 && r.geJuNotes[1].contains("以从格为准"))
         }
-        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十七例）
+        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十八例）
         listOf(
             "甲寅 己巳 丙子 庚寅", "癸酉 丁巳 癸丑 戊午", "戊申 壬戌 戊午 甲寅", "庚戌 甲申 戊辰 戊午",
             "戊寅 丁巳 戊辰 乙卯", "戊午 庚申 丁巳 甲辰", "丙辰 戊寅 庚戌 甲子",
@@ -1611,6 +1611,7 @@ class YunBoCalculatorTest {
             "癸卯 戊午 乙酉 辛巳", // 第十章二节四例二（易友提供）——月令午空亡以年支卯为令，身旺用财官伤
             "壬子 乙巳 庚申 甲申", // 第十章三节二例 绥凌管某——月令巳火官星二次受制，身弱用印比
             "壬辰 癸丑 戊午 庚申", // 第十章三节四例 龚某——月令丑空，此命身弱
+            "癸未 辛酉 乙酉 丁亥", // 阎锡山命造——局中官杀虽旺，有旺印化泄却不从弱
             "戊戌 甲寅 庚申 丙子", // 第十章二节五例一 绥凌孙某——庚金生于寅月以弱论，时干丙火克庚金，取印比为用
         ).distinct().forEach { name ->
             val r = g(*name.split(" ").toTypedArray())
@@ -1851,6 +1852,19 @@ class YunBoCalculatorTest {
             yue.geJuNotes[0],
             yue.geJuNotes[0].contains("日元旺，生扶4字（年干癸、月干乙、月支卯、日支子），财官皆无力——年支未、时干己") &&
                 yue.geJuNotes[0].contains("食伤时支巳泄身为用——从强用伤食"),
+        )
+        // 阎锡山命造（癸未 辛酉 乙酉 丁亥）：「局中官杀虽旺，有旺印化泄却不从弱。局中官杀旺被制大吉，命主官居高位，统领一方土地。
+        //   局中亥水、癸水、未土制局中杀星大吉。」（运岁之条另见 YunBoAnLiTest）
+        val yan = g("癸未", "辛酉", "乙酉", "丁亥")
+        assertEquals("日柱乙酉属甲申旬——旬空午未（局中年支未落空——空亡之义用待授）", yan.xunKongNote)
+        assertEquals("身弱", yan.wangShuai)
+        assertEquals("身弱格（扶抑）", yan.geJu)
+        assertTrue(yan.zhiYong.any { it.pair == "日支酉—时支亥" && it.text.startsWith("日支酉金生时支亥水") }) // 「有旺印化泄」
+        assertTrue(yan.tongZhuNotes.any { it.startsWith("时支亥水克时干丁火") }) // 时支亥水克同柱时干丁火（「亥水……制局中杀星」之何以言制杀，待师示）
+        assertEquals(listOf("乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（乙之木力弱，减力大）", "辛克乙·力大（同性相克力大）"), yan.ganGuanXi[1].actions)
+        assertTrue(
+            yan.geJuNotes[0],
+            yan.geJuNotes[0].contains("日元弱而犹有力之生扶——时支亥（生扶、无伤）；无力之生扶：年干癸（不贴日干，不直接生身）"),
         )
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")

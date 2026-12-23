@@ -1147,6 +1147,7 @@ class YunBoAnLiTest {
             C("第十章三节一例 重出八章四例一", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 1943, 1943, "从弱格", "身弱", "子丑"),
             C("第十章三节二例 绥凌管某", arrayOf("壬", "子", "乙", "巳", "庚", "申", "甲", "申"), M, 1972, 1972, "身弱用印比", "身弱", "子丑"),
             C("第十章三节四例 龚某", arrayOf("壬", "辰", "癸", "丑", "戊", "午", "庚", "申"), M, 1952, 1953, "身弱格", "身弱", "子丑"),
+            C("阎锡山命造", arrayOf("癸", "未", "辛", "酉", "乙", "酉", "丁", "亥"), M, 1883, 1883, "身弱格（有旺印化泄却不从弱）", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1245,7 +1246,7 @@ class YunBoAnLiTest {
         assertEquals(
             listOf(
                 "运支申生命局月支亥·金生水", // 「其中申金也生亥水」
-                "运支申泄命局日支戌（命局日支戌生运支申）",
+                "运支申被命局日支戌所克——未戌土之中藏火，克金", // 生克依力度簿之法（第六章·7）——戌为干土，不生金而藏火克金
                 "运支申克命局时支卯·金克木", // 「克卯木」
             ),
             renShen.yunZhiShengKeNotes,
@@ -1438,5 +1439,32 @@ class YunBoAnLiTest {
             ),
             yiSi.liuNianLaiYunNotes,
         )
+        // 阎锡山命造 癸未 辛酉 乙酉 丁亥（乾造，1883）：大运「庚申 己未 戊午 丁巳 丙辰 乙卯 甲寅 癸丑」；「局中官杀虽旺，有旺印
+        //   化泄却不从弱。……己未、戊午、丁巳、丙辰运皆是火旺制官杀之运，乙卯、甲寅运是帮身之旺运，癸丑大运，丑冲未又合而待用
+        //   必为寿终运。癸丑大运，庚子年，亥子丑三会绊亥水被制，丑旺冲未，局中官旺无制克身死于台湾」
+        val yan = chartOf(s("癸"), b("未"), s("辛"), b("酉"), s("乙"), b("酉"), s("丁"), b("亥"), fromYear = 1883, toYear = 1883)
+        val yya = YunBoCalculator.analyze(yan, DaYunCalculator.compute(yan, Gender.MALE), Gender.MALE)
+        assertEquals("1883-10-08T21:00", yan.birthDateTime.toString()) // 史载阎锡山生于 1883 年 10 月 8 日
+        assertEquals(listOf("庚申运", "己未运", "戊午运", "丁巳运", "丙辰运", "乙卯运", "甲寅运", "癸丑运"), yya.yuns.take(8).map { it.yunName })
+        assertEquals("身弱格（扶抑）", yya.geJu) // 「有旺印化泄却不从弱」
+        val jiWei = yya.yuns.single { it.yunName.startsWith("己未") }
+        // 「己未……火旺制官杀之运」——未为燥土、藏火克金（第六章·7），不作土生金论
+        assertTrue("${jiWei.yunZhiShengKeNotes}", jiWei.yunZhiShengKeNotes.any { it == "运支未克命局月支酉——未戌土之中藏火，克金" })
+        val wuWuY = yya.yuns.single { it.yunName.startsWith("戊午") }
+        assertTrue("${wuWuY.yunZhiShengKeNotes}", wuWuY.yunZhiShengKeNotes.any { it == "运支午克命局月支酉·火克金" })
+        val dingSi = yya.yuns.single { it.yunName.startsWith("丁巳") }
+        assertTrue("${dingSi.yunGanNotes}", dingSi.yunGanNotes.contains("运干丁克月干辛·力大（同性相克力大）"))
+        val bingChenY = yya.yuns.single { it.yunName.startsWith("丙辰") }
+        assertTrue("${bingChenY.yunGanNotes}", bingChenY.yunGanNotes.contains("运干丙克月干辛·力小（异性相克力小）"))
+        val yiMaoY = yya.yuns.single { it.yunName.startsWith("乙卯") }
+        assertTrue("${yiMaoY.yunGanNotes}", yiMaoY.yunGanNotes.contains("运干乙帮日干乙（同属木）")) // 「帮身之旺运」
+        val jiaYinY = yya.yuns.single { it.yunName.startsWith("甲寅") }
+        assertTrue("${jiaYinY.yunGanNotes}", jiaYinY.yunGanNotes.contains("运干甲帮日干乙（同属木）"))
+        val guiChouY = yya.yuns.single { it.yunName.startsWith("癸丑") }
+        assertTrue("${guiChouY.yunZhiNotes}", guiChouY.yunZhiNotes.any { it.startsWith("运支丑冲命局年支未（丑未相冲）") }) // 「丑冲未」
+        assertTrue("${guiChouY.yunZhiNotes}", guiChouY.yunZhiNotes.any { it.startsWith("运支丑合命局月支酉（酉丑合绊") }) // 「又合而待用」
+        // 「亥子丑三会绊亥水被制」——流年支子、运支丑、命局时支亥成三会北方水局。引擎所排癸丑运自 1963 年起，庚子年（1960）在甲寅运，
+        // 与师断「癸丑大运，庚子年」差三年（起运之数存疑）——三会之式见同运壬子年（1972）
+        assertTrue("${guiChouY.liuNianZhiNotes}", guiChouY.liuNianZhiNotes.any { it.startsWith("1972壬子：流年支子与运支丑、命局时支亥成三会北方水局") })
     }
 }

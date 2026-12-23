@@ -1734,15 +1734,9 @@ object YunBoCalculator {
         else -> null
     }
 
-    /** 流年支与大运支之间之克、生、泄、帮（合、冲、刑另由 YunBoDiZhi.yunLiuZhi 列）；无则 null */
-    private fun suiZhiDuiText(a: EarthlyBranch, b: EarthlyBranch, aName: String, bName: String): String? = when {
-        a.element.controls == b.element -> "${aName}${a.chinese}克${bName}${b.chinese}·${a.element.chinese}克${b.element.chinese}"
-        b.element.controls == a.element -> "${bName}${b.chinese}克${aName}${a.chinese}·${b.element.chinese}克${a.element.chinese}"
-        a.element.generates == b.element -> "${aName}${a.chinese}生${bName}${b.chinese}·${a.element.chinese}生${b.element.chinese}"
-        b.element.generates == a.element -> "${aName}${a.chinese}泄${bName}${b.chinese}（${bName}${b.chinese}生${aName}${a.chinese}）"
-        a.element == b.element -> "${aName}${a.chinese}帮${bName}${b.chinese}（同属${a.element.chinese}）"
-        else -> null
-    }
+    /** 流年支与大运支之间之克、生、泄、帮（合、冲、刑另由 YunBoDiZhi.yunLiuZhi 列；生克依力度簿之法——YunBoDiZhi.shengKeText）；无则 null */
+    private fun suiZhiDuiText(a: EarthlyBranch, b: EarthlyBranch, aName: String, bName: String): String? =
+        if (a.element == b.element) "${aName}${a.chinese}帮${bName}${b.chinese}（同属${a.element.chinese}）" else YunBoDiZhi.shengKeText(a, b, aName, bName)
 
     /**
      * 运岁之干（运干／流年干）之于命局之干：克、生、泄（命局之干生运岁之干）、帮——第十章第二节·四「大运流年对命局中的天干地支有
@@ -1778,12 +1772,11 @@ object YunBoCalculator {
         val b = bazi.branches[i]
         val label = PillarBranchLabels[i] + b.chinese
         if (listed.any { it.contains("命局$label") }) return@mapNotNull null
-        val act = when {
-            zhi.element.controls == b.element -> "${zhi.chinese}克命局${label}·${zhi.element.chinese}克${b.element.chinese}"
-            b.element.generates == zhi.element -> "${zhi.chinese}泄命局${label}（命局${label}生${what}${zhi.chinese}）"
-            zhi.element.generates == b.element -> "${zhi.chinese}生命局${label}·${zhi.element.chinese}生${b.element.chinese}"
-            zhi.element == b.element -> "${zhi.chinese}帮命局${label}（同属${zhi.element.chinese}）"
-            else -> null
+        // 生克依命局力度簿之法（辰丑不克水、泄火；未戌不生金、藏火克金——YunBoDiZhi.shengKeText）
+        val act = if (zhi.element == b.element) {
+            "${zhi.chinese}帮命局${label}（同属${zhi.element.chinese}）"
+        } else {
+            YunBoDiZhi.shengKeText(zhi, b, "", "命局" + PillarBranchLabels[i])
         }
         act?.let { "$prefix${what}$it" }
     }

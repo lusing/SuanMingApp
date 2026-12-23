@@ -143,6 +143,37 @@ internal object YunBoDiZhi {
         return !(a.element == Element.EARTH && b.element == Element.WATER && (a == CHEN || a == CHOU))
     }
 
+    /**
+     * 二支之生、克、泄、晦（不含合、冲、刑、比和）——依命局力度簿之法：第六章·5「辰丑土之中藏水，不克水、泄火」，
+     * 第六章·7「未戌为干土，不生金而其中藏火克金」。以作用者 [a]（运支／流年支）与其所对 [b]（命局之支／运支）述之；
+     * 不相干者 null。用于运岁之支对命局之支、流年支对运支（第十章·四「大运流年对命局中的天干地支有刑、冲、合、害、泄、生、克、帮的作用关系」；
+     * 三节七后之例 阎锡山「己未……运皆是火旺制官杀之运」——未土藏火克金）。
+     */
+    fun shengKeText(a: EarthlyBranch, b: EarthlyBranch, aName: String, bName: String): String? {
+        if (a.element == b.element) return null
+        fun ganTu(b: EarthlyBranch) = b == WEI || b == XU
+        fun shiTu(b: EarthlyBranch) = b == CHEN || b == CHOU
+        val hui = "——辰丑土之中藏水，不克水、泄火（晦火）"
+        val cangHuo = "——未戌土之中藏火，克金"
+        val buSheng = "——未戌为干土，不生金"
+        val A = "${aName}${a.chinese}"
+        val B = "${bName}${b.chinese}"
+        // 条目皆以作用者（运岁之支）起首；其所对者反作用时曰「被……所克」「不被……所生」「泄于」
+        return when {
+            shiTu(a) && b.element == Element.FIRE -> "${A}泄${B}$hui"
+            shiTu(b) && a.element == Element.FIRE -> "${A}泄于${B}$hui"
+            ganTu(a) && b.element == Element.METAL -> "${A}克${B}$cangHuo"
+            ganTu(b) && a.element == Element.METAL -> "${A}被${B}所克$cangHuo"
+            sheng(a, b) -> "${A}生${B}·${a.element.chinese}生${b.element.chinese}"
+            sheng(b, a) -> "${A}泄${B}（${B}生${A}）"
+            a.element.generates == b.element -> "${A}不生${B}$buSheng"
+            b.element.generates == a.element -> "${A}不被${B}所生$buSheng"
+            ke(a, b) -> "${A}克${B}·${a.element.chinese}克${b.element.chinese}"
+            ke(b, a) -> "${A}被${B}所克·${b.element.chinese}克${a.element.chinese}"
+            else -> null
+        }
+    }
+
     // ── 原局 ──
 
     /** 原局相邻二支之作用（年–月、月–日、日–时）。 */
