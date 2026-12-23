@@ -402,14 +402,17 @@ internal object YunBoDiZhi {
     fun yunZhi(bazi: BaziResult, ledger: List<YunBoZhiLiDu>, yunZhi: EarthlyBranch): List<String> =
         suiNotes("运支", yunZhi, bazi, ledger, includeBanHe = true, otherSui = null, prefix = "")
 
-    /** 流年支与命局之支（并运支）之合、冲、刑、三合、三会；起运前之流年 [yunZhi] 传 null */
+    /**
+     * 流年支与命局之支（并运支）之合（六合、半合——第十章三节四例 龚某「乙酉年，酉绊丑」）、冲、刑、三合、三会；
+     * 起运前之流年 [yunZhi] 传 null
+     */
     fun liuNianZhi(
         bazi: BaziResult,
         ledger: List<YunBoZhiLiDu>,
         yunZhi: EarthlyBranch?,
         ln: LiuNian,
     ): List<String> =
-        suiNotes("流年支", ln.pillar.branch, bazi, ledger, includeBanHe = false, otherSui = yunZhi, prefix = "${ln.year}${ln.pillar.fullName}：")
+        suiNotes("流年支", ln.pillar.branch, bazi, ledger, includeBanHe = true, otherSui = yunZhi, prefix = "${ln.year}${ln.pillar.fullName}：")
 
     private fun suiNotes(
         what: String,

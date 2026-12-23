@@ -1143,6 +1143,7 @@ class YunBoAnLiTest {
             C("第十章二节九例 绥凌刘某", arrayOf("甲", "午", "丁", "丑", "乙", "酉", "丙", "子"), M, 1954, 1955, "从弱格", "身弱", "午未"),
             C("第十章三节一例 重出八章四例一", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 1943, 1943, "从弱格", "身弱", "子丑"),
             C("第十章三节二例 绥凌管某", arrayOf("壬", "子", "乙", "巳", "庚", "申", "甲", "申"), M, 1972, 1972, "身弱用印比", "身弱", "子丑"),
+            C("第十章三节四例 龚某", arrayOf("壬", "辰", "癸", "丑", "戊", "午", "庚", "申"), M, 1952, 1953, "身弱格", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1327,5 +1328,35 @@ class YunBoAnLiTest {
             jiaYin.liuNianGanNotes.filter { it.startsWith("2007丁亥：") },
         )
         assertTrue("${jiaYin.liuNianZhiNotes}", jiaYin.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥冲命局月支巳（巳亥相冲）") })
+        // 第十章三节四例 龚某 壬辰 癸丑 戊午 庚申（乾造，1953）：大运「甲寅 乙卯 丙辰 丁巳 戊午」；「乙卯大运为官星出现被制即升……
+        //   也可看成乙木官星合绊庚金启了好作用升官」「戊午大运，戊午即是命局中的日干、日支来到大运上……癸未年，未土合绊午火，印星
+        //   直接被制丧母。甲申年，甲木直接克戊土患上肝癌……乙酉年，酉绊丑丑填实泄午火大凶」
+        val gongBazi = chartOf(s("壬"), b("辰"), s("癸"), b("丑"), s("戊"), b("午"), s("庚"), b("申"), fromYear = 1952, toYear = 1953)
+        val ygo = YunBoCalculator.analyze(gongBazi, DaYunCalculator.compute(gongBazi, Gender.MALE), Gender.MALE)
+        assertEquals("1953-01-07T15:00", gongBazi.birthDateTime.toString())
+        assertEquals(listOf("甲寅运", "乙卯运", "丙辰运", "丁巳运", "戊午运"), ygo.yuns.take(5).map { it.yunName })
+        val yiMao = ygo.yuns.single { it.yunName.startsWith("乙卯") }
+        assertTrue(yiMao.heNote, yiMao.heNote.startsWith("运干乙合命局时干庚（乙庚合化金）")) // 「乙木官星合绊庚金」
+        assertEquals(
+            listOf(
+                "1973癸丑：命局之干支来到流年上——流年干癸即命局月干癸、支丑即命局月支丑",
+                "1978戊午：命局之干支来到流年上——流年干戊即命局日干戊、支午即命局日支午",
+                "1980庚申：命局之干支来到流年上——流年干庚即命局时干庚、支申即命局时支申",
+            ),
+            yiMao.liuNianLaiYunNotes,
+        )
+        assertEquals("", yiMao.laiYunNote)
+        val wuWu = ygo.yuns.single { it.yunName.startsWith("戊午") }
+        assertTrue(wuWu.yearRange, wuWu.yearRange.startsWith("2002"))
+        assertEquals(
+            "命局之干支来到大运上（第十章三节四）：运干戊即命局日干戊、支午即命局日支午——运岁干支与大运流年直接作用时，以命局之干支被作用论" +
+                "；干支同时离开此运必不吉（师断，引擎不判吉凶）",
+            wuWu.laiYunNote,
+        )
+        assertTrue("${wuWu.liuNianZhiNotes}", wuWu.liuNianZhiNotes.any { it.startsWith("2003癸未：流年支未合命局日支午（午未合绊") }) // 「未土合绊午火」
+        assertTrue("${wuWu.liuNianGanNotes}", wuWu.liuNianGanNotes.any { it == "2004甲申：流年干甲克日干戊·力大（同性相克力大）" }) // 「甲木直接克戊土」
+        // 「酉绊丑」——流年支之半合自此亦列（此前流年支只列六合）
+        assertTrue("${wuWu.liuNianZhiNotes}", wuWu.liuNianZhiNotes.any { it.startsWith("2005乙酉：流年支酉合命局月支丑（酉丑合绊·墓地半合·合化金）") })
+        assertTrue("${wuWu.liuNianZhiShengKeNotes}", wuWu.liuNianZhiShengKeNotes.none { it.startsWith("2005乙酉：") && it.contains("月支丑") })
     }
 }

@@ -1686,7 +1686,29 @@ object YunBoCalculator {
             liuNianGanNotes = yun.liuNian.flatMap { ln ->
                 suiGanNotes(ln.pillar.stem, "流年干", bazi, "${ln.year}${ln.pillar.fullName}：")
             },
+            laiYunNote = laiZhiText(gan, zhi, bazi)?.let { t ->
+                "命局之干支来到大运上（第十章三节四）：运$t——运岁干支与大运流年直接作用时，以命局之干支被作用论" +
+                    (if (bazi.stems.contains(gan) && bazi.branches.contains(zhi)) "；干支同时离开此运必不吉（师断，引擎不判吉凶）" else "")
+            } ?: "",
+            // 流年干支与命局某柱全同者方列（干支同至——如戊午年之于日柱戊午），以免逐年皆见
+            liuNianLaiYunNotes = yun.liuNian.mapNotNull { ln ->
+                val same = bazi.pillars.indexOfFirst { it.stem == ln.pillar.stem && it.branch == ln.pillar.branch }
+                if (same < 0) {
+                    null
+                } else {
+                    "${ln.year}${ln.pillar.fullName}：命局之干支来到流年上——流年" + laiZhiText(ln.pillar.stem, ln.pillar.branch, bazi)
+                }
+            },
         )
+    }
+
+    /** 「命局中的天干地支来到这个大运流年上」——运岁之干支有与命局相同者，述其所同之位（第十章三节四）；皆不同则 null */
+    private fun laiZhiText(gan: HeavenlyStem, zhi: EarthlyBranch, bazi: BaziResult): String? {
+        val lg = bazi.stems.indices.filter { bazi.stems[it] == gan }.joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese }
+        val lz = bazi.branches.indices.filter { bazi.branches[it] == zhi }.joinToString("、") { PillarBranchLabels[it] + bazi.branches[it].chinese }
+        if (lg.isEmpty() && lz.isEmpty()) return null
+        return "干${gan.chinese}" + (if (lg.isNotEmpty()) "即命局$lg" else "不在命局") +
+            "、支${zhi.chinese}" + (if (lz.isNotEmpty()) "即命局$lz" else "不在命局")
     }
 
     /**

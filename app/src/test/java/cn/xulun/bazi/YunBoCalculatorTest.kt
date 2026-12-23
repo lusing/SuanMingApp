@@ -1552,10 +1552,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十三例相合 十二例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十四例相合 十二例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 师断从格而引擎亦从（二十七例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共七十五盘：从二十七、扶抑三十六、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
+        // （核对表共七十六盘：从二十七、扶抑三十七、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1590,7 +1590,7 @@ class YunBoCalculatorTest {
             assertEquals(name, geJu, r.geJu)
             assertTrue(name, r.geJuNotes.size == 2 && r.geJuNotes[1].contains("以从格为准"))
         }
-        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十六例）
+        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十七例）
         listOf(
             "甲寅 己巳 丙子 庚寅", "癸酉 丁巳 癸丑 戊午", "戊申 壬戌 戊午 甲寅", "庚戌 甲申 戊辰 戊午",
             "戊寅 丁巳 戊辰 乙卯", "戊午 庚申 丁巳 甲辰", "丙辰 戊寅 庚戌 甲子",
@@ -1609,6 +1609,7 @@ class YunBoCalculatorTest {
             "乙巳 己丑 己卯 己巳", // 第十章二节三例二 长山乡荣某——时支巳火泄卯木生时干己土比肩帮身为用
             "癸卯 戊午 乙酉 辛巳", // 第十章二节四例二（易友提供）——月令午空亡以年支卯为令，身旺用财官伤
             "壬子 乙巳 庚申 甲申", // 第十章三节二例 绥凌管某——月令巳火官星二次受制，身弱用印比
+            "壬辰 癸丑 戊午 庚申", // 第十章三节四例 龚某——月令丑空，此命身弱
             "戊戌 甲寅 庚申 丙子", // 第十章二节五例一 绥凌孙某——庚金生于寅月以弱论，时干丙火克庚金，取印比为用
         ).distinct().forEach { name ->
             val r = g(*name.split(" ").toTypedArray())
@@ -1822,6 +1823,17 @@ class YunBoCalculatorTest {
         assertTrue(guan.zhiYong.any { it.pair == "年支子—月支巳" && it.text.startsWith("年支子水克月支巳火") }) // 「子水克巳火」
         assertTrue(guan.zhiYong.any { it.pair == "月支巳—日支申" && it.text.startsWith("巳申合绊") && it.text.contains("两方均减力") }) // 「申金与巳火互绊相互制约」
         assertTrue(guan.huaNotes.any { it.startsWith("月干乙坐月支巳") && it.contains("乙木生巳火") }) // 「乙木生巳火的固定组合」
+        // 第十章三节四例 龚某（壬辰 癸丑 戊午 庚申）：「月令丑空，此命身弱。身弱用印局中有食被制必为官命……」（运岁之条另见 YunBoAnLiTest）
+        val gong = g("壬辰", "癸丑", "戊午", "庚申")
+        assertEquals("日柱戊午属甲寅旬——旬空子丑（局中月支丑落空）——月令丑空亡，以年支辰为令", gong.xunKongNote)
+        assertEquals("身弱", gong.wangShuai)
+        assertEquals("身弱格（扶抑）", gong.geJu)
+        assertTrue(
+            gong.geJuNotes[0],
+            gong.geJuNotes[0].contains("日元弱而犹有力之生扶——日支午（生扶、无伤）；弱而扶得起——身弱格（扶抑格）"),
+        )
+        assertTrue(gong.zhiYong.any { it.pair == "月支丑—日支午" && it.text.endsWith("不计日支午受制") }) // 月支丑空亡不泄日支午——「局中唯一的用神」（午火印星）无伤
+        assertTrue(gong.zhiYong.any { it.pair == "日支午—时支申" && it.text.startsWith("日支午火克时支申金") }) // 印克食——「局中有食被制」
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))

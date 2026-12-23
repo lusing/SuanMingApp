@@ -268,8 +268,9 @@ class YunBoDiZhiTest {
         val dy = DaYunCalculator.compute(bazi, Gender.MALE)
         val r = YunBoCalculator.analyze(bazi, dy, Gender.MALE)
         println("[云博例十七] ${bazi.birthDateTime} ${bazi.fullBazi}｜${dy.qiYunText}｜起运前流年：${r.qiYunQianLiuNianZhi}")
-        val note = r.qiYunQianLiuNianZhi.firstOrNull { it.startsWith("1982壬戌") }
-            ?: r.yuns.flatMap { it.liuNianZhiNotes }.first { it.startsWith("1982壬戌") }
+        // 壬戌年戌既冲时支辰、又与年支午墓地半合（第十章三节四例后，流年支之半合亦列）——取其冲条
+        val note = r.qiYunQianLiuNianZhi.firstOrNull { it.startsWith("1982壬戌") && it.contains("戌冲命局时支辰") }
+            ?: r.yuns.flatMap { it.liuNianZhiNotes }.first { it.startsWith("1982壬戌") && it.contains("戌冲命局时支辰") }
         assertTrue(note, note.contains("戌冲命局时支辰"))
     }
 

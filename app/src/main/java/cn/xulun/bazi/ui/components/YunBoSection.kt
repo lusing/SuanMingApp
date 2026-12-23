@@ -398,6 +398,13 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         if (y.chongNote.isNotEmpty()) {
                             Text(text = y.chongNote, fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(top = 3.dp))
                         }
+                        // 命局之干支来到大运上（第十章三节四「戊午即是命局中的日干、日支来到大运上」）
+                        if (y.laiYunNote.isNotEmpty()) {
+                            Text(text = y.laiYunNote, fontSize = 11.sp, color = YunBoLilac, modifier = Modifier.padding(top = 3.dp))
+                        }
+                        y.liuNianLaiYunNotes.forEach { note ->
+                            Text(text = "· $note", fontSize = 11.sp, color = YunBoLilac, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                        }
                         // 运干之于命局之干：克、生、泄、帮（第十章·四）
                         y.yunGanNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = actColor(note), modifier = Modifier.padding(start = 8.dp, top = 2.dp))
