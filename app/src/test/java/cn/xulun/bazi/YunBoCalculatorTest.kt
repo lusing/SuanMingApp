@@ -1549,10 +1549,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十三例相合 十例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十四例相合 十例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 师断从格而引擎亦从（二十例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共六十三盘：从二十、扶抑三十三、不合十——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
+        // （核对表共六十四盘：从二十、扶抑三十四、不合十——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1580,7 +1580,7 @@ class YunBoCalculatorTest {
             assertEquals(name, geJu, r.geJu)
             assertTrue(name, r.geJuNotes.size == 2 && r.geJuNotes[1].contains("以从格为准"))
         }
-        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十三例）
+        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十四例）
         listOf(
             "甲寅 己巳 丙子 庚寅", "癸酉 丁巳 癸丑 戊午", "戊申 壬戌 戊午 甲寅", "庚戌 甲申 戊辰 戊午",
             "戊寅 丁巳 戊辰 乙卯", "戊午 庚申 丁巳 甲辰", "丙辰 戊寅 庚戌 甲子",
@@ -1596,6 +1596,7 @@ class YunBoCalculatorTest {
             "庚寅 丙戌 戊子 癸丑", // 第十章二节例一 北京姜某——月干丙火坐下有根可生身不从弱
             "丁亥 庚戌 己巳 庚午", // 第十章二节例二 蒋介石——综合分析偏弱，取印比为用
             "癸丑 丁巳 庚申 庚辰", // 第十章二节例三——月令巳火二次受制，庚金日元反旺
+            "乙巳 己丑 己卯 己巳", // 第十章二节三例二 长山乡荣某——时支巳火泄卯木生时干己土比肩帮身为用
         ).distinct().forEach { name ->
             val r = g(*name.split(" ").toTypedArray())
             assertTrue("$name → ${r.geJu}", r.geJu.endsWith("（扶抑）"))
@@ -1648,6 +1649,18 @@ class YunBoCalculatorTest {
         assertEquals("身弱格（扶抑）", bc.geJu)
         assertTrue(bc.geJuNotes[0], bc.geJuNotes[0].contains("日元弱而犹有力之生扶——日支卯（生扶、净受伤1次（犹可用））、时支卯（生扶、无伤）"))
         assertTrue(bc.zhiYong.any { it.pair == "月支午—日支卯" && it.text.startsWith("日支卯木生月支午火") }) // 坐下卯木一次受伤（泄于月令）
+        // 二节三例二 长山乡荣某（乙巳 己丑 己卯 己巳）：「己土日元生于丑月弱，日支卯木克身。己土日元弱，时支巳火泄卯木生时干己土比肩帮身为用。」
+        val rong = g("乙巳", "己丑", "己卯", "己巳")
+        assertEquals("日柱己卯属甲戌旬——旬空申酉", rong.xunKongNote)
+        assertEquals("身弱", rong.wangShuai)
+        assertEquals("身弱格（扶抑）", rong.geJu)
+        assertTrue(
+            rong.geJuNotes[0],
+            rong.geJuNotes[0].contains("日元弱而犹有力之生扶——年支巳（生扶、净受伤1次（犹可用））、时干己（贴日干、坐下有根、无伤——有力）、时支巳（生扶、无伤）"),
+        )
+        assertTrue(rong.tongZhuNotes.any { it.startsWith("日支卯木克日干己土") }) // 「日支卯木克身」
+        assertTrue(rong.zhiYong.any { it.pair == "日支卯—时支巳" && it.text.startsWith("日支卯木生时支巳火") }) // 「时支巳火泄卯木」
+        assertTrue(rong.huaNotes.contains("时支巳生时干己——巳火生己土，时支巳火被时干己土化泄")) // 「生时干己土比肩帮身为用」
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
