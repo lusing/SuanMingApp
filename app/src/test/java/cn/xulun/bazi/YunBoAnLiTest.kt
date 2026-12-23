@@ -1153,6 +1153,7 @@ class YunBoAnLiTest {
             C("第十章三节九例三 某书中命例", arrayOf("戊", "寅", "甲", "子", "乙", "酉", "辛", "巳"), M, 1938, 1938, "身旺格（从旺不成）", "身旺", "午未"),
             C("第十章三节十例二 易友之子", arrayOf("辛", "酉", "庚", "子", "甲", "子", "甲", "子"), M, 1981, 1982, "身旺格", "身旺", "戌亥"),
             C("第十章三节十例三 坤 盲派专版", arrayOf("乙", "巳", "乙", "酉", "庚", "寅", "甲", "申"), F, 1965, 1965, "身旺格", "身旺", "午未"),
+            C("第十章三节十例四 乾 盲派专版", arrayOf("己", "卯", "癸", "酉", "甲", "寅", "戊", "辰"), M, 1939, 1939, "身弱格", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1625,5 +1626,19 @@ class YunBoAnLiTest {
         assertEquals("1997-2006", jiChou.yearRange) // 庚辰年（2000）在其中
         assertTrue("${jiChou.yunZhiNotes}", jiChou.yunZhiNotes.any { it.startsWith("运支丑与命局年支巳、月支酉成三合金局") }) // 「丑三合巳酉」
         assertTrue("${jiChou.liuNianNotes}", jiChou.liuNianNotes.any { it.startsWith("2000庚辰：流年干庚合命局年干乙、月干乙（乙庚合化金）") }) // 「庚合去乙木」
+        // 第十章三节十例4 盲派命理专版中的命例 乾 己卯 癸酉 甲寅 戊辰（1939；己卯年取 1939——戊辰年 1988 在戊辰大运中）：
+        //   「此命身弱格，局中癸水化酉金为用。戊辰大运，戊辰流年。戊土合绊癸水癸水受伤，辰土三合寅卯有力大凶。此年被车撞成重伤。」
+        val mp4 = chartOf(s("己"), b("卯"), s("癸"), b("酉"), s("甲"), b("寅"), s("戊"), b("辰"), fromYear = 1939, toYear = 1939)
+        val y104 = YunBoCalculator.analyze(mp4, DaYunCalculator.compute(mp4, Gender.MALE), Gender.MALE)
+        assertEquals("1939-09-14T07:00", mp4.birthDateTime.toString())
+        assertEquals(listOf("壬申运", "辛未运", "庚午运", "己巳运", "戊辰运"), y104.yuns.take(5).map { it.yunName })
+        assertEquals("身弱格（扶抑）", y104.geJu) // 「此命身弱格」
+        val wuChen4 = y104.yuns.single { it.yunName.startsWith("戊辰") }
+        assertEquals("1981-1990", wuChen4.yearRange) // 戊辰年（1988）在其中
+        assertTrue(wuChen4.heNote, wuChen4.heNote.startsWith("运干戊合命局月干癸（戊癸合化火）")) // 「戊土合绊癸水」
+        assertTrue("${wuChen4.yunZhiNotes}", wuChen4.yunZhiNotes.any { it.startsWith("运支辰与命局年支卯、日支寅成三会东方木局") }) // 「辰土三合寅卯」——寅卯辰为三会
+        assertTrue("${wuChen4.laiYunNote}", wuChen4.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干戊即命局时干戊、支辰即命局时支辰")) // 戊辰运即时柱
+        assertTrue("${wuChen4.liuNianNotes}", wuChen4.liuNianNotes.any { it.startsWith("1988戊辰：流年干戊合命局月干癸（戊癸合化火）") })
+        assertEquals(listOf("1988戊辰：命局之干支来到流年上——流年干戊即命局时干戊、支辰即命局时支辰"), wuChen4.liuNianLaiYunNotes.filter { it.startsWith("1988戊辰：") })
     }
 }
