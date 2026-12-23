@@ -47,7 +47,7 @@ class YunBoDiZhiTest {
 
     /** 某二支（按位名）间诸条作用之文 */
     private fun List<YunBoZhiYong>.texts(a: String, b: String): List<String> =
-        filter { it.pair == "$a—$b" || it.pair == "$b—$a" }.map { it.text }
+        filter { it.pair == "$a—$b" || it.pair == "$b—$a" }.map { it.text.substringBefore("〔第十章·二") }
 
     private fun List<YunBoZhiYong>.text(a: String, b: String): String = texts(a, b).single()
 

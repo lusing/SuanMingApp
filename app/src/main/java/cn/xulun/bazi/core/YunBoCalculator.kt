@@ -610,7 +610,8 @@ object YunBoCalculator {
                 val zd = zhiLiDu[i]
                 val s = bazi.pillars[i].stem
                 val net = maxOf(0, zd.zhi + (if (s != day && s.element != dayEl && zhiShengGan(g.branch!!, s)) 1 else 0) - zd.zeng)
-                net >= 1 && wangDuOfZhi(g.el, lingBranch) < 3
+                // 既逢生又受制者相抵——得生之支犹有力（第十章例1 绥凌庄某「坐下申金与时干庚金耗身为用，此命身旺不从」）
+                net >= 1 && zd.zeng == 0 && wangDuOfZhi(g.el, lingBranch) < 3
             }
         }
         if (shengFuN >= 3 && wuLi) {
@@ -748,6 +749,8 @@ object YunBoCalculator {
                 "从强＝日元旺而生扶不啻三字而财官伤不见或皆无力；余为扶抑格——师断从格者尚有与引擎不合者，详见存档；" +
                 "月令不帮扶而净受伤三次（月令之力小于30%）——日元反旺（第八章五例、第十章例2）；命局作用之法（第十章·一）：年与月、月与日、日与时直接作用，" +
                 "年不与日、月不与时直接作用（可经邻干支或大运流年间接作用），同柱干支互相作用、其力均等——引擎以相邻论与此合；" +
+                "干支相合、相冲、相刑皆为双方均受伤，旺者受伤力轻、弱者受伤力重（第十章·二）；日元也和其它干支一样作用（第十章·三）；" +
+                "墓月弱之例外：坐下印星得令而不受制则旺（第十章例3）【基线】；" +
                 "令之净受伤＝受制之数并计令支生同柱克泄耗之干之泄伤、减去得生（既逢生又受制相抵）。" +
                 "化格（第九章·三）：唯日干与月干、时干之合论之，合而不化不算化格——合化之特定条件待授，引擎只注不入格" +
                 "（化格论断六亲仍以日元旺衰而论，行运以化神运、生化神运为吉，克泄耗化神运为凶）。" +
@@ -908,6 +911,20 @@ object YunBoCalculator {
         val where = if (isMonth) "生${lingBranch.chinese}月" else "以年支${lingBranch.chinese}为令（月令${bazi.monthPillar.branch.chinese}空亡）"
         val riZhiNote = riZhiLiZhiNote(zhiLiDu[2], bazi, zhiYong)
         // 第六章·2
+        // 【基线】墓月弱之例外：坐下印星得令（旺、相）而不受制，旺而生身——第十章例3（戊戌 丙辰 壬申 甲辰）「壬水日元生于辰月
+        // 虽不太旺，但是坐下申金印星生于辰月旺而生身……身旺不从取官伤为用」（例十一之日支午火生于戌月休、例十二局中无印，仍弱）
+        val riZhiMu = zhiLiDu[2]
+        if (shengYuMuYue(dayStem, lingBranch) && riZhiMu.element.generates == dayEl && riZhiMu.zhi == 0 &&
+            (riZhiMu.state == WangXiang.WANG || riZhiMu.state == WangXiang.XIANG)
+        ) {
+            return WangShuai(
+                "阳干生于墓月本以弱论——${day}${where}（${dayEl.chinese}之墓）；然坐下${riZhiMu.branch.chinese}${riZhiMu.element.chinese}" +
+                    "（印星）生于${lingBranch.chinese}月${riZhiMu.state.chinese}而不受制，旺而生身（第十章例3「坐下申金印星生于辰月旺而生身……" +
+                    "身旺不从」——【基线】墓月弱之例外，待师示）：日主旺",
+                "身旺",
+                riZhiNote,
+            )
+        }
         if (shengYuMuYue(dayStem, lingBranch)) {
             return WangShuai(
                 "阳干生于墓月皆以弱论——${day}${where}（${dayEl.chinese}之墓），月令为墓说明此干的状态为弱：日主弱",
@@ -993,12 +1010,22 @@ object YunBoCalculator {
             //   不受制者，日主有强根（第七章·六例1「坐下寅木强根」；例三「属身旺」）；
             //   受伤而力未尽失（一次受伤，或二次受伤而制神皆受伤——七例3）者，得印星之干生身则以身旺论
             //   （例十七「丁火坐巳为根又有甲木生为身旺格」——巳二次受伤（巳申合绊、辰泄巳）而申为午克、辰为甲克；七例5「乙木日元反旺」）；
-            //   力尽失者不为根（例五、例十六）；坐下之根受伤而无印生者仍弱（例十六「午火羊刃被月令辰土重伤无力帮身」）
+            //   力尽失者不为根（例五、例十六）；坐下之根受伤而无印生者仍弱（例十六「午火羊刃被月令辰土重伤无力帮身」）；
+            //   坐下之根之受伤以净数论（受制并泄于他支、减得生——第七章·七相抵）：第十章二节例3（癸丑 丁巳 庚申 庚辰）
+            //   「坐下申金」为巳所合绊而得辰生，净受伤 0——仍为强根（「月令巳火二次受制，庚金日元反旺」）
             if (zuoXiaGen(dayStem, riZhi.branch) && !riZhiJinShi) {
                 val shouZhi = riZhi.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") && !it.endsWith("→ 泄（减力）") }
-                if (shouZhi.isEmpty()) {
+                val riXieTa = riZhi.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") }
+                val riJing = maxOf(0, riZhi.zhi + riXieTa - riZhi.zeng)
+                val riJingNote = if (riJing == riZhi.zhi) {
+                    ""
+                } else {
+                    "（力度簿计${riZhi.zhiZhi}${if (riXieTa > 0) "、泄于他支${riXieTa}" else ""}${if (riZhi.zeng > 0) "、得生${riZhi.zeng}" else ""}" +
+                        "——既逢生又受制，作用相互抵消，净受伤${riJing}次：第七章·七）"
+                }
+                if (riJing == 0) {
                     return WangShuai(
-                        "$head，本以弱论；然日支${riZhi.branch.chinese}${riZhi.element.chinese}为日主坐下之根（与日主同属${dayEl.chinese}），在局中不受制——" +
+                        "$head，本以弱论；然日支${riZhi.branch.chinese}${riZhi.element.chinese}为日主坐下之根（与日主同属${dayEl.chinese}），在局中不受制$riJingNote——" +
                             "日主有强根（第七章·六例1「坐下寅木强根」；例三「属身旺」）：日主旺",
                         "身旺",
                         riZhiNote,
@@ -1007,6 +1034,8 @@ object YunBoCalculator {
                 if (yinSheng.isNotEmpty()) {
                     val zhiText = if (shouZhi.size >= 2) {
                         "在局中二次受伤而制神皆受伤、力未尽失（第七章·七例3）"
+                    } else if (riJing != riZhi.zhi) {
+                        "在局中净受伤${riJing}次$riJingNote"
                     } else {
                         "在局中${riZhi.zhiZhi}（${shouZhi.joinToString("；")}）"
                     }

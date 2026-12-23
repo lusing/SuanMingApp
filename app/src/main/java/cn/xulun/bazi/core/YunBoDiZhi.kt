@@ -22,6 +22,7 @@ import cn.xulun.bazi.model.YunBoZhiYongType
  * - 5 生地／墓地半合八条（巳酉、子辰、卯未不论何况皆互制）；
  * - 6 三会（命局内不成立；运岁凑齐有时以互绊论；三会之力大于三合）；
  * - 7 六冲（讲义列五组；辰戌冲据第六章·5 例补）；受冲两方均减力，临月令旺者减力小、弱者减力大；运岁冲命局，命局之支受伤；
+ *   第十章·二：相合、相冲、相刑皆为双方均受伤，旺者受伤力轻、弱者受伤力重——相合、相刑之条注其孰旺孰弱；
  * - 8 相刑（寅巳——命局中相见论生、运岁作用时巳火旺论生弱论刑；子卯——命局中论生、运岁可论刑；丑戌互刑；辰未刑；
  *   未戌有时刑有时帮扶——条件待授，只注不计）；
  * - 9 相害（「意义不是很大，但有时必须以害论」——只注不计）。
@@ -171,13 +172,27 @@ internal object YunBoDiZhi {
         val raw = pairYongRaw(a, ia, b, ib, byEl, ling)
         val ka = a in kong
         val kb = b in kong
-        if (!ka && !kb) return raw
         val la = PillarBranchLabels[ia] + a.chinese
         val lb = PillarBranchLabels[ib] + b.chinese
+        // 第十章·二「干支之间的相合，相冲，相刑为双方均受伤，旺者受伤力轻，弱者受伤力重」——
+        // 相合（六合、半合）、相刑之条注其孰旺孰弱（相冲之条已具「临月令旺者减力小、弱者减力大」）；增减力之效不改，只注
+        val ruo = weaker(a, b, ling, byEl)
+        val annotated = raw.map { z ->
+            val heOrXing = z.type == YunBoZhiYongType.LIU_HE || z.type == YunBoZhiYongType.BAN_HE || z.type == YunBoZhiYongType.XING
+            if (ruo == null || z.effects.isEmpty() || !heOrXing) {
+                z
+            } else {
+                val lw = if (ruo == a) lb else la
+                val lr = if (ruo == a) la else lb
+                val kind = if (z.type == YunBoZhiYongType.XING) "相刑" else "相合"
+                z.copy(text = "${z.text}〔第十章·二：${kind}为双方均受伤，${lw}旺受伤力轻、${lr}弱受伤力重〕")
+            }
+        }
         fun kongSide(l: String) = (l == la && ka) || (l == lb && kb)
+        if (!ka && !kb) return annotated
         // 受制之效（被克、被冲、互刑、合绊减力、被泄火）落在非空亡之一方，而对方空亡者，去之
         val shouZhi = { e: String -> (e.contains("减力") || e.contains("受伤") || e.contains("受克")) && !e.contains("泄（减力）") }
-        return raw.map { z ->
+        return annotated.map { z ->
             val kept = z.effects.filter { e -> !shouZhi(e) || kongSide(e.substringBefore(" ")) }
             if (kept.size == z.effects.size) {
                 z
@@ -375,7 +390,8 @@ internal object YunBoDiZhi {
                 zeng = mine.count { isZeng(it.second) },
                 zhi = mine.count { !isZeng(it.second) && !isXie(it.second) },
                 xie = mine.count { isXie(it.second) },
-                events = mine.map { "${it.first} → ${it.second.trim()}".replace("$lab ", "") },
+                // 力度簿之事件不载「〔第十章·二〕」之注（只注不计）
+                events = mine.map { "${it.first.substringBefore("〔第十章·二")} → ${it.second.trim()}".replace("$lab ", "") },
             )
         }
     }
