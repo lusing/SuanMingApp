@@ -149,6 +149,18 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 )
             }
 
+            // ── 用神忌神（第八章·一、二：身旺格或从弱格用财官伤、忌印比；身弱格或从强格用印比、忌财官伤；从格之判待授） ──
+            YunBoLabel("用神忌神（身旺格或从弱格用财、官、伤；身弱格或从强格用印枭、比劫——忌神与之相对）", Modifier.padding(top = 10.dp))
+            result.yongShenNotes.forEachIndexed { i, line ->
+                Text(
+                    text = line,
+                    fontSize = if (i == 0) 11.sp else 12.sp,
+                    color = if (i == 0) InkSecondary else InkPrimary,
+                    fontWeight = if (i == 1) FontWeight.Medium else null,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
+
             // 逐字衰旺之度（第七章·八：生于官杀月最衰，依次伤食月、财月，印比月最旺；余字同日主论）
             YunBoLabel("逐字衰旺之度", Modifier.padding(top = 8.dp))
             result.wangDuNotes.forEachIndexed { i, line ->
@@ -262,6 +274,15 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         modifier = Modifier.padding(start = 8.dp, top = 1.dp),
                     )
                 }
+            }
+            // 相邻二干相生者生者被化泄（第八章·三例1「月干丁火被年干戊土化泄」）
+            result.ganHuaNotes.forEach { note ->
+                Text(
+                    text = "化泄：$note",
+                    fontSize = 11.sp,
+                    color = YunBoLilac,
+                    modifier = Modifier.padding(start = 8.dp, top = 2.dp),
+                )
             }
             // 同柱干支之化泄（例三：乙木在局中被巳火旺化；例二十一：时干癸水被坐下卯木化泄）
             result.huaNotes.forEach { note ->

@@ -745,6 +745,8 @@ class YunBoCalculatorTest {
 
     private fun YunBoResult.ld(label: String) = zhiLiDu.first { it.label == label }
 
+    private fun r0(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
+
     private fun lei(day: String, ling: String) =
         YunBoCalculator.lingBangFu(HeavenlyStem.entries.first { it.chinese == day }, EarthlyBranch.entries.first { it.chinese == ling })
 
@@ -805,7 +807,7 @@ class YunBoCalculatorTest {
             e21.wangShuaiNote.contains("然丁为阴干而生于墓月") && e21.wangShuaiNote.contains("月支戌在局中受制一次") &&
                 e21.wangShuaiNote.endsWith("论土抑论日主之同类待师示（第七章例二十一「丁火日元生于戌月偏旺……月令戌土即论土也论火」）"),
         )
-        assertTrue(e21.duanYu.startsWith("日主：旺衰待决（阴干生于墓月——令论土抑论其藏干待师示）。"))
+        assertTrue(e21.duanYu.startsWith("日主：旺衰待决（详见日主旺衰之注）。"))
     }
 
     @Test
@@ -1025,7 +1027,7 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第七章六 坐下有根得印生则以旺论 无根则以弱论 令生印而印生身则反旺`() {
+    fun `第七章六 坐下有根得印生则以旺论 无根则以弱论 令生印而印生身者从众以弱论`() {
         fun r(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 例1（乾 丙辰 壬辰 甲寅 乙亥）：「甲木日元生于辰月……不旺……但实际上此八字甲木日元旺，只因月干壬水坐下辰土为根
         // 生日元甲木，甲木又有坐下寅木强根」
@@ -1050,17 +1052,20 @@ class YunBoCalculatorTest {
                 e2.wangShuaiNote.endsWith("日主既无坐下强根、亦无令生印星之助——仍以弱论：日主弱"),
         )
         // 例3（乾 甲寅 丁卯 己酉 庚午）：「月令卯木空亡以年支寅木为令，己土日元生于寅年虽弱，但是月干丁火旺化官生身，
-        // 这样官星之力通过丁火反而助日元，己土反旺」
+        // 这样官星之力通过丁火反而助日元，己土反旺」——令生月干之印、印生日元；同式三例此断「反旺」，而第八章例一
+        // （癸巳 甲子 丁酉 甲辰）「此命身弱，甲木生身为用神」、四例3（甲子 丙寅 己丑 甲子）「化官生身，此命身弱」皆弱——
+        // 引擎从众以弱论，注其异待师示（此例与师断不合）
         val e3 = r("甲寅", "丁卯", "己酉", "庚午")
         assertEquals("日柱己酉属甲辰旬——旬空寅卯（局中年支寅、月支卯落空）——月令、年支皆空亡，何以代令待师示（暂以年支为令）", e3.xunKongNote)
         assertEquals("不受制", e3.ld("年支寅").zhiZhi)
-        assertEquals("身旺", e3.wangShuai)
+        assertEquals("身弱", e3.wangShuai)
         assertEquals(
-            "第七章·一：月令为命局干支旺衰之主宰——己土以年支寅为令（月令卯空亡），令为日主之官杀，本以弱论；" +
-                "然月干丁（印星）为令寅木所生而生日元——令之力通过印星反而助日元（第七章·六例3「官星之力通过丁火反而助日元，己土反旺」）：日主旺",
+            "第七章·一：月令为命局干支旺衰之主宰——己土以年支寅为令（月令卯空亡），令为日主之官杀，以弱论" +
+                "（月干丁（印星）为令寅木所生而生日元——官有印化而生身：第八章例一「此命身弱，甲木生身为用神」、四例3「化官生身，此命身弱」；" +
+                "第七章·六例3 同式而断「反旺」，待师示）：日主弱",
             e3.wangShuaiNote,
         )
-        // 「月干丁火旺化官生身」——月干丁坐月支卯，卯木生丁火
+        // 「月干丁火旺化官生身」——月支卯生月干丁（卯木被丁火化泄）
         assertTrue(e3.huaNotes.toString(), e3.huaNotes.contains("月支卯生月干丁——卯木生丁火，月支卯木被月干丁火化泄"))
         // 「局中伤食星皆被时支午火旺克」——时支午火克日支酉金；月支卯（空亡）冲酉不计
         assertEquals("受制一次", e3.ld("日支酉").zhiZhi)
@@ -1222,6 +1227,252 @@ class YunBoCalculatorTest {
     }
 
     @Test
+    fun `第八章一二 用神忌神 身旺格或从弱格用财官伤 身弱格或从强格用印比 忌神与之相对`() {
+        fun r(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
+        // 例1（乾 癸巳 甲子 丁酉 甲辰，辰巳空，身弱用印比）：「此命身弱，甲木生身为用神，癸水、子水在局中生甲木为忌神启用神作用，
+        // 但是应为忌神」「日支酉金财星弱」「酉金生子水使巳火直接受伤，巳火为命主的比肩同事」
+        val e = r("癸巳", "甲子", "丁酉", "甲辰")
+        assertEquals("日柱丁酉属甲午旬——旬空辰巳（局中年支巳、时支辰落空——空亡之义用待授）", e.xunKongNote)
+        // 月干甲（印）为令子水所生而生日元（化官生身）——同式三例二弱一旺（六例3 断反旺），引擎从众以弱论：此例师断「身弱用印比」✓
+        assertEquals("身弱", e.wangShuai)
+        assertTrue(
+            e.wangShuaiNote,
+            e.wangShuaiNote.startsWith("第七章·一：月令为命局干支旺衰之主宰——丁火生子月，令为日主之官杀，以弱论（月干甲（印星）为令子水所生而生日元") &&
+                e.wangShuaiNote.endsWith("第七章·六例3 同式而断「反旺」，待师示）：日主弱"),
+        )
+        assertEquals(
+            listOf(
+                "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。" +
+                    "本局身弱格：用神为印枭、比劫（扶持日元），忌神为财、官、伤；若为从弱格则反是（用财、官、伤，忌印枭、比劫）——从格之判待授。",
+                "印枭·比劫（扶持日元）：年支巳（劫财）、月干甲（正印）、时干甲（正印）",
+                "财·官·伤（抑制日元）：年干癸（七杀）、月支子（七杀）、日支酉（偏财）、时支辰（伤官）",
+            ),
+            e.yongShenNotes,
+        )
+        // 「甲木生身为用神」——月干、时干皆贴日干而生日元
+        assertEquals(listOf("甲生丁·力小（异性相生力小）"), e.ganGuanXi[1].actions)
+        assertEquals(listOf("甲生丁·力小（异性相生力小）"), e.ganGuanXi[2].actions)
+        // 「癸水、子水在局中生甲木」——年干癸生月干甲
+        assertEquals(listOf("癸生甲·力小（异性相生力小）"), e.ganGuanXi[0].actions)
+        assertTrue(e.zhiYong.any { it.text.startsWith("月支子水克年支巳火") }) // 「酉金生子水使巳火直接受伤」
+        assertTrue(e.duanYu.startsWith("日主：日主弱。") && e.duanYu.endsWith("用神：印枭、比劫（身弱——第八章·一）。"))
+        // 身弱用印比——第七章首例（甲午 戊辰 戊申 丁巳）：「时干丁火坐下有根生身为用，身弱用印比」
+        val s0 = r("甲午", "戊辰", "戊申", "丁巳")
+        assertEquals("身弱", s0.wangShuai)
+        assertEquals(
+            listOf(
+                "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。" +
+                    "本局身弱格：用神为印枭、比劫（扶持日元），忌神为财、官、伤；若为从弱格则反是（用财、官、伤，忌印枭、比劫）——从格之判待授。",
+                "印枭·比劫（扶持日元）：年支午（正印）、月干戊（比肩）、时干丁（正印）、时支巳（偏印）",
+                "财·官·伤（抑制日元）：年干甲（七杀）、日支申（食神）",
+                "另列（五行之名虽为比劫、印枭而不帮扶）：月支辰（比肩——辰丑不帮扶戊己土）",
+            ),
+            s0.yongShenNotes,
+        )
+        assertTrue(s0.duanYu.endsWith("用神：印枭、比劫（身弱——第八章·一）。"))
+        // 身旺格用财官伤——第七章例一（庚子 癸未 戊寅 壬子，戊土属旺）
+        val w = r("庚子", "癸未", "戊寅", "壬子")
+        assertEquals("身旺", w.wangShuai)
+        assertEquals(
+            "财·官·伤（抑制日元）：年干庚（食神）、年支子（正财）、月干癸（正财）、日支寅（七杀）、时干壬（偏财）、时支子（正财）",
+            w.yongShenNotes[1],
+        )
+        assertEquals("印枭·比劫（扶持日元）：月支未（劫财）", w.yongShenNotes[2])
+        assertTrue(w.yongShenNotes[0], w.yongShenNotes[0].contains("本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；若为从强格则反是"))
+        assertTrue(w.duanYu.endsWith("用神：财、官、伤（身旺——第八章·一）。"))
+        // 辰丑之于戊己土、未戌之于庚辛金——五行之名虽为比劫、印枭而不帮扶，另列（例十三、五例1 皆身弱，扶组居次行）
+        assertEquals(
+            listOf(
+                "印枭·比劫（扶持日元）：年支戌（比肩）、时干戊（比肩）、时支午（正印）",
+                "财·官·伤（抑制日元）：年干庚（食神）、月干甲（七杀）、月支申（食神）",
+                "另列（五行之名虽为比劫、印枭而不帮扶）：日支辰（比肩——辰丑不帮扶戊己土）",
+            ),
+            r("庚戌", "甲申", "戊辰", "戊午").yongShenNotes.drop(1),
+        )
+        assertEquals(
+            listOf(
+                "印枭·比劫（扶持日元）：年支申（劫财）、日支丑（偏印）",
+                "财·官·伤（抑制日元）：年干丙（正官）、月干乙（偏财）、时干癸（食神）、时支巳（正官）",
+                "另列（五行之名虽为比劫、印枭而不帮扶）：月支未（偏印——未戌不生金）",
+            ),
+            r("丙申", "乙未", "辛丑", "癸巳").yongShenNotes.drop(1),
+        )
+        // 旺衰待决者（例二十一）——用神两存，扶、抑俱全
+        assertEquals(3, r("甲午", "甲戌", "丁酉", "癸卯").yongShenNotes.size) // 旺衰待决者（例二十一）用神两存
+    }
+
+    @Test
+    fun `第八章例二 王市长 己亥丁丑丁未壬寅 身弱用印比 未土为丁火强根为用 年干己土克亥水`() {
+        // 「此命身弱，未土为丁火强根为用，年干己土克亥水大吉，己土为忌神启用神作用，己土受制时定会有工作不顺。」
+        val e = YunBoCalculator.analyze(chart("己亥", "丁丑", "丁未", "壬寅"), null)
+        assertEquals("身弱", e.wangShuai)
+        assertTrue(e.wangShuaiNote, e.wangShuaiNote.contains("月支丑在局中受制一次") && e.wangShuaiNote.endsWith("仍以弱论：日主弱"))
+        // 「未土为丁火强根为用」——丁未为天干通根身库；未一次受伤（丑未冲）而无印星之干生身，故仍弱而未为用
+        // 通根身库四柱皆强根；然身库之根不入「坐下之根则旺」——例七（癸丑）日支不受制而师断身弱
+        assertTrue(YunBoCalculator.shenKuGen(HeavenlyStem.DING, EarthlyBranch.WEI) && !YunBoCalculator.zuoXiaGen(HeavenlyStem.DING, EarthlyBranch.WEI))
+        assertTrue(YunBoCalculator.shenKuGen(HeavenlyStem.BING, EarthlyBranch.XU) && YunBoCalculator.shenKuGen(HeavenlyStem.REN, EarthlyBranch.CHEN))
+        assertTrue(YunBoCalculator.shenKuGen(HeavenlyStem.GUI, EarthlyBranch.CHOU) && !YunBoCalculator.shenKuGen(HeavenlyStem.DING, EarthlyBranch.CHOU))
+        assertEquals("身弱", YunBoCalculator.analyze(chart("癸酉", "丁巳", "癸丑", "戊午"), null).wangShuai)
+        assertEquals("受制一次", e.zhiLiDu.first { it.label == "日支未" }.zhiZhi)
+        assertEquals(
+            listOf(
+                "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。" +
+                    "本局身弱格：用神为印枭、比劫（扶持日元），忌神为财、官、伤；若为从弱格则反是（用财、官、伤，忌印枭、比劫）——从格之判待授。",
+                "印枭·比劫（扶持日元）：月干丁（比肩）、日支未（食神——通根身库·强根）、时支寅（正印）",
+                "财·官·伤（抑制日元）：年干己（食神）、年支亥（正官）、月支丑（食神）、时干壬（正官）",
+            ),
+            e.yongShenNotes,
+        )
+        // 「年干己土克亥水大吉」「己土为忌神启用神作用」——年干己土（食神，忌神）克年支亥水（官星，忌神）
+        assertEquals("年干己土克年支亥水·力大（同性）——天干作用地支，年支亥减力", e.tongZhuNotes.first { it.startsWith("年干己") })
+        assertTrue(e.duanYu.endsWith("用神：印枭、比劫（身弱——第八章·一）。"))
+    }
+
+    @Test
+    fun `第八章二例一 北京鹏某 甲寅己巳丙子庚寅 身旺用财官伤 年干甲木合绊己土`() {
+        // 「丙火日元生于巳月旺，年支寅木又生巳火，丙火日元旺无疑，日支子水及时干庚金在局中弱，属身旺用财官伤。
+        //   己土伤官生于巳月旺可以泄身为用，惜年干甲木合绊己土不吉，己土被绊此命克子女。实际此人之夫患有无精症怎能有子。
+        //   年干甲木启忌神作用太大，很难有子女。」——讲义标「从旺格」，而文曰「属身旺用财官伤」（甲木为忌神，即身旺忌印之证）
+        val e = YunBoCalculator.analyze(chart("甲寅", "己巳", "丙子", "庚寅"), null)
+        assertEquals("日柱丙子属甲戌旬——旬空申酉", e.xunKongNote)
+        assertEquals("身旺", e.wangShuai)
+        assertTrue(e.wangShuaiNote, e.wangShuaiNote.contains("月支巳在局中受制一次") && e.wangShuaiNote.contains("属旺（第七章例一）"))
+        assertEquals(
+            listOf(
+                "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。" +
+                    "本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；若为从强格则反是（用印枭、比劫，忌财、官、伤）——从格之判待授。",
+                "财·官·伤（抑制日元）：月干己（伤官）、日支子（正官）、时干庚（偏财）",
+                "印枭·比劫（扶持日元）：年干甲（偏印）、年支寅（偏印）、月支巳（比肩）、时支寅（偏印）",
+            ),
+            e.yongShenNotes,
+        )
+        // 「年支寅木又生巳火」（寅巳在命局中相见论生）；「惜年干甲木合绊己土」——忌神（甲木·印）合绊用神（己土·伤官）
+        assertTrue(e.zhiYong.any { it.pair == "年支寅—月支巳" && it.text.startsWith("寅木生巳火") })
+        assertTrue(e.ganGuanXi[0].actions.first().startsWith("甲己相合") && e.ganGuanXi[0].actions.first().endsWith("相合为互绊"))
+        assertTrue(e.duanYu.endsWith("用神：财、官、伤（身旺——第八章·一）。"))
+    }
+
+    @Test
+    fun `第八章二例二 医院田某 戊申癸亥甲午丁卯 身旺用财官伤 申金生亥水泄戊土为用神启了忌神作用`() {
+        // 「甲木日元生于亥月旺，年支申金生月令亥水，甲木日元旺，申金虽为甲木官星但生亥水，泄戊土不吉为用神启了忌神作用，
+        //   申金为官此命婚姻不顺。实际此人离婚至今未再婚。」——用神（申金·官）生忌神（亥水·印）、泄用神（戊土·财）之链，待授
+        val e = YunBoCalculator.analyze(chart("戊申", "癸亥", "甲午", "丁卯"), null)
+        assertEquals("日柱甲午属甲午旬——旬空辰巳", e.xunKongNote)
+        assertEquals("身旺", e.wangShuai)
+        assertEquals(
+            "第七章·二：月令帮扶日元——甲木生亥月，令为日主之印枭，决定了日干有50%的旺之可能；月支亥在局中不受制——日干以旺论（第七章·二·4）：日主旺",
+            e.wangShuaiNote,
+        )
+        assertTrue(e.zhiYong.any { it.pair == "年支申—月支亥" && it.text.startsWith("年支申金生月支亥水") }) // 「年支申金生月令亥水」
+        assertEquals(
+            listOf(
+                "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。" +
+                    "本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；若为从强格则反是（用印枭、比劫，忌财、官、伤）——从格之判待授。",
+                "财·官·伤（抑制日元）：年干戊（偏财）、年支申（七杀）、日支午（伤官）、时干丁（伤官）",
+                "印枭·比劫（扶持日元）：月干癸（正印）、月支亥（偏印）、时支卯（劫财）",
+            ),
+            e.yongShenNotes,
+        )
+    }
+
+    @Test
+    fun `第八章三例一 河北王某 戊申丁巳辛丑庚寅 月令巳火空亡以年支申金为令 月干丁火被年干戊土化泄 庚金盖头克寅`() {
+        // 「用神与忌神有时会在局中启两重作用，即启好作用又启坏作用，分析时视命局组合而定。」
+        // 「月令巳火空亡，以年支申金为令。辛金日元生于申年旺，月干丁火被年干戊土化泄克身力微，时支寅支生于申月弱又被庚金
+        //   盖头克伤，辛金日元从强。庚金克坐下寅木是本命局的关键，有的书中说天干对地支的作用力小是不对的，天干与地支是对立统一。
+        //   他们之间的作用是相互同等的。局中丁火官星克日元辛金为忌但力很小，丁火又被戊土化泄官星被制此命为官。」
+        val e = YunBoCalculator.analyze(chart("戊申", "丁巳", "辛丑", "庚寅"), null)
+        assertEquals("日柱辛丑属甲午旬——旬空辰巳（局中月支巳落空）——月令巳空亡，以年支申为令", e.xunKongNote)
+        assertEquals("月令巳空亡——以年支申为令·秋（金旺）", e.wuXing.monthNote)
+        assertEquals("身旺", e.wangShuai) // 代令申金（劫财）帮扶，为月支巳（空亡）所合绊不计——不受制；师断从强格（从格之判待授）
+        assertTrue(
+            e.wangShuaiNote,
+            e.wangShuaiNote.startsWith("第七章·二：月令帮扶日元——辛金以年支申为令（月令巳空亡），令为日主之比劫，决定了日干有50%的旺之可能；年支申在局中不受制——日干以旺论"),
+        )
+        // 「月干丁火被年干戊土化泄」——相邻二干相生，生者被化泄
+        assertEquals(listOf("月干丁生年干戊——丁火生戊土，月干丁火被年干戊土化泄"), e.ganHuaNotes)
+        // 「时支寅支……又被庚金盖头克伤」「庚金克坐下寅木是本命局的关键」——同柱干克支
+        assertEquals("时干庚金克时支寅木·力大（同性）——天干作用地支，时支寅减力", e.tongZhuNotes.first { it.startsWith("时干庚") })
+        assertEquals("受制一次", e.zhiLiDu.first { it.label == "时支寅" }.zhiZhi)
+        // 用神忌神（身旺格之读；师断从强格则反是——庚金克寅木于从强为用神制忌神）
+        assertEquals(
+            listOf(
+                "财·官·伤（抑制日元）：月干丁（七杀）、月支巳（正官）、时支寅（正财）",
+                "印枭·比劫（扶持日元）：年干戊（正印）、年支申（劫财）、日支丑（偏印）、时干庚（劫财）",
+            ),
+            e.yongShenNotes.drop(1),
+        )
+        // 八·一例一（癸巳 甲子 丁酉 甲辰）：「癸水、子水在局中生甲木」——年干癸生月干甲，年干癸水被月干甲木化泄
+        assertEquals(
+            "年干癸生月干甲——癸水生甲木，年干癸水被月干甲木化泄",
+            r0("癸巳", "甲子", "丁酉", "甲辰").ganHuaNotes.first(),
+        )
+
+        // 三例2（坤 己未 丙寅 庚申 癸未，子丑空，从弱格）：「日支申金二次受伤无力帮身，年干己土又不生庚金，庚金日元从弱。
+        //   局中年干己土正印泄丙火官星不吉，母有官灾。……此命局关键组合寅木冲申金生丙火大吉，但寅木生丙火的同时也可使己土
+        //   增力不吉。从母亲的角度寅木是母亲的官星……如果不懂此方法有的人就会把此命局看成身弱格。」
+        val q = r0("己未", "丙寅", "庚申", "癸未")
+        assertEquals("日柱庚申属甲寅旬——旬空子丑", q.xunKongNote)
+        assertEquals("身弱", q.wangShuai) // 令为日主之财而不受制；师断从弱格（从格之判待授）
+        // 「日支申金二次受伤」——月支寅冲之（寅当令，申受伤）、时支未藏火克之；制神未受伤——日支之力尽失，不为根
+        assertEquals("二次受制", q.ld("日支申").zhiZhi)
+        assertTrue(q.zhiYong.any { it.pair == "月支寅—日支申" && it.text.startsWith("寅申相冲") && it.text.contains("日支申弱，受伤") })
+        assertTrue(q.zhiYong.any { it.pair == "时支未—日支申" && it.text.startsWith("时支未土克日支申金") && it.text.contains("未戌土之中藏火，克金") })
+        assertTrue(q.riZhiNote, q.riZhiNote.startsWith("日支申金在局中受伤2次（受制2）——日支二次受制时，日支之力尽失（第七章·四）；然受伤之程度"))
+        assertTrue(q.duanYu.contains("日支：日支之力尽失（在局中受伤二次——第七章·四）。"))
+        // 「年干己土又不生庚金」——年干与日干隔月干，不直接生身（天干作用以相邻二干论）
+        assertEquals("己（年干）—丙（月干）", q.ganGuanXi[0].pair)
+        assertEquals("丙（月干）—庚（日干）", q.ganGuanXi[1].pair)
+        assertTrue(q.ganGuanXi.none { g -> g.pair.contains("己（年干）") && g.pair.contains("庚（日干）") })
+        // 「年干己土正印泄丙火官星」——月干丙生年干己，丙火被化泄；「寅木生丙火」——月支寅生月干丙
+        assertEquals("月干丙生年干己——丙火生己土，月干丙火被年干己土化泄", q.ganHuaNotes.first())
+        assertTrue(q.huaNotes.contains("月支寅生月干丙——寅木生丙火，月支寅木被月干丙火化泄"))
+    }
+
+    @Test
+    fun `第八章四例一 上集镇张某 癸未戊午丙辰庚寅 月令午二次受制 时干庚金克时支寅木`() {
+        // 「分析命局，对局中用神、忌神分析同等重要，吉凶大小视作用大小而定。」「此命局为从弱格，寅木为局中最大的忌神。
+        //   时支庚金才星虽不旺但是在局中克寅木作用非凡，偏才为用财发必大，此人为几百万富翁。」（「时支庚金」当作「时干庚金」）
+        val e = YunBoCalculator.analyze(chart("癸未", "戊午", "丙辰", "庚寅"), null)
+        assertEquals("日柱丙辰属甲寅旬——旬空子丑", e.xunKongNote)
+        assertEquals("身弱", e.wangShuai) // 月令午（劫财）二次受制（午未合绊午减力、日支辰泄午）；师断从弱格（从格之判待授）
+        assertEquals("二次受制", e.ld("月支午").zhiZhi)
+        assertEquals("时干庚金克时支寅木·力大（同性）——天干作用地支，时支寅减力", e.tongZhuNotes.first { it.startsWith("时干庚") })
+        assertTrue(e.yongShenNotes[0].contains("本局身弱格"))
+        // 四例2（上集镇章某 甲辰 癸酉 戊辰 壬子，戌亥空，从弱格）：「辰土不帮戊土，此命局为从弱格。局中财星虽旺但是此人不富，
+        //   仅温饱而以。因为财星在局中所起的好作用不大，月干癸水财星被年干甲木化，日支辰土又和时支子水互绊，用神相战怎能富贵。」
+        val z = YunBoCalculator.analyze(chart("甲辰", "癸酉", "戊辰", "壬子"), null)
+        assertEquals("日柱戊辰属甲子旬——旬空戌亥", z.xunKongNote)
+        assertEquals("身弱", z.wangShuai)
+        assertEquals("第七章·一：月令为命局干支旺衰之主宰——戊土生酉月，令为日主之食伤，以弱论：日主弱", z.wangShuaiNote)
+        assertEquals("月干癸生年干甲——癸水生甲木，月干癸水被年干甲木化泄", z.ganHuaNotes.first()) // 「月干癸水财星被年干甲木化」
+        assertTrue(z.zhiYong.any { it.pair == "日支辰—时支子" && it.text.startsWith("子辰合绊") && it.text.contains("两方均减力") }) // 「互绊」
+        assertEquals("另列（五行之名虽为比劫、印枭而不帮扶）：年支辰（比肩——辰丑不帮扶戊己土）、日支辰（比肩——辰丑不帮扶戊己土）", z.yongShenNotes[3])
+        // 四例3（古代刘中堂命造 甲子 丙寅 己丑 甲子，午未空，讲义标「从弱格」）：「己土日元生于寅月弱，但有月干丙火化官生身，
+        //   此命身弱。官有印化而生身，此命为高官。时干甲木合身不吉，一但丙火被制时必有官灾。」
+        val l = YunBoCalculator.analyze(chart("甲子", "丙寅", "己丑", "甲子"), null)
+        assertEquals("日柱己丑属甲申旬——旬空午未", l.xunKongNote)
+        assertEquals("身弱", l.wangShuai)
+        assertEquals(
+            "第七章·一：月令为命局干支旺衰之主宰——己土生寅月，令为日主之官杀，以弱论" +
+                "（月干丙（印星）为令寅木所生而生日元——官有印化而生身：第八章例一「此命身弱，甲木生身为用神」、四例3「化官生身，此命身弱」；" +
+                "第七章·六例3 同式而断「反旺」，待师示）：日主弱",
+            l.wangShuaiNote,
+        )
+        // 「时干甲木合身不吉」——甲己相合互绊
+        assertTrue(l.ganGuanXi[2].actions.first().startsWith("甲己相合"))
+        assertTrue(l.yongShenNotes[1].contains("月干丙（正印）"))
+        // 四例4（上集镇王某 壬子 壬寅 辛卯 庚寅，午未空，从弱格）：「时干庚金虚浮无根帮身力弱，此命只能从弱。寅木财星虽旺
+        //   但是泄壬水用神起了坏作用，用神相战格局不高。局中财化子女星，无子的原因在妻子……」
+        val w4 = YunBoCalculator.analyze(chart("壬子", "壬寅", "辛卯", "庚寅"), null)
+        assertEquals("日柱辛卯属甲申旬——旬空午未", w4.xunKongNote)
+        assertEquals("身弱", w4.wangShuai)
+        assertEquals("第七章·一：月令为命局干支旺衰之主宰——辛金生寅月，令为日主之财，以弱论：日主弱", w4.wangShuaiNote)
+        assertEquals("日干辛生月干壬——辛金生壬水，日干辛金被月干壬水化泄", w4.ganHuaNotes.first()) // 时干庚金虚浮、日干泄于壬
+        assertEquals(listOf("月干壬坐月支寅——壬水生寅木，寅木当令旺，壬水被寅木旺化"), w4.huaNotes) // 「寅木……泄壬水」——寅当令，曰旺化
+    }
+
+    @Test
     fun `根气 通根身库四柱 坐支墓通根戊戌 并入小结`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 第六章·9：「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」——六十甲子逐柱核，唯此四柱
@@ -1250,7 +1501,7 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第七章 已授诸例之旺弱核对 四十四例相符 一例待决`() {
+    fun `第七章 已授诸例之旺弱核对 五十二例相符 二例不合 一例待决`() {
         fun ws(vararg names: String) = YunBoCalculator.analyze(chart(*names), null).wangShuai
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "身弱",      // 例一：壬生卯月·伤官——师断从弱格
@@ -1282,7 +1533,7 @@ class YunBoCalculatorTest {
         //   师断旺——例十七「丁火坐巳为根又有甲木生为身旺格」（坐下之根一次受制而得印生）、
         //     第七章例三「属身旺」（日支未为己土之根，不受制）；
         //   第七章·三～七诸例：三例1（代令一次受制）、三例2、四例1、五例1（辛金生未月弱——未戌不生金）、六例2 皆弱；
-        //     六例1（坐下寅木强根）、六例3（令生印、印生身——反旺）皆旺；五例2 旺（庚金生于辰月旺）；七例1、七例2 皆弱（月令三次受制）
+        //     六例1（坐下寅木强根）旺；五例2 旺（庚金生于辰月旺）；七例1、七例2 皆弱（月令三次受制）；六例3 师断反旺而引擎弱，见下
         listOf(
             "戊午 甲寅 庚子 丁丑" to "身弱",      // 例四——师断从弱格（月支寅为午所合绊）
             "丙午 庚寅 癸亥 乙卯" to "身弱",      // 例五——师断从弱格（日支亥水二次受制，力尽失）
@@ -1301,7 +1552,6 @@ class YunBoCalculatorTest {
             "己巳 戊辰 庚寅 丁丑" to "身旺",      // 五例2——庚金日元生于辰月旺（师断从强格）
             "丙辰 壬辰 甲寅 乙亥" to "身旺",      // 六例1——甲木日元旺（坐下寅木强根）
             "丁丑 癸丑 甲子 甲子" to "身弱",      // 六例2——身弱用印比
-            "甲寅 丁卯 己酉 庚午" to "身旺",      // 六例3——己土反旺（月干丁火旺化官生身）
             "乙丑 戊子 癸未 乙卯" to "身弱",      // 七例1——月令子水三次受制仍然有力量，身弱用比劫
             "辛亥 癸巳 己酉 戊辰" to "身弱",      // 七例2——月令巳火三次受制无力（师断从弱格）
             "戊寅 壬戌 辛丑 戊子" to "身弱",      // 七例3——辛金日元生于戌月弱，弱而不从弱（日支丑二次受伤而制神受伤）
@@ -1309,6 +1559,15 @@ class YunBoCalculatorTest {
             "乙卯 癸未 乙卯 壬午" to "身旺",      // 七例5——月令未土二次受伤不旺，乙木日元反旺
             "壬寅 甲辰 乙未 丁亥" to "身旺",      // 八例——月令辰土空亡，乙木日元生于寅年旺（师断从旺）
             "戊申 庚申 庚申 甲申" to "身旺",      // 九例——天生哑子：时干甲木弱而无根必从旺（师断从旺格）
+            "甲寅 己巳 丙子 庚寅" to "身旺",      // 第八章二例一——丙火日元旺无疑，属身旺用财官伤（讲义标从旺格）
+            "戊申 癸亥 甲午 丁卯" to "身旺",      // 第八章二例二——甲木日元生于亥月旺，身旺用财官伤
+            "戊申 丁巳 辛丑 庚寅" to "身旺",      // 第八章三例一——辛金日元生于申年旺（师断从强格）
+            "己未 丙寅 庚申 癸未" to "身弱",      // 第八章三例二——庚金日元从弱（日支申金二次受伤无力帮身）
+            "癸未 戊午 丙辰 庚寅" to "身弱",      // 第八章四例一——从弱格，寅木为局中最大的忌神
+            "甲辰 癸酉 戊辰 壬子" to "身弱",      // 第八章四例二——辰土不帮戊土，从弱格
+            "癸巳 甲子 丁酉 甲辰" to "身弱",      // 第八章例一——此命身弱，甲木生身为用神（化官生身而身弱）
+            "甲子 丙寅 己丑 甲子" to "身弱",      // 第八章四例三——有月干丙火化官生身，此命身弱（刘中堂）
+            "壬子 壬寅 辛卯 庚寅" to "身弱",      // 第八章四例四——时干庚金虚浮无根帮身力弱，此命只能从弱
         ).forEach { (name, wang) ->
             val p = name.split(" ")
             assertEquals(name, wang, ws(p[0], p[1], p[2], p[3]))
@@ -1316,6 +1575,14 @@ class YunBoCalculatorTest {
         // 待决一例：例二十一 梅兰芳「丁火日元生于戌月偏旺……只能从强」（「月令戌土即论土也论火」——
         // 阴干生于墓月：四土即论土又论其藏干，论土抑论火待师示；月支戌为月干甲所克一次）
         assertEquals("待决", ws("甲午", "甲戌", "丁酉", "癸卯"))
+        // 与师断不合一例：六例3（甲寅 丁卯 己酉 庚午）「月干丁火旺化官生身……己土反旺」——同式三例（第八章例一、四例3 皆断身弱）
+        // 引擎从众以弱论，注其异待师示
+        assertEquals("身弱", ws("甲寅", "丁卯", "己酉", "庚午"))
+        // 与师断不合又一例：第八章五例（丁酉 甲辰 丙寅 乙未）「月令辰土在此命局中三次受制已无力，丙火日元反旺必从」——
+        // 月令不帮扶而三次受制无力则日元反旺？引擎无此律，仍作身弱（讲义亦标「身弱格」）
+        val w5 = YunBoCalculator.analyze(chart("丁酉", "甲辰", "丙寅", "乙未"), null)
+        assertEquals("三次受制", w5.ld("月支辰").zhiZhi)
+        assertEquals("身弱", w5.wangShuai)
         // 从旺、从弱（及从强、从财）之格：师断从者十二例（例一、二、三、四、五、九、十二、十五、三例2、四例1、五例1、七例2）、
         // 弱而不从者七例（例七、十三、十六、二十、三例1、六例2、七例1、七例3）——引擎皆只作「身弱」，从与不从之别待授
     }

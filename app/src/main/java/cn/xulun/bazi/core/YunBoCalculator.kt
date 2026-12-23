@@ -30,6 +30,8 @@ import cn.xulun.bazi.model.YunBoZhiLiDu
 import cn.xulun.bazi.model.YunBoZhiYong
 import cn.xulun.bazi.model.YunBoZi
 import cn.xulun.bazi.model.branchHiddenStems
+import cn.xulun.bazi.model.tenGodOfBranch
+import cn.xulun.bazi.model.tenGodOfStem
 import kotlin.math.roundToInt
 
 /**
@@ -40,7 +42,7 @@ import kotlin.math.roundToInt
  * 第三章 推算八字——排盘口径（子时为日的分界线）；
  * 第四章 排大运及流年、第五章 十神——十神五类之定义、生克、代表；
  * 第六章 辰戌丑未四墓库 1～10；第七章 旺衰判断·一～九——令之帮扶与否、月令受制之数、月支空亡以年支为令、日支之力、
- * 坐下之根与印星生身、制神受伤则不任制、衰旺之度）。
+ * 坐下之根与印星生身、制神受伤则不任制、衰旺之度；第八章 用神忌神·一～三——身旺格或从弱格用财官伤忌印比、身弱格或从强格用印比忌财官伤；相邻二干相生者生者被化泄）。
  *
  * 口径总纲（第一章第一节·三）：「评判一个命局的好坏优劣，主要就是看其阴阳五行是否平衡」——
  * 本引擎只述阴阳之平衡消长、五行之旺衰与太过（反生为克／反克／亢乘）、干支之作用、日主之旺衰，
@@ -257,6 +259,81 @@ object YunBoCalculator {
         )
     }
 
+    /** 八字一字之于日主：位名、字、十神五类、十神之名、地支（天干为 null） */
+    private class ZiLei(val label: String, val name: String, val lei: YunBoShiShenLei, val god: String, val branch: EarthlyBranch?)
+
+    /**
+     * 用神忌神（第八章·一、二）：「用神，身旺格或从弱格：那么抑制日元旺的财、官、伤为用神，身弱格或从强格：那么扶持日元的
+     * 印枭、比劫为用神」；忌神与之相对（二之原文疑两组成员互倒，见下）——扶抑格以身旺／身弱定之（身旺格用财官伤、忌印比；身弱格用印比、忌财官伤）；
+     * 从格之判待授，只注其反向（身弱若为从弱格则反是、身旺若为从强格则反是）。
+     * 局中之字分三组：扶（印枭比劫）、抑（财官伤）、另列（五行之名虽为比劫、印枭而不帮扶者——辰丑之于戊己土、未戌之于庚辛金）；
+     * 通根身库之日支为日主强根（第八章例2「未土为丁火强根为用」），归扶组。
+     * 返回（断语，扶组，抑组，另列组（无则略）——身旺格扶、抑互换）；旺衰待决者断语两存之。
+     */
+    private fun yongShenNotes(bazi: BaziResult, verdict: String): List<String> {
+        val day = bazi.dayPillar.stem
+        val dayEl = day.element
+        val zi = bazi.pillars.flatMapIndexed { i, p ->
+            listOf(
+                ZiLei(PillarStemLabels[i], p.stem.chinese, shiShenLeiOf(dayEl, p.stem.element), tenGodOfStem(day, p.stem).chinese, null),
+                ZiLei(PillarBranchLabels[i], p.branch.chinese, shiShenLeiOf(dayEl, p.branch.element), tenGodOfBranch(day, p.branch).chinese, p.branch),
+            )
+        }.filter { it.label != "日干" }
+        // 不帮扶：辰丑之于戊己土（第六章·4）、未戌之于庚辛金（第二章·地支作用·1）
+        val buBang = { z: ZiLei ->
+            z.branch != null && (
+                (dayEl == Element.EARTH && (z.branch == EarthlyBranch.CHEN || z.branch == EarthlyBranch.CHOU)) ||
+                    (dayEl == Element.METAL && ganTu(z.branch))
+                )
+        }
+        val shenKuGen = { z: ZiLei -> z.label == "日支" && shenKuGen(day, z.branch!!) }
+        val isFu = { z: ZiLei -> shenKuGen(z) || ((z.lei == YunBoShiShenLei.YIN_XIAO || z.lei == YunBoShiShenLei.BI_JIE) && !buBang(z)) }
+        val isLing = { z: ZiLei -> !isFu(z) && (z.lei == YunBoShiShenLei.YIN_XIAO || z.lei == YunBoShiShenLei.BI_JIE) }
+        fun text(z: ZiLei): String {
+            val note = when {
+                shenKuGen(z) -> "——通根身库·强根"
+                isLing(z) && dayEl == Element.EARTH -> "——辰丑不帮扶戊己土"
+                isLing(z) -> "——未戌不生金"
+                else -> ""
+            }
+            return "${z.label}${z.name}（${z.god}${note}）"
+        }
+        fun group(pred: (ZiLei) -> Boolean) = zi.filter(pred).joinToString("、") { text(it) }.ifEmpty { "局中无" }
+        val fu = "印枭·比劫（扶持日元）：${group(isFu)}"
+        val xie = "财·官·伤（抑制日元）：${group { !isFu(it) && !isLing(it) }}"
+        // 第八章·一（用神）、二（忌神）——二之原文「身旺格或从弱格：那么扶持日元旺的财、官、伤为忌神，身弱格或从强格：那么抑制日元的
+        // 印枭、比劫为忌神」与一之文对观，疑两组成员互倒（二例1：身旺用财官伤，「年干甲木启忌神作用太大」——印为忌）；
+        // 引擎取「忌神与用神相对」，存档标疑待师示
+        val head = "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。"
+        val ling = zi.filter(isLing).joinToString("、") { text(it) }
+        val lingNote = if (ling.isEmpty()) "" else "另列（五行之名虽为比劫、印枭而不帮扶）：$ling"
+        val base = when (verdict) {
+            "身弱" -> listOf(
+                "${head}本局身弱格：用神为印枭、比劫（扶持日元），忌神为财、官、伤；若为从弱格则反是（用财、官、伤，忌印枭、比劫）——从格之判待授。",
+                fu,
+                xie,
+            )
+            "身旺" -> listOf(
+                "${head}本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；若为从强格则反是（用印枭、比劫，忌财、官、伤）——从格之判待授。",
+                xie,
+                fu,
+            )
+            else -> listOf(
+                "${head}本局旺衰待决——用神忌神两存之：若身弱格或从强格，用神为印枭、比劫（忌财、官、伤）；若身旺格或从弱格，用神为财、官、伤（忌印枭、比劫）。",
+                fu,
+                xie,
+            )
+        }
+        return if (lingNote.isEmpty()) base else base + lingNote
+    }
+
+    /** 小结论用神之一句（第八章·一）；旺衰待决者为空串 */
+    private fun yongShenDuanYu(verdict: String): String = when (verdict) {
+        "身弱" -> "用神：印枭、比劫（身弱——第八章·一）。"
+        "身旺" -> "用神：财、官、伤（身旺——第八章·一）。"
+        else -> ""
+    }
+
     /** 太过之门一：前者之数≥此倍×后者之数 */
     private fun duo(qiang: Int, ruo: Int): Boolean = ruo > 0 && qiang >= TAI_GUO_COUNT_RATIO * ruo
 
@@ -303,6 +380,7 @@ object YunBoCalculator {
             wangShuai = ws.verdict,
             riZhiNote = ws.riZhiNote,
             wangDuNotes = wangDuNotes(bazi),
+            yongShenNotes = yongShenNotes(bazi, ws.verdict),
             genJiNote = genJiNote,
             muKuNotes = muKuNotes(bazi),
             dayMaster = GAN_XING.getValue(bazi.dayPillar.stem),
@@ -310,6 +388,7 @@ object YunBoCalculator {
             wuXing = wuXing,
             ganGuanXi = ganGuanXi,
             huaNotes = huaNotes(bazi),
+            ganHuaNotes = ganHuaNotes(bazi),
             xunKongNote = xunKongNote(bazi),
             zhiLeiXiang = bazi.branches.mapIndexed { i, br ->
                 "${PillarBranchLabels[i]}${br.chinese}：${ZHI_SHEN_TI.getValue(br)}·${ZHI_ZANG_FU.getValue(br)}"
@@ -319,7 +398,7 @@ object YunBoCalculator {
             tongZhuNotes = tongZhuNotes(bazi),
             qiYunQianLiuNianZhi = qiYunQianLiuNianZhi(bazi, daYun, zhiLiDu),
             yuns = yuns,
-            duanYu = duanYu(yinYang, wuXing, ganGuanXi, ws, genJiNote, zhiLiDu),
+            duanYu = duanYu(yinYang, wuXing, ganGuanXi, ws, genJiNote, zhiLiDu) + yongShenDuanYu(ws.verdict),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
                 "第二章 天干地支（十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行·干土湿土·藏干）、" +
                 "第三章 推算八字（六十花甲子·年月日时之排法——子时为日的分界线）、" +
@@ -338,13 +417,16 @@ object YunBoCalculator {
                 "当令一行≥5字为亢乘；天干作用以相邻二干论（隔干是否作用待师示）；" +
                 "相冲孰弱以原局＋所入运岁干支之字数较、同数以季令较；干支同柱相生者生者被化泄——干生坐支：坐支当令曰干被旺化、非令曰化泄、火坐辰丑曰晦伤；支生干则支被化泄。" +
                 "日主旺衰（第七章）：月令为旺衰之主宰——生于财官杀伤食月以弱论（辰丑之于戊己土不以比劫论、未戌之于庚辛金不以印论），" +
-                "月令不帮扶而受制者，日主有坐下之根、或令生印星而印星生身则以旺论（六），否则仍以弱论；" +
+                "月令不帮扶而受制者，日主有坐下之根则以旺论（六），否则仍以弱论；令生印而印生身（化官生身）者三例二弱一旺，从众以弱论而注其异；" +
                 "生于印枭比劫月：月令不受制则日干以旺论、一次受制为互伤（应占50%，益以日干所占——属旺）、二次受制应小于50%（身弱）、" +
                 "三次受制月令之力小于30%（身弱）；月支空亡以年支为令，年支一次受制时应小于50%（得印星之干生身者仍以旺论）；" +
                 "日支二次受制则力尽失；阳干墓月弱。受伤之程度决定干支是否有作用力——制神受伤则不任制、既逢生又受制则相抵，" +
-                "非一见三次、二次受制即断无力；阴干生于墓月（四土即论土又论其藏干）待师示。" +
+                "非一见三次、二次受制即断无力；阴干生于墓月（四土即论土又论其藏干）待师示；令生印而印生身者六例3断反旺、余二例断身弱，待师示。" +
                 "衰旺之度（第八章·八）：生于官杀月最衰，依次伤食月、财月，印比月最旺，余字同日主论；" +
                 "弱可扶、强可抑，弱极或旺极必从（第九章·九）——从格之判待授。" +
+                "用神忌神（第八章·一、二）：身旺格或从弱格用财、官、伤、忌印枭比劫，身弱格或从强格用印枭、比劫、忌财官伤——扶抑格依旺衰而定，从格之判待授故只注其反向；" +
+                "局中之字分扶（印比）、抑（财官伤）、另列（辰丑之于戊己、未戌之于庚辛不帮扶）三组，通根身库之日支为强根归扶组；" +
+                "用神与忌神有时会在局中启两重作用（三）；相邻二干相生者生者被化泄（三例1）。" +
                 "空亡者出世时是空的，只在出世的这个旬中空，出旬不空。从旺、从弱之别不在其列（待授——分格最难定者为从格与抑扶格之间）。" +
                 "待师传档：合化条件其余各项、地支作用之余（未戌刑帮扶之辨、相害之用、三合化局之条件、谁绊谁之例外）、" +
                 "旺衰之决之余（四土双重属性之判、根法、从旺从弱）、格局用神、子女星、运断。" +
@@ -392,13 +474,19 @@ object YunBoCalculator {
 
     /**
      * 日主坐下之根——日支与日主同属一行（【基线】据第七章·六例1「坐下寅木强根」、例十七「丁火坐巳为根」、
-     * 第七章例三「属身旺」而日支未为己土之根推演）：
+     * 第七章例三「属身旺」而日支未为己土之根推演；不受制者日主有强根，以身旺论）：
      * 辰丑之于戊己土不为根（第六章·4「辰丑土在命局中不帮扶戊己土」）、子之于壬水不为根（第七章·二·5 例 2「子水不是壬水之根」）。
      */
     fun zuoXiaGen(dayStem: HeavenlyStem, dayBranch: EarthlyBranch): Boolean =
         dayStem.element == dayBranch.element &&
             !(dayStem.element == Element.EARTH && (dayBranch == EarthlyBranch.CHEN || dayBranch == EarthlyBranch.CHOU)) &&
             !(dayStem == HeavenlyStem.REN && dayBranch == EarthlyBranch.ZI)
+
+    /**
+     * 通根身库（第六章·9「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」；第八章例2「未土为丁火强根为用」）——
+     * 是日主之强根，用神归扶组；然不入「坐下之根则旺」之列：例七（癸酉 丁巳 癸丑 戊午）日柱癸丑而丑不受制，师断「此命为身弱」。
+     */
+    fun shenKuGen(dayStem: HeavenlyStem, dayBranch: EarthlyBranch): Boolean = Pillar(dayStem, dayBranch).fullName in SHEN_KU
 
     /** 阴干生于墓月（四土即论土又论日主之同类——第七章例二十一「丁火日元生于戌月偏旺……月令戌土即论土也论火」） */
     private fun yinGanMuYue(dayStem: HeavenlyStem, lingBranch: EarthlyBranch): Boolean =
@@ -471,7 +559,8 @@ object YunBoCalculator {
      * - 第七章·二·1～3：令帮扶而月令受制（受制之数取自力度簿）——一次受制为互伤应占50%、益以日干所占——属旺（例一）；
      *   二次受制应小于50%、生身之力大减——身弱（例四）；三次受制月令之力小于30%——身弱（例二「却不从弱」、七例2「无力……从弱」——从与不从之别待授）；
      * - 第七章·三：月支空亡以年支定旺衰，**年支一次受制时应小于50%**——代令一次受制者，得印星之干生身则仍以旺论（例十八），否则以弱论；
-     * - 第七章·六：令不帮扶而日主有坐下之根、或令生印星而印星生身——以旺论；余以弱论（【基线】诸例师皆断弱）。
+     * - 第七章·六（【基线】）：令不帮扶而日主有坐下之根（不受制，或力未尽失而得印星之干生身）——以旺论；余以弱论（诸例师皆断弱）；
+     *   令生月干之印星而印星生日元（「化官生身」）者从众以弱论——第八章例一、四例3 断弱，第七章·六例3 同式断「反旺」，注其异待师示。
      * - 第七章·七：受伤之程度决定其是否有作用力——制神皆受伤则不任制。
      * 从旺、从弱之别不在其列（待师授）。
      */
@@ -522,16 +611,18 @@ object YunBoCalculator {
             val yinSheng = yinXingShengShen(bazi)
             // 日支之力尽失（四）——制神皆受伤者不然（七例3）
             val riZhiJinShi = riZhiNote.isNotEmpty() && !riZhiNote.contains("仍有生身之力")
-            // 第七章·六例3：月干为印星，为令所生而生日元——「官星之力通过丁火反而助日元，己土反旺」
+            // 令生月干之印星、印星生日元（「化官生身」）——已授三例：第八章例一（癸巳 甲子 丁酉 甲辰）「此命身弱，甲木生身为用神」、
+            // 第八章四例3（甲子 丙寅 己丑 甲子）「有月干丙火化官生身，此命身弱」皆弱；唯第七章·六例3（甲寅 丁卯 己酉 庚午）
+            // 同式而断「官星之力通过丁火反而助日元，己土反旺」——二弱一旺，引擎从众以弱论，注其异待师示
             val yueGan = bazi.monthPillar.stem
-            if (yueGan.element.generates == dayEl && lingBranch.element.generates == yueGan.element && !ganShouShang(bazi, 1)) {
-                return WangShuai(
-                    "$head，本以弱论；然月干${yueGan.chinese}（印星）为令${lingBranch.chinese}${lingBranch.element.chinese}所生而生日元——" +
-                        "令之力通过印星反而助日元（第七章·六例3「官星之力通过丁火反而助日元，己土反旺」）：日主旺",
-                    "身旺",
-                    riZhiNote,
-                )
+            val huaGuan = yueGan.element.generates == dayEl && lingBranch.element.generates == yueGan.element && !ganShouShang(bazi, 1)
+            val huaGuanNote = if (huaGuan) {
+                "（月干${yueGan.chinese}（印星）为令${lingBranch.chinese}${lingBranch.element.chinese}所生而生日元——官有印化而生身：" +
+                    "第八章例一「此命身弱，甲木生身为用神」、四例3「化官生身，此命身弱」；第七章·六例3 同式而断「反旺」，待师示）"
+            } else {
+                ""
             }
+            if (du.zhi == 0) return WangShuai("$head，以弱论$huaGuanNote：日主弱", "身弱", riZhiNote)
             // 坐下之根（【基线】）：日支与日主同属一行——
             //   不受制者，日主有强根（第七章·六例1「坐下寅木强根」；例三「属身旺」）；
             //   受伤而力未尽失（一次受伤，或二次受伤而制神皆受伤——七例3）者，得印星之干生身则以身旺论
@@ -561,7 +652,6 @@ object YunBoCalculator {
                     )
                 }
             }
-            if (du.zhi == 0) return WangShuai("$head，以弱论：日主弱", "身弱", riZhiNote)
             if (yinGanMuYue(dayStem, lingBranch)) {
                 return WangShuai(
                     "$head，本以弱论；然${dayStem.chinese}为阴干而生于墓月——四土均有双重属性，在局中启什么样作用论什么属性，" +
@@ -575,7 +665,7 @@ object YunBoCalculator {
             val daiLing = if (!isMonth) "——第七章·三：年支一次受制时应小于50%——" else "——"
             return WangShuai(
                 "$head，本以弱论；${lingLabel}在局中${du.zhiZhi}$shouZhi$daiLing" +
-                    "日主既无坐下强根、亦无令生印星之助——仍以弱论：日主弱",
+                    "日主既无坐下强根、亦无令生印星之助——仍以弱论$huaGuanNote：日主弱",
                 "身弱",
                 riZhiNote,
             )
@@ -1076,6 +1166,25 @@ object YunBoCalculator {
         }
     }
 
+    /**
+     * 相邻二干相生者，生者被化泄（第八章·三例 1「月干丁火被年干戊土化泄」；五例 2「癸水泄庚金」——与地支「生者泄」、
+     * 同柱「干生坐支则干被化泄」同一机理）。
+     */
+    private fun ganHuaNotes(bazi: BaziResult): List<String> {
+        val stems = bazi.stems
+        return (0..2).mapNotNull { i ->
+            val a = stems[i]
+            val b = stems[i + 1]
+            val la = "${PillarStemLabels[i]}${a.chinese}"
+            val lb = "${PillarStemLabels[i + 1]}${b.chinese}"
+            when {
+                a.element.generates == b.element -> "${la}生${lb}——${a.chinese}${a.element.chinese}生${b.chinese}${b.element.chinese}，${la}${a.element.chinese}被${lb}${b.element.chinese}化泄"
+                b.element.generates == a.element -> "${lb}生${la}——${b.chinese}${b.element.chinese}生${a.chinese}${a.element.chinese}，${lb}${b.element.chinese}被${la}${a.element.chinese}化泄"
+                else -> null
+            }
+        }
+    }
+
     /** 天干相生：同性相生力大，异性相生力小 */
     private fun shengAction(a: HeavenlyStem, b: HeavenlyStem): String? = when {
         a.element.generates == b.element -> "${a.chinese}生${b.chinese}·" + force(a, b, "生")
@@ -1203,7 +1312,7 @@ object YunBoCalculator {
         when (ws.verdict) {
             "身弱" -> append("日主：日主弱。")
             "身旺" -> append("日主：日主旺。")
-            else -> append("日主：旺衰待决（阴干生于墓月——令论土抑论其藏干待师示）。")
+            else -> append("日主：旺衰待决（详见日主旺衰之注）。")
         }
         if (ws.riZhiJinShi) {
             append("日支：日支之力尽失（在局中受伤二次——第七章·四）。")
