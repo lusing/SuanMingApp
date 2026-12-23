@@ -1309,5 +1309,23 @@ class YunBoAnLiTest {
             ),
             wuShen.liuNianNotes.filter { it.startsWith("2000庚辰：") },
         )
+        // 第十章三节三例（乾 癸丑 丁巳 庚申 庚辰——第二节·一例3 重出，1973）：大运「丙辰 乙卯 甲寅 癸丑 壬子」；「甲寅大运，丁亥年，
+        //   甲木财星生丁火官星，寅木冲申金大吉财发千万」——引擎：甲寅运自 1999 年至 2008 年，丁亥年（2007）在其中；
+        //   「寅木冲申金」＝运支寅冲命局日支申；「甲木财星生丁火官星」——甲为运干、丁为流年干（运与年之间）兼命局月干，运干甲生月干丁
+        val er3 = chartOf(s("癸"), b("丑"), s("丁"), b("巳"), s("庚"), b("申"), s("庚"), b("辰"), fromYear = 1973, toYear = 1973)
+        val ye3 = YunBoCalculator.analyze(er3, DaYunCalculator.compute(er3, Gender.MALE), Gender.MALE)
+        val jiaYin = ye3.yuns.single { it.yunName.startsWith("甲寅") }
+        assertEquals("1999-2008", jiaYin.yearRange)
+        assertTrue("${jiaYin.yunZhiNotes}", jiaYin.yunZhiNotes.any { it.startsWith("运支寅冲命局日支申（寅申相冲）") }) // 「寅木冲申金」
+        assertTrue("${jiaYin.yunGanNotes}", jiaYin.yunGanNotes.any { it == "运干甲生月干丁·力小（异性相生力小）" }) // 财星生官星（命局月干丁）
+        assertEquals(
+            listOf(
+                "2007丁亥：流年干丁帮月干丁（同属火）",
+                "2007丁亥：流年干丁克日干庚·力小（异性相克力小）",
+                "2007丁亥：流年干丁克时干庚·力小（异性相克力小）",
+            ),
+            jiaYin.liuNianGanNotes.filter { it.startsWith("2007丁亥：") },
+        )
+        assertTrue("${jiaYin.liuNianZhiNotes}", jiaYin.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥冲命局月支巳（巳亥相冲）") })
     }
 }
