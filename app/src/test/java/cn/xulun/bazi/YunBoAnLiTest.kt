@@ -1150,6 +1150,7 @@ class YunBoAnLiTest {
             C("阎锡山命造", arrayOf("癸", "未", "辛", "酉", "乙", "酉", "丁", "亥"), M, 1883, 1883, "身弱格（有旺印化泄却不从弱）", "身弱", "午未"),
             C("第十章三节八例 乾", arrayOf("癸", "巳", "癸", "亥", "丙", "子", "戊", "戌"), M, 1953, 1953, "身弱格（讲义标从弱格）", "身弱", "申酉"),
             C("第十章三节九例二 乾", arrayOf("己", "酉", "甲", "戌", "辛", "未", "癸", "巳"), M, 1969, 1969, "身旺格", "身旺", "戌亥"),
+            C("第十章三节九例三 某书中命例", arrayOf("戊", "寅", "甲", "子", "乙", "酉", "辛", "巳"), M, 1938, 1938, "身旺格（从旺不成）", "身旺", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1528,5 +1529,25 @@ class YunBoAnLiTest {
             gengWu.liuNianNotes.any { it.startsWith("2007丁亥：流年干丁冲命局时干癸：丁癸相冲") && it.contains("（癸之水力弱，减力大）") }, // 「丁亥年丁冲癸力大」
         )
         assertTrue(d9, d9.contains("2007丁亥：流年干丁克运干庚·力小（异性相克力小）")) // 「丁克庚只是外因与外因作用」
+        // 第十章三节九例3 某书中命例 乾 戊寅 甲子 乙酉 辛巳（1938）：大运「乙丑 丙寅 丁卯 戊辰 己巳」；「此命局从旺不成只能身旺用官、伤。
+        //   局中官为用被制重为官灾命。乙丑大运。丑土为偏财为父，51 年辛卯，卯木克丑土为同性相克力大，当年丧父。丙寅大运，丙火合绊辛金，
+        //   此运即为官灾运。丁酉流年，丁火又克辛金，辛金受伤大凶命主此年因政治犯罪入狱被判15 年，直到丁卯运的72 年壬子才出来。
+        //   壬克丁，卯刑子官被救出狱」
+        val s9 = chartOf(s("戊"), b("寅"), s("甲"), b("子"), s("乙"), b("酉"), s("辛"), b("巳"), fromYear = 1938, toYear = 1938)
+        val ys3 = YunBoCalculator.analyze(s9, DaYunCalculator.compute(s9, Gender.MALE), Gender.MALE)
+        assertEquals("1938-12-19T09:00", s9.birthDateTime.toString())
+        assertEquals(listOf("乙丑运", "丙寅运", "丁卯运", "戊辰运", "己巳运"), ys3.yuns.take(5).map { it.yunName })
+        assertEquals("身旺格（扶抑）", ys3.geJu) // 「从旺不成只能身旺用官、伤」
+        val yiChou = ys3.yuns.single { it.yunName.startsWith("乙丑") }
+        assertEquals("1945-1954", yiChou.yearRange) // 辛卯年（1951）在其中
+        assertTrue("${yiChou.liuNianDuiYunNotes}", yiChou.liuNianDuiYunNotes.contains("1951辛卯：流年支卯克运支丑·木克土")) // 「卯木克丑土」——父（偏财）受克
+        val bingYin = ys3.yuns.single { it.yunName.startsWith("丙寅") }
+        assertEquals("1955-1964", bingYin.yearRange) // 丁酉年（1957）在其中
+        assertTrue(bingYin.heNote, bingYin.heNote.startsWith("运干丙合命局时干辛（丙辛合化水）")) // 「丙火合绊辛金」
+        assertTrue("${bingYin.liuNianGanNotes}", bingYin.liuNianGanNotes.contains("1957丁酉：流年干丁克时干辛·力大（同性相克力大）")) // 「丁火又克辛金」
+        val dingMao = ys3.yuns.single { it.yunName.startsWith("丁卯") }
+        assertEquals("1965-1974", dingMao.yearRange) // 壬子年（1972）在其中
+        assertTrue("${dingMao.yunZhiNotes}", dingMao.yunZhiNotes.any { it.startsWith("运支卯与命局月支子（子卯）") }) // 「卯刑子」
+        assertTrue("${dingMao.liuNianDuiYunNotes}", dingMao.liuNianDuiYunNotes.any { it.startsWith("1972壬子：流年干壬合运干丁（丁壬合化木）") }) // 「壬克丁」——壬丁为五合（讲义曰克）
     }
 }

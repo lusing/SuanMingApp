@@ -654,11 +654,18 @@ object YunBoCalculator {
                 .events.count { e -> e.endsWith("→ 泄（减力）") && e.contains("生") && !e.contains("（同柱支生干）") } >= 3
         }
         val shangShiYouLi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter(youLi)
-        if (shengFuN >= 3 && wuLiCaiGuan && wuLiLing) {
+        // 【基线】贴日干之官杀与日干相冲者（乙辛、丁癸……克身力大），虽自身受伤亦碍从强——从旺不成，身旺用官、伤：
+        // 第十章三节九例3（戊寅 甲子 乙酉 辛巳）「此命局从旺不成只能身旺用官、伤。局中官为用被制重为官灾命」、
+        // 第七章例八（壬寅 辛亥 乙丑 辛巳）「身旺格……时干辛金受伤，为官灾命」；三例一之月干丁克辛乃异性克力小、不相冲，不碍
+        val chongShen = caiGuan.any { g ->
+            g.lei == YunBoShiShenLei.GUAN_SHA && g.branch == null &&
+                (g.label.startsWith("月干") || g.label.startsWith("时干")) &&
+                HeavenlyStem.entries.first { it.chinese == g.name }.let { TIAN_GAN_CHONG[it] == day }
+        }
+        if (shengFuN >= 3 && wuLiCaiGuan && wuLiLing && !chongShen) {
             val yinN = zi.count { it.shengFu && it.lei == YunBoShiShenLei.YIN_XIAO }
             val biN = shengFuN - yinN
             val sub = if (yinN > biN && lingBangFu(day, lingBranch).first == YunBoShiShenLei.YIN_XIAO) "从印" else "从比"
-            val caiGuan = keXie.filter { !isLing(it) && it.lei != YunBoShiShenLei.SHI_SHANG }
             val keXieText = when {
                 caiGuan.isEmpty() -> "局中无财官"
                 qiHao.isEmpty() -> "财官皆无力——" + caiGuan.joinToString("、") { it.label }
@@ -681,6 +688,11 @@ object YunBoCalculator {
             "${head}本局：日元旺而克泄耗犹有力——" +
                 (if (keXie.isEmpty()) "局中无财官伤" else keXie.joinToString("、") { it.label }) +
                 (if (shengFuN < 3) "；生扶${shengFuN}字，未至重重" else "") +
+                (if (shengFuN >= 3 && chongShen) {
+                    "；贴日干之官杀与日干相冲——从旺不成，身旺用官、伤（第十章三节九例3「此命局从旺不成只能身旺用官、伤」【基线】）"
+                } else {
+                    ""
+                }) +
                 "；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。",
         )
     }
