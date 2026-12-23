@@ -1142,6 +1142,7 @@ class YunBoAnLiTest {
             C("第十章二节八例一 名模林某", arrayOf("甲", "寅", "乙", "亥", "甲", "戌", "丁", "卯"), F, 1974, 1974, "从强用伤食", "身旺", "申酉"),
             C("第十章二节九例 绥凌刘某", arrayOf("甲", "午", "丁", "丑", "乙", "酉", "丙", "子"), M, 1954, 1955, "从弱格", "身弱", "午未"),
             C("第十章三节一例 重出八章四例一", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 1943, 1943, "从弱格", "身弱", "子丑"),
+            C("第十章三节二例 绥凌管某", arrayOf("壬", "子", "乙", "巳", "庚", "申", "甲", "申"), M, 1972, 1972, "身弱用印比", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1289,5 +1290,24 @@ class YunBoAnLiTest {
         val renZi = yz3.yuns.single { it.yunName.startsWith("壬子") }
         assertTrue(renZi.chongNote, renZi.chongNote.startsWith("运干壬冲命局日干丙：丙壬相冲")) // 「壬子大运克制丙火」
         assertTrue(renZi.yunGanNotes.toString(), renZi.yunGanNotes.contains("运干壬泄时干庚（时干庚生运干壬）·力大（同性相生力大）")) // 庚金为财星
+        // 第十章三节二例 绥凌管某 壬子 乙巳 庚申 甲申（乾造，1972）：大运「丙午 丁未 戊申 己酉 庚戌」；「戊申大运，申金生子水合巳火。
+        //   戊土克壬水，壬水减力吉，此运为生官运。庚辰年，庚金合绊乙木，乙木受制巳火官星无生自然升官」
+        val guanBazi = chartOf(s("壬"), b("子"), s("乙"), b("巳"), s("庚"), b("申"), s("甲"), b("申"), fromYear = 1972, toYear = 1972)
+        val yg = YunBoCalculator.analyze(guanBazi, DaYunCalculator.compute(guanBazi, Gender.MALE), Gender.MALE)
+        assertEquals("1972-05-29T15:00", guanBazi.birthDateTime.toString())
+        assertEquals(listOf("丙午运", "丁未运", "戊申运", "己酉运", "庚戌运"), yg.yuns.take(5).map { it.yunName })
+        val wuShen = yg.yuns.single { it.yunName.startsWith("戊申") }
+        assertTrue(wuShen.yearRange, wuShen.yearRange.startsWith("1994"))
+        assertEquals(listOf("运干戊克年干壬·力大（同性相克力大）", "运干戊生日干庚·力大（同性相生力大）"), wuShen.yunGanNotes) // 「戊土克壬水」
+        assertTrue("${wuShen.yunZhiNotes}", wuShen.yunZhiNotes.any { it.startsWith("运支申合命局年支子（申子合绊") && it.contains("子增力") }) // 「申金生子水」
+        assertTrue("${wuShen.yunZhiNotes}", wuShen.yunZhiNotes.any { it.startsWith("运支申合命局月支巳（巳申合绊") }) // 「合巳火」
+        // 庚辰年：流年干庚既冲时干甲、又合月干乙——并陈（此前逢冲即返，「庚金合绊乙木」之条漏列）
+        assertEquals(
+            listOf(
+                "2000庚辰：流年干庚冲命局时干甲：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（甲之木力弱，减力大）",
+                "2000庚辰：流年干庚合命局月干乙（乙庚合化金）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化",
+            ),
+            wuShen.liuNianNotes.filter { it.startsWith("2000庚辰：") },
+        )
     }
 }

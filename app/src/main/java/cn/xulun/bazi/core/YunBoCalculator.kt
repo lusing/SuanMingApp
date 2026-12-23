@@ -1677,7 +1677,7 @@ object YunBoCalculator {
                     "——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"
             },
             chongNote = chongNoteOf(gan, "运干", bazi, byEl, yunEl),
-            liuNianNotes = yun.liuNian.mapNotNull { liuNianNote(bazi, it, byEl, yunEl) },
+            liuNianNotes = yun.liuNian.flatMap { liuNianNote(bazi, it, byEl, yunEl) },
             yunZhiNotes = yunZhiNotes,
             liuNianZhiNotes = liuNianZhiNotes,
             yunZhiShengKeNotes = yunZhiShengKe,
@@ -1748,23 +1748,33 @@ object YunBoCalculator {
         return "${what}${gan.chinese}冲命局${where}：" + chongText(gan, partner, byEl, extra)
     }
 
-    /** 流年干与命局之干之相冲、相合（例三：辛未流年，辛金冲乙木）；无则 null */
+    /**
+     * 流年干与命局之干之相冲、相合（例三：辛未流年，辛金冲乙木；第十章三节二例 庚辰年「庚金合绊乙木」——同一年干既冲又合者并陈，
+     * 冲先合后）；无则空
+     */
     private fun liuNianNote(
         bazi: BaziResult,
         ln: LiuNian,
         byEl: Map<Element, YunBoWuXingItem>,
         yunEl: List<Element>,
-    ): String? {
+    ): List<String> {
         val s = ln.pillar.stem
+        val pre = "${ln.year}${ln.pillar.fullName}："
         val extra = yunEl + listOf(s.element, ln.pillar.branch.element)
-        chongNoteOf(s, "流年干", bazi, byEl, extra).takeIf { it.isNotEmpty() }?.let { return "${ln.year}${ln.pillar.fullName}：$it" }
-        val he = WU_HE[s]?.second ?: return null
-        val partner = if (he.first == s) he.second else he.first
-        val targets = bazi.stems.indices.filter { bazi.stems[it] == partner }
-        if (targets.isEmpty()) return null
-        val where = targets.joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese }
-        return "${ln.year}${ln.pillar.fullName}：流年干${s.chinese}合命局${where}（${he.name}合化${he.hua.chinese}）" +
-            "——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"
+        val chong = chongNoteOf(s, "流年干", bazi, byEl, extra).takeIf { it.isNotEmpty() }?.let { listOf(pre + it) } ?: emptyList()
+        val he = WU_HE[s]?.second
+        val partner = he?.let { if (it.first == s) it.second else it.first }
+        val targets = if (partner == null) emptyList() else bazi.stems.indices.filter { bazi.stems[it] == partner }
+        val heNote = if (he == null || targets.isEmpty()) {
+            emptyList()
+        } else {
+            val where = targets.joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese }
+            listOf(
+                "${pre}流年干${s.chinese}合命局${where}（${he.name}合化${he.hua.chinese}）" +
+                    "——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化",
+            )
+        }
+        return chong + heNote
     }
 
     /** 起运前之流年（出生年至首运之前一年）——流年支与命局之支之合、冲、刑、三合、三会（无运支；例十七）。 */
