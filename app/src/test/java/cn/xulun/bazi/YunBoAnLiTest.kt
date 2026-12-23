@@ -1169,4 +1169,28 @@ class YunBoAnLiTest {
         // 冯玉祥命造：日支酉二次受制——戌藏火克、时支午克（年支午隔位不计）
         // 王市长命造：时支寅落空（「时支寅木空亡」）；日支未一次受伤（丑未冲）——「日支未土一次受伤可帮助日元为用」
     }
+
+    @Test
+    fun `第十章二节七 未行大运之前流年与命局作用 庄某辛巳年 张某壬辰年`() {
+        fun s(c: String) = HeavenlyStem.entries.first { it.chinese == c }
+        fun b(c: String) = EarthlyBranch.entries.first { it.chinese == c }
+        // 二节七例2 绥凌某儿童庄某（＝第七章·七例3 重出）戊寅 壬戌 辛丑 戊子（1998）：「辛巳年命主尚未行运。巳火直接作用于命局，
+        //   巳火泄寅木不吉，寅木受伤戌土无制此年命主患白血病严重。」——引擎：首运自 2004 年起，辛巳年（2001）在首运之前，列于「起运前之流年」
+        val zhuang = chartOf(s("戊"), b("寅"), s("壬"), b("戌"), s("辛"), b("丑"), s("戊"), b("子"), fromYear = 1998, toYear = 1998)
+        val yz = YunBoCalculator.analyze(zhuang, DaYunCalculator.compute(zhuang, Gender.MALE), Gender.MALE)
+        assertEquals("1998-10-21T00:00", zhuang.birthDateTime.toString())
+        assertTrue("${yz.yuns.first().yearRange}", yz.yuns.first().yearRange.startsWith("2004"))
+        // 寅受伤则一——引擎以「巳火弱，论刑（木多火塞），两方均受伤」言之，师以「巳火泄寅木」言之，何者为是待师示
+        assertTrue("${yz.qiYunQianLiuNianZhi}", yz.qiYunQianLiuNianZhi.any { it.startsWith("2001辛巳：流年支巳与命局年支寅（寅巳）") })
+        assertEquals("身弱", yz.wangShuai) // 「辛金日元虽弱却不从弱」
+        assertEquals("身弱格（扶抑）", yz.geJu)
+        // 二节七例1 绥凌粮库张某 辛卯 戊戌 己丑 丙寅（1951）：「壬辰年命主尚未行运。辰土作用于命局，辰土冲戌土合绊寅卯木。」
+        //   ——引擎：首运自 1954 年起，壬辰年（1952）列于「起运前之流年」：辰冲月支戌；辰与年支卯、时支寅成三会东方木局（以互绊论）
+        val zhang = chartOf(s("辛"), b("卯"), s("戊"), b("戌"), s("己"), b("丑"), s("丙"), b("寅"), fromYear = 1951, toYear = 1951)
+        val yz2 = YunBoCalculator.analyze(zhang, DaYunCalculator.compute(zhang, Gender.MALE), Gender.MALE)
+        assertEquals("1951-10-16T03:00", zhang.birthDateTime.toString())
+        assertTrue("${yz2.yuns.first().yearRange}", yz2.yuns.first().yearRange.startsWith("1954"))
+        assertTrue("${yz2.qiYunQianLiuNianZhi}", yz2.qiYunQianLiuNianZhi.any { it.startsWith("1952壬辰：流年支辰冲命局月支戌（辰戌相冲）") })
+        assertTrue("${yz2.qiYunQianLiuNianZhi}", yz2.qiYunQianLiuNianZhi.any { it.startsWith("1952壬辰：流年支辰与命局年支卯、时支寅成三会东方木局") })
+    }
 }
