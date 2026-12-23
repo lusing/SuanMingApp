@@ -1549,5 +1549,21 @@ class YunBoAnLiTest {
         assertEquals("1965-1974", dingMao.yearRange) // 壬子年（1972）在其中
         assertTrue("${dingMao.yunZhiNotes}", dingMao.yunZhiNotes.any { it.startsWith("运支卯与命局月支子（子卯）") }) // 「卯刑子」
         assertTrue("${dingMao.liuNianDuiYunNotes}", dingMao.liuNianDuiYunNotes.any { it.startsWith("1972壬子：流年干壬合运干丁（丁壬合化木）") }) // 「壬克丁」——壬丁为五合（讲义曰克）
+        // 第十章三节九例4 易友提供命例 乾 丙午 庚寅 癸亥 乙卯（1966；第七章·五例重出）：大运「辛卯 壬辰 癸巳 甲午 乙未」；「日支亥水二次受制，
+        //   月干庚金弱而受制，癸水日元从弱。乙未大运，未土合绊局中亥水、卯木……丁亥流年，亥卯未正合……大运未土合绊年支午火，丁火泄时支乙木
+        //   不吉，此年离婚。实际此人07 年因倒炸药被官方拘留罚款20 万元，当年又离婚」
+        val e4 = chartOf(s("丙"), b("午"), s("庚"), b("寅"), s("癸"), b("亥"), s("乙"), b("卯"), fromYear = 1966, toYear = 1966)
+        val y94 = YunBoCalculator.analyze(e4, DaYunCalculator.compute(e4, Gender.MALE), Gender.MALE)
+        assertEquals("1966-03-05T05:00", e4.birthDateTime.toString())
+        assertEquals(listOf("辛卯运", "壬辰运", "癸巳运", "甲午运", "乙未运"), y94.yuns.take(5).map { it.yunName })
+        assertEquals("从弱格·从食伤（从儿）", y94.geJu) // 「癸水日元从弱」
+        val yiWei = y94.yuns.single { it.yunName.startsWith("乙未") }
+        assertEquals("2006-2015", yiWei.yearRange) // 丁亥年（2007）在其中
+        assertTrue("${yiWei.yunZhiNotes}", yiWei.yunZhiNotes.any { it.startsWith("运支未与命局日支亥、时支卯成三合木局") }) // 「未土合绊局中亥水、卯木」
+        assertTrue("${yiWei.yunZhiNotes}", yiWei.yunZhiNotes.any { it.startsWith("运支未合命局时支卯（卯未合绊") })
+        assertTrue("${yiWei.yunZhiNotes}", yiWei.yunZhiNotes.any { it.startsWith("运支未合命局年支午（午未合绊") }) // 「大运未土合绊年支午火」
+        assertTrue("${yiWei.liuNianZhiNotes}", yiWei.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥与运支未、命局时支卯成三合木局") }) // 「丁亥流年，亥卯未正合」
+        assertTrue("${yiWei.liuNianGanNotes}", yiWei.liuNianGanNotes.contains("2007丁亥：流年干丁泄时干乙（时干乙生流年干丁）·力大（同性相生力大）")) // 「丁火泄时支乙木」——时干乙
+        assertEquals(listOf("2007丁亥：命局之干支来到流年上——流年干丁不在命局、支亥即命局日支亥"), yiWei.liuNianLaiYunNotes.filter { it.startsWith("2007丁亥：") })
     }
 }
