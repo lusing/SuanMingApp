@@ -1625,6 +1625,30 @@ class YunBoCalculatorTest {
     }
 
     @Test
+    fun `第九章三 化格 唯日干与月干时干之合论之 合而不化不算化格 年干月干之合不论`() {
+        fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
+        // 三例1（乙卯 乙酉 庚辰 戊寅）：日干庚与月干乙相合——「月干乙木合身」；化神金
+        val a = g("乙卯", "乙酉", "庚辰", "戊寅").huaGeNote
+        assertTrue(
+            a,
+            a.startsWith("第九章·三 化格：日干庚与月干乙相合（乙庚合化金——合身）——化格须合化（日干庚随乙庚合化而变性），合而不化不算化格；") &&
+                a.contains("本局依第二章·三「命局中的相邻二干不以化论」作合绊，不入化格（合化之特定条件待师示）") &&
+                a.endsWith("行运以化神金运、生金运为吉，克、泄、耗金运为凶"),
+        )
+        // 四例三 刘中堂（甲子 丙寅 己丑 甲子）：日干己与时干甲相合——「时干甲木合身不吉」；化神土
+        val b = g("甲子", "丙寅", "己丑", "甲子").huaGeNote
+        assertTrue(b, b.startsWith("第九章·三 化格：日干己与时干甲相合（甲己合化土——合身）") && b.endsWith("行运以化神土运、生土运为吉，克、泄、耗土运为凶"))
+        // 八章二例一（甲寅 己巳 丙子 庚寅）：年干甲与月干己相合——不论化格
+        assertEquals(
+            "第九章·三 化格：年干甲与月干己相合（甲己合化土）——年干与月干、地支之合，不论是否合化，概不以化格论",
+            g("甲寅", "己巳", "丙子", "庚寅").huaGeNote,
+        )
+        // 日干无合、年月亦无合者——空
+        assertEquals("", g("丙午", "庚寅", "癸亥", "乙卯").huaGeNote)
+        assertEquals("", g("乙亥", "戊寅", "丙子", "甲午").huaGeNote)
+    }
+
+    @Test
     fun `根气 通根身库四柱 坐支墓通根戊戌 并入小结`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 第六章·9：「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」——六十甲子逐柱核，唯此四柱

@@ -156,6 +156,9 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 result.geJuNotes.forEach { line ->
                     Text(text = line, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(top = 2.dp))
                 }
+                if (result.huaGeNote.isNotEmpty()) {
+                    Text(text = result.huaGeNote, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(top = 4.dp))
+                }
             }
 
             // ── 用神忌神（第八章·一、二：身旺格或从弱格用财官伤、忌印比；身弱格或从强格用印比、忌财官伤；从格者以格局区块为准） ──
