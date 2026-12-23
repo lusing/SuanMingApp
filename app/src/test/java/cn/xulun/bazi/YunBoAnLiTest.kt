@@ -1131,7 +1131,7 @@ class YunBoAnLiTest {
             C("第十章二节例二 蒋介石", arrayOf("丁", "亥", "庚", "戌", "己", "巳", "庚", "午"), M, 1887, 1887, "身弱用印比", "身弱", "戌亥"),
             C("第十章二节例三", arrayOf("癸", "丑", "丁", "巳", "庚", "申", "庚", "辰"), M, 1973, 1973, "身旺格", "身旺", "子丑"),
             C("第十章二节二例一 绥凌高某", arrayOf("壬", "寅", "戊", "申", "己", "丑", "甲", "子"), M, 1962, 1962, "从弱格", "身弱", "午未"),
-            C("第十章二节二例二 海伦某女", arrayOf("甲", "寅", "丙", "寅", "甲", "午", "乙", "丑"), F, 1974, 2034, "从强用伤食", "身旺", "辰巳"),
+            C("第十章二节二例二 海伦某女（六亲作用论例9 同盘重出）", arrayOf("甲", "寅", "丙", "寅", "甲", "午", "乙", "丑"), F, 1974, 2034, "从强用伤食", "身旺", "辰巳"),
             C("第十章二节三例一 北大村从某", arrayOf("乙", "巳", "壬", "午", "乙", "卯", "己", "卯"), M, 1965, 2025, "身弱用印比", "身弱", "子丑"),
             C("第十章二节三例二 长山乡荣某", arrayOf("乙", "巳", "己", "丑", "己", "卯", "己", "巳"), M, 1965, 2025, "身弱用印比", "身弱", "申酉"),
             C("第十章二节四例一 长山乡马某", arrayOf("乙", "巳", "己", "卯", "辛", "巳", "庚", "寅"), M, 1965, 1965, "从弱格", "身弱", "申酉"),
@@ -1231,6 +1231,7 @@ class YunBoAnLiTest {
         assertEquals(
             listOf(
                 "2003癸未：流年干癸帮年干癸（同属水）",
+                "2003癸未：流年干癸克月干丁·力大（同性相克力大）", // 丁癸四冲之对——冲（另列）、克并陈（六亲作用论例9「庚金官星直接克日元甲木」）
                 "2003癸未：流年干癸克日干丙·力小（异性相克力小）",
             ),
             ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：流年干癸") && !it.contains("合命局") && !it.contains("冲命局") },
@@ -1444,7 +1445,8 @@ class YunBoAnLiTest {
         assertTrue("${yiSi.yunZhiNotes}", yiSi.yunZhiNotes.any { it.startsWith("运支巳冲命局月支亥（巳亥相冲）") }) // 「巳火冲……亥水」
         // 「遇辛亥流年，亥水被巳火冲」——运与年之间；辛亥又即命局月柱，命局之干支来到流年上
         assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年支亥冲运支巳（巳亥相冲）——受冲两方均减力；运与年相冲，大运之支受伤" })
-        assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年干辛冲运干乙：辛乙相冲——相冲双方均减力" })
+        // 冲名以干序之先者居首（第二章·4「乙辛相冲」），与命局、运岁之于命局之冲名一律
+        assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年干辛冲运干乙：乙辛相冲——相冲双方均减力" })
         // 命局之干支来到流年上——分干支论（三节四）：干支全同者二（丁未＝年柱、辛亥＝月柱），一干或一支同至者亦列
         val laiL = yiSi.liuNianLaiYunNotes.joinToString("\n")
         assertTrue(laiL, laiL.contains("1967丁未：命局之干支来到流年上——流年干丁即命局年干丁、支未即命局年支未"))
@@ -1721,5 +1723,71 @@ class YunBoAnLiTest {
         assertTrue("$lnZhi5", lnZhi5.any { it.startsWith("1997丁丑：流年支丑合命局年支子（子丑合绊") }) // 「丑土合绊年支子水」
         assertTrue("${jiYou.liuNianDuiYunNotes}", jiYou.liuNianDuiYunNotes.contains("1996丙子：流年支子泄运支酉（运支酉生流年支子）")) // 「子水用神逢生」
         assertTrue("${jiYou.liuNianNotes}", jiYou.liuNianNotes.any { it.startsWith("1997丁丑：流年干丁合命局年干壬（丁壬合化木）") }) // 「丁合壬」
+        // 第三节·六亲作用论 例9 海伦市某女 甲寅 丙寅 甲午 乙丑（1974；第十章二节·二例2 同盘重出）：大运「乙丑 甲子 癸亥 壬戌 辛酉」；
+        //   「甲木日元生于寅月很旺，时支丑土生于寅月很弱。甲木日元旺极必从旺。丙火、午火生于寅月也很旺，属从强用伤食。此命局中时支
+        //   丑土克日支午火为命局组合的大忌，丑土财星为忌，局中无官泄财官上必不吉，婚姻不顺。甲子大运，庚午流年，庚金官星直接克日元
+        //   甲木不吉。官星为忌，此年在上学路上被人强奸」
+        val hai = chartOf(s("甲"), b("寅"), s("丙"), b("寅"), s("甲"), b("午"), s("乙"), b("丑"), fromYear = 1974, toYear = 1974)
+        val yh = YunBoCalculator.analyze(hai, DaYunCalculator.compute(hai, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1974-02-22T01:00", hai.birthDateTime.toString())
+        assertEquals(listOf("乙丑运", "甲子运", "癸亥运", "壬戌运", "辛酉运"), yh.yuns.take(5).map { it.yunName })
+        assertEquals("身旺", yh.wangShuai) // 「甲木日元生于寅月很旺」
+        assertEquals("从强格·从比", yh.geJu) // 「甲木日元旺极必从旺」
+        assertTrue("${yh.geJuNotes}", yh.geJuNotes.first().contains("食伤月干丙、日支午泄身为用——从强用伤食")) // 「属从强用伤食」
+        // 「时支丑土克日支午火」——第六章·1「辰丑土在局中起克火作用」之谓（同盘二节二例二作「晦日支午火」；第六章·5「泄火」）
+        assertTrue("${yh.zhiYong}", yh.zhiYong.any { it.pair == "日支午—时支丑" && it.text.startsWith("时支丑泄日支午——辰丑土之中藏水，不克水、泄火（晦火）") })
+        // 六亲作用论四、五「此干支出不出现在命局中」「对局中没有的干支不但看对命局的生克作用，也同样分析泄耗作用」——「局中无官泄财」：
+        //   只列所缺之克、泄、生（孰需孰忌、应吉应凶不判）
+        assertEquals(
+            listOf(
+                "局中无官杀（金）：无金克木（比劫：年干甲、年支寅、月支寅、时干乙）；无金泄土（财：时支丑）；无金生水（印枭亦不在局中）",
+                "局中无印枭（水）：无水克火（食伤：月干丙、日支午）；无水泄金（官杀亦不在局中）；无水生木（比劫：年干甲、年支寅、月支寅、时干乙）",
+            ),
+            yh.queShiNotes.drop(1),
+        )
+        assertTrue("${yh.queShiNotes.first()}", yh.queShiNotes.first().startsWith("局中所无之十神（第十章三节·六亲作用论四、五："))
+        val jiaZi = yh.yuns.single { it.yunName.startsWith("甲子") }
+        assertEquals("1989-1998", jiaZi.yearRange) // 庚午年（1990）在其中
+        assertTrue("${jiaZi.yunZhiNotes}", jiaZi.yunZhiNotes.any { it.startsWith("运支子冲命局日支午（子午相冲）") })
+        assertTrue("${jiaZi.yunZhiNotes}", jiaZi.yunZhiNotes.any { it.startsWith("运支子合命局时支丑（子丑合绊") })
+        // 甲子运庚午年：「庚金官星直接克日元甲木不吉」（二节二例二「庚金偏官克甲木日元……官星为忌力大」）——甲庚四冲之对，
+        //   冲（另列）之外运岁之干克命局之干者并列其克（四冲之对皆同性，克力大）
+        assertTrue("${jiaZi.liuNianNotes}", jiaZi.liuNianNotes.contains("1990庚午：流年干庚冲命局年干甲、日干甲：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（庚之金力弱，减力大）"))
+        assertEquals(
+            listOf(
+                "1990庚午：流年干庚克年干甲·力大（同性相克力大）",
+                "1990庚午：流年干庚克日干甲·力大（同性相克力大）", // 「庚金官星直接克日元甲木」
+                "1990庚午：流年干庚克时干乙·力小（异性相克力小）",
+            ),
+            jiaZi.liuNianGanNotes.filter { it.startsWith("1990庚午：") },
+        )
+        // 二节二例二同盘所举之馀年（引擎皆有其条，吉凶不下）：辛未年「辛金官星克甲木，此年辍学」；乙亥年「亥子丑三会绊大吉，丑土被制
+        //   大吉此年结婚」；丁丑年「丁火泄时支乙木，乙木受伤丑土无制离婚」（乙为时干）
+        assertTrue("${jiaZi.liuNianGanNotes}", jiaZi.liuNianGanNotes.contains("1991辛未：流年干辛克日干甲·力小（异性相克力小）"))
+        assertTrue("${jiaZi.liuNianZhiNotes}", jiaZi.liuNianZhiNotes.any { it.startsWith("1995乙亥：流年支亥与运支子、命局时支丑成三会北方水局") })
+        assertTrue("${jiaZi.liuNianGanNotes}", jiaZi.liuNianGanNotes.contains("1997丁丑：流年干丁泄时干乙（时干乙生流年干丁）·力大（同性相生力大）"))
+        // 「局中所无」之馀例：例1「局中无财不克丙火印星大吉」「局中无食伤泄身子女吉，但食伤不制寅木子女凶」；例8「局中无财不吉，
+        //   财不泄戊己土伤食不吉」；例三（壬午 乙巳 癸未 壬戌）所泄之土皆未戌——未戌土不生金，注之
+        val li1 = chartOf(s("丙"), b("午"), s("戊"), b("戌"), s("己"), b("未"), s("丙"), b("寅"), fromYear = 1966, toYear = 1966)
+        assertEquals(
+            listOf(
+                "局中无食伤（金）：无金克木（官杀：时支寅）；无金泄土（比劫：月干戊、月支戌、日支未）；无金生水（财亦不在局中）",
+                "局中无财（水）：无水克火（印枭：年干丙、年支午、时干丙）；无水泄金（食伤亦不在局中）；无水生木（官杀：时支寅）",
+            ),
+            YunBoCalculator.analyze(li1, null, null).queShiNotes.drop(1),
+        )
+        val m8 = chartOf(s("己"), b("卯"), s("甲"), b("戌"), s("丙"), b("戌"), s("戊"), b("子"), fromYear = 1900, toYear = 2050)
+        assertEquals(
+            listOf(
+                "局中无比劫（火）：无火克金（财亦不在局中）；无火泄木（印枭：年支卯、月干甲）；无火生土（食伤：年干己、月支戌、日支戌、时干戊）",
+                "局中无财（金）：无金克木（印枭：年支卯、月干甲）；无金泄土（食伤：年干己、月支戌、日支戌、时干戊）；无金生水（官杀：时支子）",
+            ),
+            YunBoCalculator.analyze(m8, null, null).queShiNotes.drop(1),
+        )
+        val li3 = chartOf(s("壬"), b("午"), s("乙"), b("巳"), s("癸"), b("未"), s("壬"), b("戌"), fromYear = 1942, toYear = 1942)
+        assertEquals(
+            listOf("局中无印枭（金）：无金克木（食伤：月干乙）；无金泄土（官杀：日支未、时支戌——未戌土不生金）；无金生水（比劫：年干壬、时干壬）"),
+            YunBoCalculator.analyze(li3, null, null).queShiNotes.drop(1),
+        )
     }
 }

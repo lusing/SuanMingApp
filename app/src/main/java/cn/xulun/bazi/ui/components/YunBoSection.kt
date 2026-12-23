@@ -176,6 +176,15 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
             if (result.bingYaoNote.isNotEmpty()) {
                 Text(text = result.bingYaoNote, fontSize = 12.sp, color = YunBoLilac, modifier = Modifier.padding(top = 4.dp))
             }
+            // 局中所无之十神（第十章三节·六亲作用论四、五：此干支出不出现在命局中；局中没有的干支亦看其泄耗作用——只列所缺之克、泄、生）
+            result.queShiNotes.forEachIndexed { i, line ->
+                Text(
+                    text = line,
+                    fontSize = if (i == 0) 10.sp else 11.sp,
+                    color = if (i == 0) InkMuted else InkSecondary,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
 
             // 逐字衰旺之度（第七章·八：生于官杀月最衰，依次伤食月、财月，印比月最旺；余字同日主论）
             YunBoLabel("逐字衰旺之度", Modifier.padding(top = 8.dp))

@@ -389,6 +389,41 @@ object YunBoCalculator {
     }
 
     /**
+     * 局中所无之十神（第十章·第三节·六亲作用论 四、五）：「看命局中最需要的是什么，最忌的是什么，此干支出不出现在命局中，如此命局
+     * 身旺印生身为忌，局中无财，一定是穷命」「分析八字对局中没有的干支不但看对命局的生克作用，也同样分析泄耗作用」——
+     * 局中无某类之字（天干＋地支本气计，藏干不计），则记其所能起而未起之三作用：克（其所克之类）、泄（生之者为之所泄）、生（其所生之类）。
+     * 例：六亲作用论例9 海伦某女「局中无官泄财」（无金以泄土）、例8「局中无财……财不泄戊己土伤食」、例1「局中无财不克丙火印星」「食伤不制寅木」。
+     * 只列事实——孰为最需、孰为最忌、应吉应凶，其法未授。首行为总说，其后每缺一类一行；局中五类俱全者为空。
+     */
+    private fun queShiNotes(bazi: BaziResult): List<String> {
+        val dayEl = bazi.dayPillar.stem.element
+        val zi = ziLeis(bazi)
+        val elOf = { lei: YunBoShiShenLei -> Element.entries.first { shiShenLeiOf(dayEl, it) == lei } }
+        val que = YunBoShiShenLei.entries.filter { lei -> zi.none { it.lei == lei } }
+        if (que.isEmpty()) return emptyList()
+        // 所缺之类（五行 [el]）于 [target] 一类所缺之作用：[target] 在局中者列其字，亦不在局中者记之
+        fun queText(el: Element, target: YunBoShiShenLei, verb: String, extra: String = ""): String {
+            val t = zi.filter { it.lei == target }
+            val where = if (t.isEmpty()) "${target.chinese}亦不在局中" else "${target.chinese}：${t.joinToString("、") { it.label + it.name }}"
+            return "无${el.chinese}${verb}${elOf(target).chinese}（$where$extra）"
+        }
+        return listOf(
+            "局中所无之十神（第十章三节·六亲作用论四、五：「看命局中最需要的是什么，最忌的是什么，此干支出不出现在命局中」" +
+                "「分析八字对局中没有的干支不但看对命局的生克作用，也同样分析泄耗作用」）——只列所缺之作用，孰需孰忌不判：",
+        ) + que.map { lei ->
+            val el = elOf(lei)
+            // 所泄之土皆未戌者，未戌本不生金（第二章·地支作用·1），金之缺不关其泄
+            val tu = zi.filter { it.lei == lei.shengZhe }
+            val xieExtra = if (el == Element.METAL && tu.isNotEmpty() && tu.all { it.branch != null && ganTu(it.branch) }) "——未戌土不生金" else ""
+            "局中无${lei.chinese}（${el.chinese}）：" + listOf(
+                queText(el, lei.ke, "克"),
+                queText(el, lei.shengZhe, "泄", xieExtra),
+                queText(el, lei.sheng, "生"),
+            ).joinToString("；")
+        }
+    }
+
+    /**
      * 化格之注（第九章·三）：「化格是八字预测术中一种特殊的格局，也是一种少见的格局……其特点是在分析论断六亲等方面仍以日元
      * 所属五行旺衰而论（与扶抑格及从格没什么两样），但其行运要求不同。以行化神运和生化神运为吉运，克、泄、耗化神运为凶运。
      * 这种格局必须具备特定的条件……两干虽合，但有合化合绊之分。合而不化不算化格」「化格是对日元而言，日元与月干合化，
@@ -763,6 +798,7 @@ object YunBoCalculator {
             wangDuNotes = wangDuNotes(bazi),
             yongShenNotes = yongShenNotes(bazi, ws.verdict),
             bingYaoNote = bingYaoNote(bazi, ws.verdict),
+            queShiNotes = queShiNotes(bazi),
             geJu = gj.first,
             geJuNotes = gj.second,
             huaGeNote = huaGeNote(bazi),
@@ -822,6 +858,7 @@ object YunBoCalculator {
                 "用神忌神（第八章·一、二）：身旺格或从弱格用财、官、伤、忌印枭比劫，身弱格或从强格用印枭、比劫、忌财官伤——扶抑格依旺衰而定，从格之判待授故只注其反向；" +
                 "局中之字分扶（印比）、抑（财官伤）、另列（辰丑之于戊己、未戌之于庚辛不帮扶）三组，通根身库之日支为强根归扶组；" +
                 "用神与忌神有时会在局中启两重作用（三）；相邻二干相生者生者被化泄（三例1）。" +
+                "局中所无之十神只列所缺之克、泄、生（第十章三节·六亲作用论四、五），孰需孰忌、应吉应凶未授。" +
                 "扶抑格病药取用（第九章·一）：旺——病在印取财星、病在比劫取官杀；弱——病在官杀或食伤取印星、病在财取比劫；" +
                 "病以局中各字之多寡定之【基线】，相当者两存。" +
                 "空亡者出世时是空的，只在出世的这个旬中空，出旬不空。从旺、从弱之别不在其列（待授——分格最难定者为从格与抑扶格之间）。" +
@@ -1733,7 +1770,7 @@ object YunBoCalculator {
      * 冲、合、克、生、泄（被生）、帮；无则 null
      */
     private fun ganDuiText(a: HeavenlyStem, b: HeavenlyStem, aName: String, bName: String): String? = when {
-        TIAN_GAN_CHONG[a] == b -> "${aName}${a.chinese}冲${bName}${b.chinese}：${a.chinese}${b.chinese}相冲——相冲双方均减力"
+        TIAN_GAN_CHONG[a] == b -> "${aName}${a.chinese}冲${bName}${b.chinese}：${chongName(a, b)}相冲——相冲双方均减力"
         WU_HE[a]?.first == b -> "${aName}${a.chinese}合${bName}${b.chinese}（${WU_HE.getValue(a).second.name}合化${WU_HE.getValue(a).second.hua.chinese}）" +
             "——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"
         a.element.controls == b.element -> "${aName}${a.chinese}克${bName}${b.chinese}·${force(a, b, "克")}"
@@ -1751,15 +1788,18 @@ object YunBoCalculator {
     /**
      * 运岁之干（运干／流年干）之于命局之干：克、生、泄（命局之干生运岁之干）、帮——第十章第二节·四「大运流年对命局中的天干地支有
      * 刑、冲、合、害、泄、生、克、帮的作用关系」；例：二节七例3「癸水官星直接克日元丙火绊戊土」、二节四例1「壬水泄庚金生乙木」、
-     * 二节六例1「癸水克制年干丙火」。合、冲另列（heNote、chongNote、liuNianNotes）。只列事实，不下吉凶。
+     * 二节六例1「癸水克制年干丙火」。合、冲另列（heNote、chongNote、liuNianNotes）。
+     * 四冲之对（甲庚、乙辛、丙壬、丁癸）冲、克并陈：第二章·2「庚辛金克甲乙木」与·4「甲庚相冲」并存，师断于运岁之干或曰冲
+     * （例三「辛金冲乙木」）、或曰克（二节二例二「庚金偏官克甲木日元……官星为忌力大」、六亲作用论例9「庚金官星直接克日元甲木」——
+     * 四冲之对皆同性，克力大）；命局之干克运岁之干者不列（命局不作用大运流年——第十章·三），唯列其冲。只列事实，不下吉凶。
      */
     private fun suiGanNotes(gan: HeavenlyStem, what: String, bazi: BaziResult, prefix: String = ""): List<String> =
         bazi.stems.indices.mapNotNull { i ->
             val t = bazi.stems[i]
             val where = PillarStemLabels[i] + t.chinese
             val act = when {
-                TIAN_GAN_CHONG[gan] == t -> null // 四冲另列（heNote、chongNote、liuNianNotes、起运前流年干之冲）
                 gan.element.controls == t.element -> "${gan.chinese}克${where}·${force(gan, t, "克")}"
+                TIAN_GAN_CHONG[gan] == t -> null // 四冲另列（heNote、chongNote、liuNianNotes、起运前流年干之冲）——运岁之干不克命局之干者唯列其冲
                 t.element.generates == gan.element -> "${gan.chinese}泄${where}（${where}生${what}${gan.chinese}）·${force(t, gan, "生")}"
                 gan.element.generates == t.element -> "${gan.chinese}生${where}·${force(gan, t, "生")}"
                 gan.element == t.element -> "${gan.chinese}帮${where}（同属${gan.element.chinese}）"
