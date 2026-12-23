@@ -1549,10 +1549,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十六例相合 十例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十七例相合 十例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 师断从格而引擎亦从（二十例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共六十六盘：从二十一、扶抑三十五、不合十——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
+        // （核对表共六十七盘：从二十一、扶抑三十六、不合十——标与文不一者按师文计：八章五例「反旺必从」、九章例一…等）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1581,7 +1581,7 @@ class YunBoCalculatorTest {
             assertEquals(name, geJu, r.geJu)
             assertTrue(name, r.geJuNotes.size == 2 && r.geJuNotes[1].contains("以从格为准"))
         }
-        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十五例）
+        // 师断扶抑（身旺／身弱而不从）而引擎亦扶抑（三十六例）
         listOf(
             "甲寅 己巳 丙子 庚寅", "癸酉 丁巳 癸丑 戊午", "戊申 壬戌 戊午 甲寅", "庚戌 甲申 戊辰 戊午",
             "戊寅 丁巳 戊辰 乙卯", "戊午 庚申 丁巳 甲辰", "丙辰 戊寅 庚戌 甲子",
@@ -1599,6 +1599,7 @@ class YunBoCalculatorTest {
             "癸丑 丁巳 庚申 庚辰", // 第十章二节例三——月令巳火二次受制，庚金日元反旺
             "乙巳 己丑 己卯 己巳", // 第十章二节三例二 长山乡荣某——时支巳火泄卯木生时干己土比肩帮身为用
             "癸卯 戊午 乙酉 辛巳", // 第十章二节四例二（易友提供）——月令午空亡以年支卯为令，身旺用财官伤
+            "戊戌 甲寅 庚申 丙子", // 第十章二节五例一 绥凌孙某——庚金生于寅月以弱论，时干丙火克庚金，取印比为用
         ).distinct().forEach { name ->
             val r = g(*name.split(" ").toTypedArray())
             assertTrue("$name → ${r.geJu}", r.geJu.endsWith("（扶抑）"))
@@ -1685,6 +1686,16 @@ class YunBoCalculatorTest {
         assertTrue(yi.zhiYong.any { it.pair == "日支酉—时支巳" && it.text.startsWith("巳酉合绊") && it.text.contains("两方均减力") }) // 「酉金……受巳火克伤」
         assertTrue(yi.tongZhuNotes.any { it.startsWith("时支巳火克时干辛金") }) // 「辛金官星为用受巳火克伤」
         assertTrue(yi.ganGuanXi[0].actions.first().startsWith("戊癸相合")) // 年干癸与月干戊相合互绊
+        // 二节五例一 绥凌孙某（戊戌 甲寅 庚申 丙子）：「月令虽为雨水前寅木，但庚金生于寅月应以弱论。时干丙火克庚金，庚金日元弱，
+        //   取印比为用。此八字组合时支子水空亡不吉，丙火官虽不旺但在局中无制又克庚金日元，易有官灾。……寅木财星为雨水前弱又受申金冲」
+        val sun = g("戊戌", "甲寅", "庚申", "丙子")
+        assertEquals("日柱庚申属甲寅旬——旬空子丑（局中时支子落空——空亡之义用待授）", sun.xunKongNote)
+        assertEquals("身弱", sun.wangShuai)
+        assertEquals("身弱格（扶抑）", sun.geJu)
+        assertEquals(listOf("丙克庚·力大（同性相克力大）"), sun.ganGuanXi[2].actions) // 「时干丙火克庚金」
+        assertTrue(sun.zhiYong.any { it.pair == "月支寅—日支申" && it.text.startsWith("寅申相冲") }) // 「寅木财星……受申金冲」
+        assertTrue(sun.zhiYong.any { it.pair == "日支申—时支子" && it.text.endsWith("不计日支申受制") }) // 时支子空亡，不制人
+        assertTrue(sun.geJuNotes[0], sun.geJuNotes[0].contains("日元弱而犹有力之生扶——日支申（生扶、净受伤1次（犹可用））")) // 「取印比为用」——坐下申金一次受伤犹可用
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
