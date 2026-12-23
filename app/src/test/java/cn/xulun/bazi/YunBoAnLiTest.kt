@@ -7,10 +7,12 @@ import cn.xulun.bazi.core.StrengthEngine
 import cn.xulun.bazi.core.TeShuGeJuCalculator
 import cn.xulun.bazi.core.YongShenCalculator
 import cn.xulun.bazi.core.YunBoCalculator
+import cn.xulun.bazi.model.BaziResult
 import cn.xulun.bazi.model.EarthlyBranch
 import cn.xulun.bazi.model.Element
 import cn.xulun.bazi.model.Gender
 import cn.xulun.bazi.model.HeavenlyStem
+import cn.xulun.bazi.model.Pillar
 import cn.xulun.bazi.model.WangXiang
 import cn.xulun.bazi.model.YunBoShiHengType
 import cn.xulun.bazi.model.tenGodOfBranch
@@ -18,6 +20,7 @@ import cn.xulun.bazi.model.tenGodOfStem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
 
 /**
  * 云博道家八字 · 案例锚定库（.yunbo-reference.md）。
@@ -1358,5 +1361,32 @@ class YunBoAnLiTest {
         // 「酉绊丑」——流年支之半合自此亦列（此前流年支只列六合）
         assertTrue("${wuWu.liuNianZhiNotes}", wuWu.liuNianZhiNotes.any { it.startsWith("2005乙酉：流年支酉合命局月支丑（酉丑合绊·墓地半合·合化金）") })
         assertTrue("${wuWu.liuNianZhiShengKeNotes}", wuWu.liuNianZhiShengKeNotes.none { it.startsWith("2005乙酉：") && it.contains("月支丑") })
+        // 第十章三节五例 岳飞 癸未 乙卯 甲子 己巳（1103）：引擎历法于 1103 年节气不准（1103-03-31 已作丙辰月），四柱不能经真实历法排出，
+        //   以直接构造四柱、生辰取 1103-03-31 巳时锚定（此日在引擎历法为甲子日；儒略历 1103-03-24 即史载崇宁二年二月十五日）；
+        //   大运「甲寅 癸丑 壬子 辛亥」；「辛亥大运，亥卯未三合绊，从强格制其卯木旺神必出大凶，辛酉流年，酉又冲卯必出大凶，
+        //   况且辛金冲乙木」——引擎：辛亥运 1133–1142，辛酉年（1141）在其中（起运之年系于节气之算，古历未必精确，存疑）
+        val yue = BaziResult(
+            Pillar(s("癸"), b("未")), Pillar(s("乙"), b("卯")), Pillar(s("甲"), b("子")), Pillar(s("己"), b("巳")),
+            LocalDateTime.of(1103, 3, 31, 10, 0),
+        )
+        val yy = YunBoCalculator.analyze(yue, DaYunCalculator.compute(yue, Gender.MALE), Gender.MALE)
+        assertEquals(listOf("甲寅运", "癸丑运", "壬子运", "辛亥运"), yy.yuns.take(4).map { it.yunName })
+        val xinHai = yy.yuns.single { it.yunName.startsWith("辛亥") }
+        assertEquals("1133-1142", xinHai.yearRange)
+        assertTrue(xinHai.chongNote, xinHai.chongNote.startsWith("运干辛冲命局月干乙：乙辛相冲")) // 「辛金冲乙木」
+        assertTrue("${xinHai.yunZhiNotes}", xinHai.yunZhiNotes.any { it.startsWith("运支亥与命局年支未、月支卯成三合木局") }) // 「亥卯未三合绊」
+        assertTrue("${xinHai.liuNianZhiNotes}", xinHai.liuNianZhiNotes.any { it.startsWith("1141辛酉：流年支酉冲命局月支卯（卯酉相冲）") }) // 「酉又冲卯」
+        assertTrue("${xinHai.liuNianNotes}", xinHai.liuNianNotes.any { it.startsWith("1141辛酉：流年干辛冲命局月干乙：乙辛相冲") }) // 「辛金冲乙木」
+        run {
+            val old = YongShenCalculator.analyze(yue)
+            val strength = StrengthEngine.analyze(yue)
+            val teShu = TeShuGeJuCalculator.analyze(yue)
+            val jb = JinBiaoCalculator.analyze(yue, null, Gender.MALE)
+            println("[云博第十章三节五例 岳飞] ${yue.birthDateTime} ${yue.fullBazi}｜云博：${yy.wangShuai}｜${yy.geJu}｜${yy.xunKongNote}")
+            println(
+                "[云博第十章三节五例 岳飞·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }

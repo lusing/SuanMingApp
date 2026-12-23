@@ -1552,10 +1552,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十四例相合 十二例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十五例相合 十二例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
-        // 师断从格而引擎亦从（二十七例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共七十六盘：从二十七、扶抑三十七、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
+        // 师断从格而引擎亦从（二十八例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
+        // （核对表共七十七盘：从二十八、扶抑三十七、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1585,6 +1585,7 @@ class YunBoCalculatorTest {
             "辛卯 戊戌 己丑 丙寅" to "从强格·从比", // 第十章二节七例一 绥凌粮库张某——丑戌互刑令旺者受伤力轻不计，日主偏旺，己土必从强格
             "癸未 丁巳 丙午 戊戌" to "从强格·从比", // 第十章二节七例三 上集镇某儿童张某——年干癸水弱又被坐下未土克制无力，从强用伤食
             "甲寅 乙亥 甲戌 丁卯" to "从强格·从比", // 第十章二节八例一 名模林某——甲木日元生于亥月旺相无疑，日支戌土弱而被制重，从强用伤食
+            "癸未 乙卯 甲子 己巳" to "从强格·从比", // 第十章三节五例 岳飞——卯木制未大吉，从强用劫力大，局中无官必为官命
         ).forEach { (name, geJu) ->
             val r = g(*name.split(" ").toTypedArray())
             assertEquals(name, geJu, r.geJu)
@@ -1834,6 +1835,23 @@ class YunBoCalculatorTest {
         )
         assertTrue(gong.zhiYong.any { it.pair == "月支丑—日支午" && it.text.endsWith("不计日支午受制") }) // 月支丑空亡不泄日支午——「局中唯一的用神」（午火印星）无伤
         assertTrue(gong.zhiYong.any { it.pair == "日支午—时支申" && it.text.startsWith("日支午火克时支申金") }) // 印克食——「局中有食被制」
+        // 第十章三节五例 岳飞（癸未 乙卯 甲子 己巳）：「此命从强格。局中未土为大忌，卯木制未大吉，从强用劫力大，局中无官必为官命，
+        //   但是若无未、己二土格局不会如此之高。」（运岁之条另见 YunBoAnLiTest）——时干己（财）为日干甲所合绊、年支未为月令卯所绊：
+        //   财官皆无力，从强格·从比（师曰「从强用劫」）
+        val yue = g("癸未", "乙卯", "甲子", "己巳")
+        assertEquals("日柱甲子属甲子旬——旬空戌亥", yue.xunKongNote)
+        assertEquals("身旺", yue.wangShuai)
+        assertEquals("从强格·从比", yue.geJu)
+        assertTrue(yue.zhiYong.any { it.pair == "年支未—月支卯" && it.text.startsWith("卯未合绊") }) // 「卯木制未」——引擎以卯未墓地半合、两方均减力言之
+        assertEquals(
+            listOf("甲己相合·合化土（一六之合）——命局相邻二干不以化论，相合为互绊", "甲克己·力小（异性相克力小）"),
+            yue.ganGuanXi[2].actions, // 时干己（财）与日干相合互绊——无力
+        )
+        assertTrue(
+            yue.geJuNotes[0],
+            yue.geJuNotes[0].contains("日元旺，生扶4字（年干癸、月干乙、月支卯、日支子），财官皆无力——年支未、时干己") &&
+                yue.geJuNotes[0].contains("食伤时支巳泄身为用——从强用伤食"),
+        )
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
