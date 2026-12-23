@@ -1,0 +1,458 @@
+package cn.xulun.bazi.core
+
+import cn.xulun.bazi.model.BaziResult
+import cn.xulun.bazi.model.EarthlyBranch
+import cn.xulun.bazi.model.Element
+import cn.xulun.bazi.model.LiuNian
+import cn.xulun.bazi.model.PillarBranchLabels
+import cn.xulun.bazi.model.WangXiang
+import cn.xulun.bazi.model.YunBoWuXingItem
+import cn.xulun.bazi.model.YunBoZhiLiDu
+import cn.xulun.bazi.model.YunBoZhiYong
+import cn.xulun.bazi.model.YunBoZhiYongType
+
+/**
+ * 云博 · 地支作用（第二章·地支作用 1～9）——干支力度簿。讲义存档见 `.yunbo-reference.md`「第二章 · 地支作用」。
+ *
+ * 已落地：
+ * - 1 相生（**生金者唯湿土辰丑**——干土未戌不生金）；2 相克与反克（**克水者唯干土未戌**——湿土辰丑不克水）；
+ *   同性力大、异性力小，反克依然；
+ * - 3 六合合绊六条（命局相邻二支不以化论——合而不化为合绊）；
+ * - 4 三合局（命局内三支齐备者**不论三合绊**——例七；运岁凑齐者以绊论，命局之支被绊，亦有不被绊之时）；
+ * - 5 生地／墓地半合八条（巳酉、子辰、卯未不论何况皆互制）；
+ * - 6 三会（命局内不成立；运岁凑齐有时以互绊论；三会之力大于三合）；
+ * - 7 六冲（讲义列五组；辰戌冲据第六章·5 例补）；受冲两方均减力，临月令旺者减力小、弱者减力大；运岁冲命局，命局之支受伤；
+ * - 8 相刑（寅巳——命局中相见论生、运岁作用时巳火旺论生弱论刑；子卯——命局中论生、运岁可论刑；丑戌互刑；辰未刑；
+ *   未戌有时刑有时帮扶——条件待授，只注不计）；
+ * - 9 相害（「意义不是很大，但有时必须以害论」——只注不计）。
+ * 另：辰丑泄火（第六章·5「辰丑土之中藏水不克水，泄火」；例七「丑土晦巳火」；例十六「午火被月令辰土重伤」）。
+ *
+ * 【基线】（师未明示，保守取之，待案例校准）：
+ * - 原局之地支作用**以相邻二支论**（年–月、月–日、日–时；六合章亦言「命局中的相临二支」）——师断凡言受制次数者，唯相邻论与之
+ *   逐一吻合：例十三「午火受伤一次」（辰泄午）、第七章例一「未土一次受伤」（寅克未）、例二「巳火三次受制」（丑泄、子克、月干癸克）、
+ *   例三「酉金两次受制」（戌克、未克）、例二十一酉金为戌所克、为卯所冲；隔位不计；
+ * - 一对支有多种关系时，取其先者：六合／半合＞冲＞刑＞泄火＞生克；害另注不计增减；
+ * - 生者泄（减力，别计不列于「受制」）、受生者得生（增力）；
+ * - 运岁作用之「很弱」＝该命局支在原局力度簿已受制；
+ * - 运岁作用之「巳火旺」＝火于原局月令为旺，否则论刑（例四丁巳运「巳火刑寅木」）。
+ */
+internal object YunBoDiZhi {
+
+    private val CHOU = EarthlyBranch.CHOU
+    private val CHEN = EarthlyBranch.CHEN
+    private val WU = EarthlyBranch.WU
+    private val WEI = EarthlyBranch.WEI
+    private val XU = EarthlyBranch.XU
+    private val HAI = EarthlyBranch.HAI
+
+    private const val LIU_HE = "六合"
+    private const val SHENG_DI = "生地半合"
+    private const val MU_DI = "墓地半合"
+
+    private fun key(a: EarthlyBranch, b: EarthlyBranch): String =
+        if (a.ordinal <= b.ordinal) a.chinese + b.chinese else b.chinese + a.chinese
+
+    private fun isYang(b: EarthlyBranch): Boolean = b.ordinal % 2 == 0
+
+    private fun force(a: EarthlyBranch, b: EarthlyBranch, shengKe: String): String =
+        if (isYang(a) == isYang(b)) "力大（同性相${shengKe}力大）" else "力小（异性相${shengKe}力小）"
+
+    /**
+     * 合之一条。[a][b]＝讲义之合名次序；[kind]＝六合／生地半合／墓地半合；[hua]＝合化之神；
+     * [both]＝两方均减力（互制）；否则 [zeng] 增力、[jian] 减力；[weak]＝运岁作用时「很弱则亦减力」之支，[reason]＝其所以然。
+     */
+    private class HeRule(
+        val a: EarthlyBranch,
+        val b: EarthlyBranch,
+        val kind: String,
+        val hua: Element,
+        val both: Boolean,
+        val zeng: EarthlyBranch?,
+        val jian: EarthlyBranch?,
+        val weak: EarthlyBranch?,
+        val reason: String?,
+    ) {
+        val name: String get() = a.chinese + b.chinese
+    }
+
+    /** 六合六条＋半合八条 */
+    private val HE: Map<String, HeRule> = listOf(
+        // 3、地支六合——合绊六条
+        HeRule(EarthlyBranch.ZI, CHOU, LIU_HE, Element.EARTH, both = true, zeng = null, jian = null, weak = null, reason = null),
+        HeRule(EarthlyBranch.YIN, HAI, LIU_HE, Element.WOOD, both = false, zeng = EarthlyBranch.YIN, jian = HAI, weak = EarthlyBranch.YIN, reason = "水多木漂"),
+        HeRule(EarthlyBranch.MAO, XU, LIU_HE, Element.FIRE, both = true, zeng = null, jian = null, weak = null, reason = null),
+        HeRule(CHEN, EarthlyBranch.YOU, LIU_HE, Element.METAL, both = false, zeng = EarthlyBranch.YOU, jian = CHEN, weak = EarthlyBranch.YOU, reason = "土多金埋"),
+        HeRule(EarthlyBranch.SI, EarthlyBranch.SHEN, LIU_HE, Element.WATER, both = true, zeng = null, jian = null, weak = null, reason = null),
+        HeRule(WU, WEI, LIU_HE, Element.EARTH, both = false, zeng = WEI, jian = WU, weak = WEI, reason = "火多土焦"),
+        // 5、生地半合
+        HeRule(EarthlyBranch.SHEN, EarthlyBranch.ZI, SHENG_DI, Element.WATER, both = false, zeng = EarthlyBranch.ZI, jian = EarthlyBranch.SHEN, weak = EarthlyBranch.ZI, reason = "金多水浊"),
+        HeRule(EarthlyBranch.YIN, WU, SHENG_DI, Element.FIRE, both = false, zeng = WU, jian = EarthlyBranch.YIN, weak = WU, reason = "木多火塞"),
+        HeRule(EarthlyBranch.SI, EarthlyBranch.YOU, SHENG_DI, Element.METAL, both = true, zeng = null, jian = null, weak = null, reason = null),
+        HeRule(HAI, EarthlyBranch.MAO, SHENG_DI, Element.WOOD, both = false, zeng = EarthlyBranch.MAO, jian = HAI, weak = EarthlyBranch.MAO, reason = "水多木漂"),
+        // 5、墓地半合
+        HeRule(EarthlyBranch.ZI, CHEN, MU_DI, Element.WATER, both = true, zeng = null, jian = null, weak = null, reason = null),
+        HeRule(WU, XU, MU_DI, Element.FIRE, both = false, zeng = XU, jian = WU, weak = XU, reason = "火多土焦"),
+        HeRule(EarthlyBranch.YOU, CHOU, MU_DI, Element.METAL, both = false, zeng = EarthlyBranch.YOU, jian = CHOU, weak = EarthlyBranch.YOU, reason = "土多金埋"),
+        HeRule(EarthlyBranch.MAO, WEI, MU_DI, Element.WOOD, both = true, zeng = null, jian = null, weak = null, reason = null),
+    ).associateBy { key(it.a, it.b) }
+
+    /** 7、相冲——讲义列五组（按讲义之序为名）；辰戌一组相冲节未列，而第六章·5 例明言「戌土冲时支辰土」，今补 */
+    private val CHONG: Map<String, String> = listOf(
+        EarthlyBranch.ZI to WU, CHOU to WEI, EarthlyBranch.YIN to EarthlyBranch.SHEN,
+        EarthlyBranch.MAO to EarthlyBranch.YOU, EarthlyBranch.SI to HAI, CHEN to XU,
+    ).associate { (x, y) -> key(x, y) to (x.chinese + y.chinese) }
+
+    /** 9、相害六组（按讲义之序为名） */
+    private val HAI_K: Map<String, String> = listOf(
+        EarthlyBranch.ZI to WEI, CHOU to WU, EarthlyBranch.YIN to EarthlyBranch.SI,
+        EarthlyBranch.MAO to CHEN, EarthlyBranch.YOU to XU, EarthlyBranch.SHEN to HAI,
+    ).associate { (x, y) -> key(x, y) to (x.chinese + y.chinese) }
+
+    private val K_CHOU_XU = key(CHOU, XU)
+    private val K_CHEN_WEI = key(CHEN, WEI)
+    private val K_WEI_XU = key(WEI, XU)
+    private val K_YIN_SI = key(EarthlyBranch.YIN, EarthlyBranch.SI)
+    private val K_ZI_MAO = key(EarthlyBranch.ZI, EarthlyBranch.MAO)
+
+    /** 4、三合局（支集，化神，方位——三合无方位） */
+    private val SAN_HE: List<Triple<Set<EarthlyBranch>, Element, String>> = listOf(
+        Triple(setOf(EarthlyBranch.SHEN, EarthlyBranch.ZI, CHEN), Element.WATER, ""),
+        Triple(setOf(EarthlyBranch.YIN, WU, XU), Element.FIRE, ""),
+        Triple(setOf(EarthlyBranch.SI, EarthlyBranch.YOU, CHOU), Element.METAL, ""),
+        Triple(setOf(HAI, EarthlyBranch.MAO, WEI), Element.WOOD, ""),
+    )
+
+    /** 6、三会局（支集，化神，方位——「寅卯辰三会东方木」） */
+    private val SAN_HUI: List<Triple<Set<EarthlyBranch>, Element, String>> = listOf(
+        Triple(setOf(EarthlyBranch.YIN, EarthlyBranch.MAO, CHEN), Element.WOOD, "东方"),
+        Triple(setOf(HAI, EarthlyBranch.ZI, CHOU), Element.WATER, "北方"),
+        Triple(setOf(EarthlyBranch.SHEN, EarthlyBranch.YOU, XU), Element.METAL, "西方"),
+        Triple(setOf(EarthlyBranch.SI, WU, WEI), Element.FIRE, "南方"),
+    )
+
+    /** [a] 生 [b]？——生金者唯湿土辰丑（干土未戌不生金） */
+    fun sheng(a: EarthlyBranch, b: EarthlyBranch): Boolean {
+        if (a.element.generates != b.element) return false
+        return !(a.element == Element.EARTH && b.element == Element.METAL && (a == WEI || a == XU))
+    }
+
+    /** [a] 克 [b]？——克水者唯干土未戌（湿土辰丑不克水） */
+    fun ke(a: EarthlyBranch, b: EarthlyBranch): Boolean {
+        if (a.element.controls != b.element) return false
+        return !(a.element == Element.EARTH && b.element == Element.WATER && (a == CHEN || a == CHOU))
+    }
+
+    // ── 原局 ──
+
+    /** 原局相邻二支之作用（年–月、月–日、日–时）。 */
+    fun inChart(bazi: BaziResult, byEl: Map<Element, YunBoWuXingItem>): List<YunBoZhiYong> {
+        val br = bazi.branches
+        val ling = YunBoCalculator.lingOf(bazi)
+        return (0..2).flatMap { i -> pairYong(br[i], i, br[i + 1], i + 1, byEl, ling) }
+    }
+
+    private fun pairYong(
+        a: EarthlyBranch,
+        ia: Int,
+        b: EarthlyBranch,
+        ib: Int,
+        byEl: Map<Element, YunBoWuXingItem>,
+        ling: Element,
+    ): List<YunBoZhiYong> {
+        val la = PillarBranchLabels[ia] + a.chinese
+        val lb = PillarBranchLabels[ib] + b.chinese
+        val pair = "$la—$lb"
+        val k = key(a, b)
+        val out = mutableListOf<YunBoZhiYong>()
+        fun lab(x: EarthlyBranch) = if (x == a) la else lb
+        fun add(type: YunBoZhiYongType, text: String, effects: List<String>) {
+            out += YunBoZhiYong(type, pair, text, effects)
+        }
+
+        // 一、六合／半合——合而不化，合绊（增减依讲义之序：合名之前者先言）
+        HE[k]?.let { r ->
+            val hua = "${r.name}合绊（${r.kind}·合化${r.hua.chinese}）"
+            val type = if (r.kind == LIU_HE) YunBoZhiYongType.LIU_HE else YunBoZhiYongType.BAN_HE
+            if (r.both) {
+                add(type, "$hua——两方均减力", listOf("$la 减力", "$lb 减力"))
+            } else {
+                val fa = if (a == r.zeng) "增力" else "减力"
+                val fb = if (b == r.zeng) "增力" else "减力"
+                add(type, "$hua——$la$fa、$lb$fb", listOf("$la $fa", "$lb $fb"))
+            }
+            return out
+        }
+
+        // 二、六冲
+        CHONG[k]?.let { name ->
+            val weak = weaker(a, b, ling, byEl)
+            val head = "${name}相冲——受冲两方均减力，临月令旺者减力小、弱者减力大"
+            if (weak == null) {
+                add(YunBoZhiYongType.CHONG, "$head（二者之力均）", listOf("$la 减力", "$lb 减力"))
+            } else {
+                val strong = if (weak == a) b else a
+                add(
+                    YunBoZhiYongType.CHONG,
+                    "$head（${lab(weak)}弱，受伤）",
+                    listOf("${lab(weak)} 受伤（减力大）", "${lab(strong)} 减力（临月令旺，减力小）"),
+                )
+            }
+            return out
+        }
+
+        // 三、相刑
+        when (k) {
+            K_CHOU_XU -> {
+                add(YunBoZhiYongType.XING, "丑戌互刑——两方均受伤", listOf("$la 受伤（互刑）", "$lb 受伤（互刑）"))
+                return out
+            }
+            K_CHEN_WEI -> {
+                add(YunBoZhiYongType.XING, "辰未相刑——两方受伤", listOf("$la 受伤（相刑）", "$lb 受伤（相刑）"))
+                return out
+            }
+            K_WEI_XU -> {
+                add(YunBoZhiYongType.XING, "未戌——有时论刑、有时论帮扶（条件待授，不计增减）", emptyList())
+                return out
+            }
+            K_YIN_SI -> {
+                // 寅巳在命局中相见论生（例六「局中巳火旺逢寅木生更旺」）
+                val yin = if (a == EarthlyBranch.YIN) a else b
+                val si = if (yin == a) b else a
+                add(
+                    YunBoZhiYongType.SHENG,
+                    "寅木生巳火——寅巳在命局中相见论生，不论刑·${force(yin, si, "生")}",
+                    listOf("${lab(yin)} 泄（减力）", "${lab(si)} 得生"),
+                )
+                return out
+            }
+            K_ZI_MAO -> {
+                val zi = if (a == EarthlyBranch.ZI) a else b
+                val mao = if (zi == a) b else a
+                add(
+                    YunBoZhiYongType.SHENG,
+                    "子水生卯木——子卯在命局中论生，不论刑·${force(zi, mao, "生")}",
+                    listOf("${lab(zi)} 泄（减力）", "${lab(mao)} 得生"),
+                )
+                return out
+            }
+        }
+
+        // 四、辰丑泄火（晦火）——第六章·5「辰丑土之中藏水不克水，泄火」；例七「丑土晦巳火」；例十六「午火被月令辰土重伤」
+        listOf(a to b, b to a).firstOrNull { (tu, huo) -> (tu == CHEN || tu == CHOU) && huo.element == Element.FIRE }?.let { (tu, huo) ->
+            add(
+                YunBoZhiYongType.HUI_HUO,
+                "${lab(tu)}泄${lab(huo)}——辰丑土之中藏水，不克水、泄火（晦火），${huo.chinese}${huo.element.chinese}减力",
+                listOf("${lab(huo)} 减力（被泄晦）"),
+            )
+            return out
+        }
+
+        // 五、相生／相克（含反克）——生者泄（减力）、受生者得生（增力）：例十六「辰土……被申金、庚金制」即土生金之泄
+        when {
+            sheng(a, b) -> add(
+                YunBoZhiYongType.SHENG,
+                "$la${a.element.chinese}生$lb${b.element.chinese}·${force(a, b, "生")}",
+                listOf("$la 泄（减力）", "$lb 得生"),
+            )
+            sheng(b, a) -> add(
+                YunBoZhiYongType.SHENG,
+                "$lb${b.element.chinese}生$la${a.element.chinese}·${force(b, a, "生")}",
+                listOf("$lb 泄（减力）", "$la 得生"),
+            )
+            // 第六章·7「未戌土之中藏火克金」
+            cangHuoKeJin(a, b) -> out += keYong(a, la, b, lb, byEl, "——未戌土之中藏火，克金")
+            cangHuoKeJin(b, a) -> out += keYong(b, lb, a, la, byEl, "——未戌土之中藏火，克金")
+            ke(a, b) -> out += keYong(a, la, b, lb, byEl, "")
+            ke(b, a) -> out += keYong(b, lb, a, la, byEl, "")
+        }
+
+        // 六、相害——只注不计
+        HAI_K[k]?.let { name ->
+            add(YunBoZhiYongType.HAI, "${name}相害——地支相害意义不是很大，但有时必须以害论（何时待授）", emptyList())
+        }
+        return out
+    }
+
+    /** 相克之一条：[k] 克 [v]；被克者旺（字数三倍且季令不弱）则反克——反克依然。[note]＝所以然之附注。 */
+    private fun keYong(
+        k: EarthlyBranch,
+        lk: String,
+        v: EarthlyBranch,
+        lv: String,
+        byEl: Map<Element, YunBoWuXingItem>,
+        note: String,
+    ): YunBoZhiYong {
+        val f = force(k, v, "克")
+        return if (YunBoCalculator.isFanKe(v.element, k.element, byEl)) {
+            YunBoZhiYong(
+                YunBoZhiYongType.FAN_KE,
+                "$lk—$lv",
+                "$lk${k.element.chinese}克$lv${v.element.chinese}·$f，${v.element.chinese}旺反克${k.chinese}——反克依然",
+                listOf("$lk 受伤（反克）"),
+            )
+        } else {
+            YunBoZhiYong(
+                YunBoZhiYongType.KE,
+                "$lk—$lv",
+                "$lk${k.element.chinese}克$lv${v.element.chinese}·$f$note",
+                listOf("$lv 受克（减力）"),
+            )
+        }
+    }
+
+    /** [a]（未戌）之中藏火克 [b]（金）？——第六章·7「未戌土之中藏火克金制水」 */
+    fun cangHuoKeJin(a: EarthlyBranch, b: EarthlyBranch): Boolean =
+        (a == WEI || a == XU) && b.element == Element.METAL
+
+    /** 相冲二者孰弱：先以月令之季令较（旺＞相＞休＞囚＞死），同则以字数较；均等则无孰弱。 */
+    private fun weaker(a: EarthlyBranch, b: EarthlyBranch, ling: Element, byEl: Map<Element, YunBoWuXingItem>): EarthlyBranch? {
+        val sa = YunBoCalculator.stateOf(a.element, ling).ordinal
+        val sb = YunBoCalculator.stateOf(b.element, ling).ordinal
+        if (sa != sb) return if (sa > sb) a else b
+        val ca = byEl.getValue(a.element).count
+        val cb = byEl.getValue(b.element).count
+        return when {
+            ca < cb -> a
+            cb < ca -> b
+            else -> null
+        }
+    }
+
+    /** 四支力度簿：各支得生、受制之次数与由来。 */
+    fun ledger(bazi: BaziResult, zhiYong: List<YunBoZhiYong>): List<YunBoZhiLiDu> {
+        val ling = YunBoCalculator.lingOf(bazi)
+        return bazi.branches.mapIndexed { i, br ->
+            val lab = PillarBranchLabels[i] + br.chinese
+            val mine = zhiYong.flatMap { z -> z.effects.filter { it.startsWith(lab) }.map { z.text to it } }
+            val isZeng = { e: String -> e.contains("得生") || e.contains("增力") }
+            val isXie = { e: String -> e.contains("泄（减力）") }
+            YunBoZhiLiDu(
+                label = lab,
+                branch = br,
+                element = br.element,
+                state = YunBoCalculator.stateOf(br.element, ling),
+                zeng = mine.count { isZeng(it.second) },
+                zhi = mine.count { !isZeng(it.second) && !isXie(it.second) },
+                xie = mine.count { isXie(it.second) },
+                events = mine.map { "${it.first} → ${it.second.trim()}".replace("$lab ", "") },
+            )
+        }
+    }
+
+    // ── 运岁 ──
+
+    /** 运支与命局之支之合、冲、刑（含半合） */
+    fun yunZhi(bazi: BaziResult, ledger: List<YunBoZhiLiDu>, yunZhi: EarthlyBranch): List<String> =
+        suiNotes("运支", yunZhi, bazi, ledger, includeBanHe = true, otherSui = null, prefix = "")
+
+    /** 流年支与命局之支（并运支）之合、冲、刑、三合、三会；起运前之流年 [yunZhi] 传 null */
+    fun liuNianZhi(
+        bazi: BaziResult,
+        ledger: List<YunBoZhiLiDu>,
+        yunZhi: EarthlyBranch?,
+        ln: LiuNian,
+    ): List<String> =
+        suiNotes("流年支", ln.pillar.branch, bazi, ledger, includeBanHe = false, otherSui = yunZhi, prefix = "${ln.year}${ln.pillar.fullName}：")
+
+    private fun suiNotes(
+        what: String,
+        s: EarthlyBranch,
+        bazi: BaziResult,
+        ledger: List<YunBoZhiLiDu>,
+        includeBanHe: Boolean,
+        otherSui: EarthlyBranch?,
+        prefix: String,
+    ): List<String> {
+        val out = mutableListOf<String>()
+        val ling = YunBoCalculator.lingOf(bazi)
+        bazi.branches.forEachIndexed { i, c ->
+            val lc = PillarBranchLabels[i] + c.chinese
+            val k = key(s, c)
+            HE[k]?.let { r ->
+                if (r.kind != LIU_HE && !includeBanHe) return@let
+                val text = StringBuilder("$prefix$what${s.chinese}合命局$lc（${r.name}合绊·${r.kind}·合化${r.hua.chinese}）")
+                if (r.both) {
+                    text.append("——两方均减力")
+                } else {
+                    text.append("——${r.zeng!!.chinese}增力、${r.jian!!.chinese}减力")
+                    // 「X很弱时X也减力」——【基线】命局之支在原局已受制者为很弱
+                    if (c == r.zeng && c == r.weak && ledger[i].zhi > 0) {
+                        text.append("；然${lc}在原局已受制（很弱），亦减力（${r.reason}）")
+                    }
+                }
+                out += text.toString()
+                return@forEachIndexed
+            }
+            CHONG[k]?.let { name ->
+                out += "$prefix$what${s.chinese}冲命局$lc（${name}相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"
+                return@forEachIndexed
+            }
+            when (k) {
+                K_CHOU_XU -> {
+                    out += "$prefix$what${s.chinese}与命局$lc（丑戌）互刑——两方均受伤"
+                    return@forEachIndexed
+                }
+                K_CHEN_WEI -> {
+                    out += "$prefix$what${s.chinese}与命局$lc（辰未）相刑——两方受伤"
+                    return@forEachIndexed
+                }
+                K_WEI_XU -> {
+                    out += "$prefix$what${s.chinese}与命局$lc（未戌）——有时论刑、有时论帮扶（条件待授）"
+                    return@forEachIndexed
+                }
+                K_YIN_SI -> {
+                    if (YunBoCalculator.stateOf(Element.FIRE, ling) == WangXiang.WANG) {
+                        out += "$prefix$what${s.chinese}与命局$lc（寅巳）——巳火旺，论生"
+                    } else {
+                        out += "$prefix$what${s.chinese}与命局$lc（寅巳）——巳火弱，论刑（木多火塞），两方均受伤"
+                    }
+                    return@forEachIndexed
+                }
+                K_ZI_MAO -> {
+                    out += "$prefix$what${s.chinese}与命局$lc（子卯）——命局中论生不论刑；运岁作用于命局时可论刑"
+                    return@forEachIndexed
+                }
+            }
+        }
+        out += juNotes(what, s, bazi, otherSui, prefix, "三合", SAN_HE, "三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")
+        out += juNotes(what, s, bazi, otherSui, prefix, "三会", SAN_HUI, "三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论")
+        return out
+    }
+
+    /** 运岁之支凑齐三合／三会：[s] 与命局二支，或 [s] 与另一运岁之支及命局一支。 */
+    private fun juNotes(
+        what: String,
+        s: EarthlyBranch,
+        bazi: BaziResult,
+        otherSui: EarthlyBranch?,
+        prefix: String,
+        juName: String,
+        jus: List<Triple<Set<EarthlyBranch>, Element, String>>,
+        tail: String,
+    ): List<String> {
+        val out = mutableListOf<String>()
+        jus.forEach { (trio, hua, dir) ->
+            if (s !in trio) return@forEach
+            val others = trio - s
+            val (o1, o2) = others.toList()
+            val br = bazi.branches
+            fun labelOf(i: Int) = PillarBranchLabels[i] + br[i].chinese
+            // 另二支皆在命局
+            val i1 = br.indexOfFirst { it == o1 }
+            val i2 = br.indexOfFirst { it == o2 }
+            if (i1 >= 0 && i2 >= 0 && i1 != i2) {
+                val ming = listOf(i1, i2).sorted().joinToString("、") { labelOf(it) }
+                out += "$prefix$what${s.chinese}与命局${ming}成$juName${dir}${hua.chinese}局——$tail"
+            }
+            // 另一运岁之支补其一（流年支＋运支＋命局一支）
+            if (otherSui != null && otherSui in others) {
+                val third = others.first { it != otherSui }
+                val i = br.indexOfFirst { it == third }
+                if (i >= 0) {
+                    out += "$prefix$what${s.chinese}与运支${otherSui.chinese}、命局${labelOf(i)}成$juName${dir}${hua.chinese}局——$tail"
+                }
+            }
+        }
+        return out
+    }
+}

@@ -207,7 +207,68 @@ data class YunBoYun(
     val chongNote: String,
     /** 本运十年中，流年干与命局之干相冲、相合之年（如「2021辛未：流年干辛冲月干乙……」） */
     val liuNianNotes: List<String>,
+    /** 运支与命局之支之合、冲、刑（第二章·地支作用）；无则空 */
+    val yunZhiNotes: List<String>,
+    /** 本运十年中，流年支与命局之支（并运支）成合、冲、刑、三合、三会之年；无则空 */
+    val liuNianZhiNotes: List<String>,
 )
+
+/** 地支作用之类型（第二章·地支作用 1～9） */
+enum class YunBoZhiYongType(val chinese: String) {
+    /** 相生（含寅巳、子卯在命局中「论生不论刑」） */
+    SHENG("相生"),
+    KE("相克"),
+    FAN_KE("反克"),
+    /** 辰丑泄火（晦火）——第六章·5「辰丑土之中藏水不克水，泄火」；例七「丑土晦巳火」 */
+    HUI_HUO("泄火"),
+    /** 六合——合而不化，合绊 */
+    LIU_HE("六合合绊"),
+    /** 生地半合／墓地半合 */
+    BAN_HE("半合"),
+    CHONG("相冲"),
+    XING("相刑"),
+    /** 相害——「意义不是很大，但有时必须以害论」，只列不计增减 */
+    HAI("相害"),
+}
+
+/** 原局地支作用之一条 */
+data class YunBoZhiYong(
+    val type: YunBoZhiYongType,
+    /** 如「月支寅—日支丑」 */
+    val pair: String,
+    /** 如「月支寅克日支丑·力小（异性相克力小）」 */
+    val text: String,
+    /** 对各支之增减，如「日支丑受克」「时支午减力」 */
+    val effects: List<String>,
+)
+
+/** 一支在原局之力度（力度簿） */
+data class YunBoZhiLiDu(
+    /** 年支／月支／日支／时支 */
+    val label: String,
+    val branch: EarthlyBranch,
+    val element: Element,
+    /** 以令定 */
+    val state: WangXiang,
+    /** 得生增力之次数 */
+    val zeng: Int,
+    /** 受制之次数——被克、被冲、互刑、合绊减力、被泄火（师所谓「受伤一次」「二次受制」；第七章「月令一次受制」） */
+    val zhi: Int,
+    /** 因生他支而泄之次数（生者泄——不列于「受制」，别计） */
+    val xie: Int,
+    val events: List<String>,
+) {
+    /** 「不受制」「受制一次」「二次受制」「三次受制」…… */
+    val zhiZhi: String
+        get() = when (zhi) {
+            0 -> "不受制"
+            1 -> "受制一次"
+            2 -> "二次受制"
+            3 -> "三次受制"
+            4 -> "四次受制"
+            else -> "${zhi}次受制"
+        }
+}
 
 /** 云博道家八字分析总结果 */
 data class YunBoResult(
@@ -215,13 +276,16 @@ data class YunBoResult(
     val kouJing: String,
     /** 排盘口径注（第三章·子时为日的分界线）：生于 23 时之后者云博以次日之日柱论——此注说明与排盘引擎之别；非此时段为空串 */
     val paiPanNote: String,
-    /** 日主旺衰之已授判语：阳干生于墓月皆以弱论（甲未·丙戊戌·庚丑·壬辰）／坐支墓为通根（丙戌·戊戌·壬辰）；不属此二例为空串（旺衰余法待师传） */
-    val wangShuaiNote: String,
     /**
-     * 旺衰推读——**非师授**：旺衰通法师未授，此据已授诸例归纳（日主于月令旺相者例证皆旺、休囚死者皆弱，阳干墓月则弱）；
-     * 已有明文之判（墓月）者为空串。师授通法后以通法为准。
+     * 日主旺衰之师授判语（第六章·2；第七章·一、二）——生于财官杀伤食月以弱论，月令不帮扶而受制者记其次数（其决待授）；
+     * 生于印枭比劫月：月令不受制则日干以旺论，一次受制为互伤应占50%属旺、二次应小于50%身弱、三次月令之力小于30%身弱而不从；
+     * 月支空亡以年支为令；阳干墓月弱；辰丑之于戊己土不以比劫论（第六章·4）。
      */
-    val tuiDuNote: String,
+    val wangShuaiNote: String,
+    /** 旺衰之结论字：身弱／身旺／待决（月令不帮扶而受制——其决待授） */
+    val wangShuai: String,
+    /** 根气之注（第六章·3、9）：丙戌丁未壬辰癸丑通根身库、戊戌坐支墓通根；无则空串 */
+    val genJiNote: String,
     /** 四墓库之论（第六章·已授者唯「甲乙木见辰戌丑未均论财」）：如「日支未——见甲乙木均论财（未土不为甲木之根）」；余日主待师传 */
     val muKuNotes: List<String>,
     /** 日主之性 */
@@ -229,12 +293,20 @@ data class YunBoResult(
     val yinYang: YunBoYinYang,
     val wuXing: YunBoWuXing,
     val ganGuanXi: List<YunBoGanGuanXi>,
-    /** 干支同柱之旺化：干生其坐支而坐支当令——干被旺化（例三：乙木在局中被巳火旺化）；无则空 */
+    /** 干支同柱之化泄（生者被泄）：干生其坐支——坐支当令曰干被旺化（例三）、非令曰化泄（例二十一）；无则空 */
     val huaNotes: List<String>,
     /** 日柱旬空，如「日柱癸未属甲戌旬——旬空申酉」 */
     val xunKongNote: String,
     /** 四支类象（第二章·十二地支·三、四）：如「年支子：耳·膀胱、三焦」 */
     val zhiLeiXiang: List<String>,
+    /** 原局地支作用（第二章·地支作用）：六合合绊／半合／冲／刑／生克／晦火／害 */
+    val zhiYong: List<YunBoZhiYong>,
+    /** 四支力度簿：各支得生、受制之次数与由来 */
+    val zhiLiDu: List<YunBoZhiLiDu>,
+    /** 同柱干支之克（第六章·7、9「天干作用地支」）：干克支、支克干、未戌藏火克金干 */
+    val tongZhuNotes: List<String>,
+    /** 起运前诸流年之支与命局之支之合、冲、刑、三合、三会（例十七「壬戌年命主尚未行大运，戌土冲时支辰土」） */
+    val qiYunQianLiuNianZhi: List<String>,
     /** 大运判读（无大运时为空；只列事实，不下吉凶） */
     val yuns: List<YunBoYun>,
     /** 综合小结（只述阴阳之平衡消长与五行之太过，不作格局用神、运断吉凶之断） */

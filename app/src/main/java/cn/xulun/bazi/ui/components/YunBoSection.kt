@@ -132,22 +132,13 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 modifier = Modifier.padding(top = 1.dp),
             )
 
-            // ── 日主旺衰（第六章·已授：阳干生于墓月皆以弱论／坐支墓为通根；其余为推读——非师授） ──
-            YunBoLabel("日主旺衰", Modifier.padding(top = 12.dp))
-            if (result.wangShuaiNote.isNotEmpty()) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    NeutralBadge(if (result.wangShuaiNote.startsWith("阳干生于墓月")) "身弱" else "通根")
-                    Text(text = "　${result.wangShuaiNote}", fontSize = 11.sp, color = InkSecondary)
-                }
+            // ── 日主旺衰（第六章·2；第七章·一、二——师授） ──
+            YunBoLabel("日主旺衰（月令为旺衰之主宰）", Modifier.padding(top = 12.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                NeutralBadge(result.wangShuai)
+                if (result.genJiNote.isNotEmpty()) Text(text = "　根气：${result.genJiNote}", fontSize = 11.sp, color = InkSecondary)
             }
-            if (result.tuiDuNote.isNotEmpty()) {
-                Text(
-                    text = "· ${result.tuiDuNote}",
-                    fontSize = 11.sp,
-                    color = InkMuted,
-                    modifier = Modifier.padding(top = if (result.wangShuaiNote.isNotEmpty()) 3.dp else 0.dp),
-                )
-            }
+            Text(text = result.wangShuaiNote, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(top = 3.dp))
 
             // ── 四墓库之论（第六章·已授：甲乙木见辰戌丑未均论财／戊己土见辰即论土又论水） ──
             if (result.muKuNotes.isNotEmpty()) {
@@ -252,19 +243,60 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                     )
                 }
             }
-            // 干被坐支旺化（例三：乙木在局中被巳火旺化）
+            // 同柱干支之化泄（例三：乙木在局中被巳火旺化；例二十一：时干癸水被坐下卯木化泄）
             result.huaNotes.forEach { note ->
                 Text(
-                    text = "旺化：$note",
+                    text = "同柱：$note",
                     fontSize = 11.sp,
                     color = YunBoLilac,
                     modifier = Modifier.padding(start = 8.dp, top = 4.dp),
                 )
             }
 
+            // ── 地支作用（第二章·地支作用 1～9：合绊／半合／冲／刑／生克／泄火／害） ──
+            if (result.zhiYong.isNotEmpty()) {
+                YunBoLabel("地支作用（原局以相邻二支论——合绊减力、受冲受伤、湿土泄火）", Modifier.padding(top = 16.dp))
+                result.zhiYong.forEach { z ->
+                    Row(verticalAlignment = Alignment.Top) {
+                        ZhiYongChip(z.type.chinese)
+                        Text(
+                            text = "　${z.pair}：${z.text}",
+                            fontSize = 11.sp,
+                            color = if (z.effects.isEmpty()) InkMuted else InkSecondary,
+                            modifier = Modifier.padding(top = 2.dp),
+                        )
+                    }
+                }
+            }
+            // 四支力度簿
+            YunBoLabel("四支力度（得生则增、受制则减——「受伤一次」「二次受制」；月令之受制关旺衰）", Modifier.padding(top = 10.dp))
+            result.zhiLiDu.forEach { zd ->
+                val xie = if (zd.xie > 0) "、生他支而泄${zd.xie}" else ""
+                Text(
+                    text = "${zd.label}（${zd.element.chinese}·${zd.state.chinese}）得生${zd.zeng}、${zd.zhiZhi}$xie" +
+                        (if (zd.events.isEmpty()) "" else "——" + zd.events.joinToString("；")),
+                    fontSize = 11.sp,
+                    color = if (zd.zhi > 0) InkPrimary else InkSecondary,
+                    modifier = Modifier.padding(start = 4.dp, top = 2.dp),
+                )
+            }
+            // 同柱干支之克（第六章·7、9：天干作用地支）
+            if (result.tongZhuNotes.isNotEmpty()) {
+                result.tongZhuNotes.forEach { note ->
+                    Text(text = "同柱：$note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 4.dp, top = 2.dp))
+                }
+            }
+
             // ── 大运（只列事实，不下吉凶——师未授运断） ──
             if (result.yuns.isNotEmpty()) {
                 YunBoLabel("大运（阴阳消长、日主旺相、运岁之冲合·师未授运断，不下吉凶）", Modifier.padding(top = 16.dp))
+                // 起运前之流年（例十七：壬戌年尚未行大运，戌土冲时支辰土）
+                if (result.qiYunQianLiuNianZhi.isNotEmpty()) {
+                    Text(text = "起运前之流年：", fontSize = 12.sp, fontWeight = FontWeight.Medium, color = InkPrimary)
+                    result.qiYunQianLiuNianZhi.forEach { note ->
+                        Text(text = "· $note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                    }
+                }
                 result.yuns.forEach { y ->
                     Column(modifier = Modifier.padding(top = 8.dp)) {
                         Text(
@@ -299,6 +331,22 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         }
                         if (y.chongNote.isNotEmpty()) {
                             Text(text = y.chongNote, fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(top = 3.dp))
+                        }
+                        y.yunZhiNotes.forEach { note ->
+                            Text(
+                                text = "· $note",
+                                fontSize = 11.sp,
+                                color = if (note.contains("冲") || note.contains("刑")) InkPrimary else InkSecondary,
+                                modifier = Modifier.padding(start = 8.dp, top = 2.dp),
+                            )
+                        }
+                        y.liuNianZhiNotes.forEach { note ->
+                            Text(
+                                text = "· $note",
+                                fontSize = 11.sp,
+                                color = if (note.contains("冲") || note.contains("刑")) InkPrimary else InkSecondary,
+                                modifier = Modifier.padding(start = 8.dp, top = 2.dp),
+                            )
                         }
                         y.liuNianNotes.forEach { note ->
                             Text(
@@ -509,6 +557,22 @@ private fun NeutralBadge(text: String) {
         modifier = Modifier
             .background(BarColor.copy(alpha = 0.22f), RoundedCornerShape(8.dp))
             .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
+/** 地支作用类型之签：合、冲、刑以浓色，余以淡色（文字承载其名） */
+@Composable
+private fun ZhiYongChip(kind: String) {
+    val strong = kind.contains("合") || kind.contains("冲") || kind.contains("刑")
+    Text(
+        text = kind,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.SemiBold,
+        color = InkPrimary,
+        modifier = Modifier
+            .padding(top = 3.dp)
+            .background(BarColor.copy(alpha = if (strong) 0.40f else 0.16f), RoundedCornerShape(5.dp))
+            .padding(horizontal = 5.dp, vertical = 1.dp),
     )
 }
 

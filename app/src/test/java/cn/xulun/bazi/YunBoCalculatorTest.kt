@@ -297,13 +297,19 @@ class YunBoCalculatorTest {
 
     @Test
     fun `亢乘 金旺得火 方成器皿`() {
-        // 庚申 辛酉 庚申 辛巳：酉月金旺——金7字、火1字
+        // 庚申 辛酉 庚申 辛巳：酉月金旺——金7字、火1字（时支巳）
         val r = YunBoCalculator.analyze(chart("庚申", "辛酉", "庚申", "辛巳"), null)
         val kc = r.wuXing.shiHeng.first { it.type == YunBoShiHengType.KANG_CHENG }
-        assertEquals("金旺得火，方成器皿", kc.phrase)
-        assertTrue(kc.detail, kc.detail.contains("金当令而7字") && kc.detail.contains("局中有火（1字）制之"))
+        // 制神巳与日支申、时支申巳申合绊（两方均减力）——制神已受制：亢而「制神受伤」（例八补正）
+        assertEquals("金旺得火·制神受伤", kc.phrase)
+        assertTrue(kc.detail, kc.detail.contains("金当令而7字") && kc.detail.contains("局中有火（1字）制之，然时支巳已受制——制神受伤则不任制"))
         // 被克者金七倍于火且金旺不弱于火囚——金多火熄并见
         assertTrue(r.phrases().toString(), r.phrases().contains("反克·金多火熄"))
+        // 庚申 辛酉 庚申 丙戌：制神之火在时干（不在支），不受地支作用——亢而有制，方成器皿
+        val r2 = YunBoCalculator.analyze(chart("庚申", "辛酉", "庚申", "丙戌"), null)
+        val kc2 = r2.wuXing.shiHeng.first { it.type == YunBoShiHengType.KANG_CHENG }
+        assertEquals("金旺得火，方成器皿", kc2.phrase)
+        assertTrue(kc2.detail, kc2.detail.contains("金当令而6字") && kc2.detail.contains("局中有火（1字）制之，亢而有制"))
     }
 
     @Test
@@ -453,8 +459,17 @@ class YunBoCalculatorTest {
         // 例三同盘 壬午 乙巳 癸未 壬戌（巳月）：月干乙生月支巳，巳火当令——乙木被巳火旺化
         val notes = YunBoCalculator.analyze(chart("壬午", "乙巳", "癸未", "壬戌"), null).huaNotes
         assertEquals(listOf("月干乙坐月支巳——乙木生巳火，巳火当令旺，乙木被巳火旺化"), notes)
-        // 甲午 丁卯 戊申 庚子（卯月）：甲坐午、戊坐申、庚子虽皆干生支，然坐支皆非当令——不注旺化
-        assertTrue(YunBoCalculator.analyze(chart("甲午", "丁卯", "戊申", "庚子"), null).huaNotes.isEmpty())
+        // 甲午 丁卯 戊申 庚子：日柱戊申——旬空寅卯，月支卯空亡，以年支午为令：年干甲生年支午而午当令——曰旺化；
+        //   日干戊生申、时干庚生子而坐支非令——曰化泄（例二十一「时干癸水……被坐下卯木化泄」）
+        assertEquals(
+            listOf(
+                "年干甲坐年支午——甲木生午火，午火当令旺，甲木被午火旺化",
+                "日干戊坐日支申——戊土生申金，戊土被坐下申金化泄",
+                "时干庚坐时支子——庚金生子水，庚金被坐下子水化泄",
+            ),
+            YunBoCalculator.analyze(chart("甲午", "丁卯", "戊申", "庚子"), null).huaNotes,
+        )
+        // 干生坐支而坐支空亡者仍论（空亡之于化泄待授，暂同论）——此处不设例
     }
 
     @Test
@@ -665,120 +680,258 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `阳干生于墓月 判日主弱 戊土生戌月`() {
+    fun `阳干生于墓月 判日主弱 戊土生戌月 余月依第七章一`() {
         // 例十一同盘 戊申 壬戌 戊午 甲寅：戊土日元生于戌月弱——师断「此命身弱」
         val r = YunBoCalculator.analyze(chart("戊申", "壬戌", "戊午", "甲寅"), null)
         assertEquals("阳干生于墓月皆以弱论——戊土生戌月（土之墓），月令为墓说明此干的状态为弱：日主弱", r.wangShuaiNote)
-        assertTrue(r.duanYu.startsWith("日主：日主弱（阳干生于墓月）。阴阳："))
-        // 不属此例者不判
-        assertEquals("", YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null).wangShuaiNote)
+        assertEquals("身弱", r.wangShuai)
+        assertTrue(r.duanYu.startsWith("日主：日主弱。阴阳："))
+        // 非墓月者依第七章·一：例一同盘 甲子 丁卯 壬寅 癸卯——壬生卯月（伤官）以弱论
+        val e1 = YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null)
+        assertEquals("身弱", e1.wangShuai)
+        assertEquals("第七章·一：月令为命局干支旺衰之主宰——壬水生卯月，令为日主之食伤，以弱论：日主弱", e1.wangShuaiNote)
     }
 
     @Test
-    fun `坐支墓为通根 丙戌 戊戌 壬辰 墓库不在月令而现于坐支`() {
-        // 「丙火、戊土、壬水见坐支墓为通根。即是丙戌，戊戌，壬辰。」「阳干的墓库不在月令时，而出现在坐支时是日元的根，
-        //   对日元有帮扶作用。」——甲无甲未、庚无庚丑之柱，故唯此三者
+    fun `阳干坐支为墓库者唯丙戌 戊戌 壬辰三柱`() {
+        // 「丙火、戊土、壬水见坐支墓为通根。即是丙戌，戊戌，壬辰」——甲无甲未、庚无庚丑之柱，故唯此三者
         val pillars = (0..59).map { Pillar.fromCycleIndex(it) }
         assertEquals(
             setOf("丙戌", "戊戌", "壬辰"),
             pillars.filter { it.stem.yang && it.branch == YunBoCalculator.muKuOf(it.stem.element) }.map { it.fullName }.toSet(),
         )
         assertEquals(3, pillars.count { it.stem.yang && it.branch == YunBoCalculator.muKuOf(it.stem.element) })
-        fun note(day: String, month: String): String {
-            val r = YunBoCalculator.analyze(chart("庚戌", month, day, "戊午"), null)
-            return r.wangShuaiNote
-        }
-        assertEquals(
-            "阳干之墓库不在月令而出现在坐支——丙坐戌（火之墓）为通根，是日元的根，对日元有帮扶作用",
-            note("丙戌", "甲申"),
-        )
-        assertEquals(
-            "阳干之墓库不在月令而出现在坐支——戊坐戌（土之墓）为通根，是日元的根，对日元有帮扶作用",
-            note("戊戌", "甲申"),
-        )
-        assertEquals(
-            "阳干之墓库不在月令而出现在坐支——壬坐辰（水之墓）为通根，是日元的根，对日元有帮扶作用",
-            note("壬辰", "甲申"),
-        )
-        // 墓库在月令者从「墓月弱」——戊戌日生戌月：弱；通根之注不出
-        assertEquals("阳干生于墓月皆以弱论——戊土生戌月（土之墓），月令为墓说明此干的状态为弱：日主弱", note("戊戌", "戊戌"))
-        // 坐支非墓者不注（戊辰、丙午、壬寅）
-        listOf("戊辰", "丙午", "壬寅", "甲子", "庚申").forEach { assertEquals("$it 之日", "", note(it, "甲申")) }
-        // 小结随之为「坐支墓通根」＋推读
-        assertTrue(
-            YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).duanYu.startsWith("日主：坐支墓通根，对日元有帮扶作用；推读身弱"),
-        )
     }
 
     @Test
     fun `土日主见辰丑 命局中不帮扶戊己土 启水论财启土论比劫`() {
         // 第六章·4：「辰丑土在命局中不帮扶戊己土……但在大运流年上有时也会帮助戊己土。辰丑土见戊己土日元启水作用时论财，
         //            启土作用时论比劫，视命局而定。」；第六章·3：「辰土在局中即论土又论水」
+        // 第六章·4：「辰丑土在命局中不帮扶戊己土……但在大运流年上有时也会帮助戊己土。辰丑土见戊己土日元启水作用时论财，
+        //            启土作用时论比劫，视命局而定。」；第六章·3：「辰土在局中即论土又论水」；第六章·6：「未戌土是戊己土的根」
+        fun notes(vararg names: String) = YunBoCalculator.analyze(chart(*names), null).muKuNotes
         assertEquals(
             listOf(
                 "日支辰——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；" +
                     "辰又即论土又论水；在大运流年上有时亦会帮助戊己土",
+                "年支戌——未戌土是戊己土的根，能帮扶戊己土",
             ),
-            YunBoCalculator.analyze(chart("庚戌", "甲申", "戊辰", "戊午"), null).muKuNotes,
+            notes("庚戌", "甲申", "戊辰", "戊午"),
         )
-        // 己丑日主见丑不见辰——不注「辰又即论土又论水」；见戌未（干土）者不属此条
+        // 己丑日主见丑不见辰——不注「辰又即论土又论水」
         assertEquals(
-            listOf("日支丑——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；在大运流年上有时亦会帮助戊己土"),
-            YunBoCalculator.analyze(chart("庚戌", "甲申", "己丑", "戊午"), null).muKuNotes,
+            listOf(
+                "日支丑——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）；在大运流年上有时亦会帮助戊己土",
+                "年支戌——未戌土是戊己土的根，能帮扶戊己土",
+            ),
+            notes("庚戌", "甲申", "己丑", "戊午"),
         )
-        assertTrue(YunBoCalculator.analyze(chart("庚戌", "甲申", "戊戌", "戊午"), null).muKuNotes.isEmpty())
+        // 但见戌未（干土）者——只出「未戌为根」一条
+        assertEquals(listOf("年支戌、日支戌——未戌土是戊己土的根，能帮扶戊己土"), notes("庚戌", "甲申", "戊戌", "戊午"))
+        assertTrue(notes("庚申", "甲申", "戊子", "戊午").isEmpty())
     }
 
-    // ── 旺衰推读（非师授——据已授诸例归纳） ──
+    // ── 第七章 · 旺衰判断（师授：月令为命局干支旺衰之主宰） ──
+
+    private fun YunBoResult.ld(label: String) = zhiLiDu.first { it.label == label }
+
+    private fun lei(day: String, ling: String) =
+        YunBoCalculator.lingBangFu(HeavenlyStem.entries.first { it.chinese == day }, EarthlyBranch.entries.first { it.chinese == ling })
 
     @Test
-    fun `旺衰推读 月令旺相者旺 休囚死者弱 已授十四例师断逐一相符`() {
-        // 非师授：已授诸例中师断之旺弱，与日主于月令之旺相休囚死逐一相符（阳干墓月者另有明文）
-        val cases = listOf(
-            // 例一 甲子丁卯壬寅癸卯：壬生卯月·休——师断从弱格
-            Triple("甲子 丁卯 壬寅 癸卯", "休", "身弱"),
-            // 例二 辛未戊戌丙辰戊子：丙生戌月·休——从弱；又是阳干墓月，明文判弱（推读不出）
-            Triple("辛未 戊戌 丙辰 戊子", "休", null),
-            // 例三 壬午乙巳癸未壬戌：癸生巳月·囚——从弱格
-            Triple("壬午 乙巳 癸未 壬戌", "囚", "身弱"),
-            // 例四 戊午甲寅庚子丁丑：庚生寅月·囚——从弱格
-            Triple("戊午 甲寅 庚子 丁丑", "囚", "身弱"),
-            // 例五 丙午庚寅癸亥乙卯：癸生寅月·休——从弱格
-            Triple("丙午 庚寅 癸亥 乙卯", "休", "身弱"),
-            // 例六 甲寅己巳丙子庚寅：丙生巳月·旺——此命身旺
-            Triple("甲寅 己巳 丙子 庚寅", "旺", "身旺"),
-            // 例七 癸酉丁巳癸丑戊午：癸生巳月·囚——此命为身弱
-            Triple("癸酉 丁巳 癸丑 戊午", "囚", "身弱"),
-            // 例八 癸丑癸亥癸丑壬戌：癸生亥月·旺——从强格
-            Triple("癸丑 癸亥 癸丑 壬戌", "旺", "身旺"),
-            // 例九 庚寅甲申戊辰丁巳：戊生申月·休——从弱格
-            Triple("庚寅 甲申 戊辰 丁巳", "休", "身弱"),
-            // 例十 辛亥庚寅乙未己卯：乙生寅月·旺——从旺格
-            Triple("辛亥 庚寅 乙未 己卯", "旺", "身旺"),
-            // 例十一 戊申壬戌戊午甲寅：戊生戌月·旺——墓月明文判弱（推读不出）
-            Triple("戊申 壬戌 戊午 甲寅", "旺", null),
-            // 例十二 辛未戊戌丙辰戊子：同例二（墓月明文判弱）
-            // 例十三 庚戌甲申戊辰戊午：戊生申月·休——戊土日元生于申月弱
-            Triple("庚戌 甲申 戊辰 戊午", "休", "身弱"),
-            // 例十四 戊寅丁巳戊辰乙卯：戊生巳月·相——戊土日元旺
-            Triple("戊寅 丁巳 戊辰 乙卯", "相", "身旺"),
-        )
-        cases.forEach { (name, state, tui) ->
-            val p = name.split(" ")
-            val r = YunBoCalculator.analyze(chart(p[0], p[1], p[2], p[3]), null)
-            assertEquals("$name 之日主于月令", state, r.wuXing.items.first { it.element == r.dayMaster.element }.state.chinese)
-            if (tui == null) {
-                assertTrue("$name 已有明文之判", r.wangShuaiNote.startsWith("阳干生于墓月") && r.tuiDuNote.isEmpty())
-            } else {
-                assertEquals("$name", "", r.wangShuaiNote)
-                assertTrue("$name 之推读须为${tui}：${r.tuiDuNote}", r.tuiDuNote.endsWith("→ 推读$tui"))
+    fun `第七章一 令为财官杀伤食者以弱论 令为印枭比劫者帮扶 辰丑之于戊己土不以比劫论`() {
+        // 甲木：亥子（水）印、寅卯（木）比劫——帮扶；巳午（火）食伤、辰戌丑未（土）财、申酉（金）官杀——不帮扶
+        assertEquals(YunBoShiShenLei.YIN_XIAO, lei("甲", "子").first)
+        assertEquals(YunBoShiShenLei.BI_JIE, lei("甲", "卯").first)
+        assertEquals(YunBoShiShenLei.SHI_SHANG, lei("甲", "午").first)
+        assertEquals(YunBoShiShenLei.CAI, lei("甲", "辰").first)
+        assertEquals(YunBoShiShenLei.GUAN_SHA, lei("甲", "申").first)
+        assertTrue(lei("甲", "子").second && lei("甲", "卯").second)
+        assertTrue(!lei("甲", "午").second && !lei("甲", "辰").second && !lei("甲", "申").second)
+        // 十干 × 十二令逐一核：帮扶者唯印枭比劫
+        HeavenlyStem.entries.forEach { d ->
+            EarthlyBranch.entries.forEach { b ->
+                val (l, bang, _) = lei(d.chinese, b.chinese)
+                val expectBang = l == YunBoShiShenLei.YIN_XIAO || l == YunBoShiShenLei.BI_JIE
+                val chenChou = d.element == Element.EARTH && b.element == Element.EARTH && (b == EarthlyBranch.CHEN || b == EarthlyBranch.CHOU)
+                assertEquals("${d.chinese}日主以${b.chinese}为令", expectBang && !chenChou, bang)
             }
         }
-        // 例十四之推读全文
+        // 戊己土：辰丑不帮扶（第六章·4；第七章例「戊土生于辰月弱」）；未戌帮扶；巳午印帮扶；寅卯官杀、申酉食伤、亥子财不帮扶
+        assertTrue(!lei("戊", "辰").second && lei("戊", "辰").third && !lei("己", "丑").second && lei("己", "丑").third)
+        assertTrue(lei("戊", "未").second && lei("己", "戌").second && lei("戊", "巳").second)
+        assertTrue(!lei("戊", "寅").second && !lei("戊", "申").second && !lei("戊", "亥").second)
+    }
+
+    @Test
+    fun `第七章一 生于财官杀伤食月以弱论 辰丑之于戊己土不以比劫论 月令受制者待决`() {
+        fun ws(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
+        // 第七章之例（出《四柱预测学》）甲午 戊辰 戊申 丁巳：「戊土生于辰月弱」——「一些书中认为辰土为戊之根可帮扶戊土，
+        // 那么此命就会错误的判断为身旺」——辰丑不帮扶戊己土，不以比劫论
+        val ec = ws("甲午", "戊辰", "戊申", "丁巳")
+        assertEquals("身弱", ec.wangShuai)
         assertEquals(
-            "推读（旺衰通法师未授，据已授诸例归纳）：日主戊土于巳月为「相」——月令旺相者例证皆旺、休囚死者皆弱 → 推读身旺",
-            YunBoCalculator.analyze(chart("戊寅", "丁巳", "戊辰", "乙卯"), null).tuiDuNote,
+            "第七章·一：月令为命局干支旺衰之主宰——戊土生辰月，令为日主之比劫——辰丑土不帮扶戊己土，不以比劫论（第六章·4），以弱论：日主弱",
+            ec.wangShuaiNote,
         )
+        assertTrue(ec.duanYu.startsWith("日主：日主弱。阴阳："))
+        // 月令不帮扶而受制——师断二例相反：第七章例三（月令酉金两次受制→属身旺）、例七（月令巳二次受制→此命为身弱）——引擎待决
+        val e3 = ws("庚戌", "乙酉", "己未", "辛未")
+        assertEquals("二次受制", e3.ld("月支酉").zhiZhi)
+        assertEquals("待决", e3.wangShuai)
+        assertTrue(
+            e3.wangShuaiNote,
+            e3.wangShuaiNote.startsWith("第七章·一：月令为命局干支旺衰之主宰——己土生酉月，令为日主之食伤，本以弱论；然月支酉在局中二次受制"),
+        )
+        assertTrue(e3.duanYu.startsWith("日主：旺衰待决（月令受制——第七章后续待授）。"))
+    }
+
+    @Test
+    fun `第七章二 月令帮扶 不受制则日干以旺论 一次受制属旺 二次受伤则弱 三次身弱而不从`() {
+        fun ws(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
+        // 不受制——合成盘 壬寅 癸卯 甲子 乙丑：甲木生卯月（比劫），月支卯唯与年支寅相邻（比和），月柱癸卯干不克支
+        val e0 = ws("壬寅", "癸卯", "甲子", "乙丑")
+        assertEquals("身旺", e0.wangShuai)
+        assertEquals(
+            "第七章·二：月令帮扶日元——甲木生卯月，令为日主之比劫，决定了日干有50%的旺之可能；月支卯在局中不受制——日干以旺论（第七章·二·4）：日主旺",
+            e0.wangShuaiNote,
+        )
+        // 例十同盘 辛亥 庚寅 乙未 己卯：乙木生寅月（比劫），寅亥合绊寅增力，月柱庚寅同柱干克支——月令受制一次，仍属旺
+        // （师断从旺格）
+        assertEquals("受制一次", ws("辛亥", "庚寅", "乙未", "己卯").ld("月支寅").zhiZhi)
+        assertEquals("身旺", ws("辛亥", "庚寅", "乙未", "己卯").wangShuai)
+        // 一次受制——第七章例一 庚子 癸未 戊寅 壬子：「戊土日元生于未月旺，未土一次受伤应占50%，加上日元戊土所占的比例，戊土属旺」
+        val e = ws("庚子", "癸未", "戊寅", "壬子")
+        assertEquals("身旺", e.wangShuai)
+        assertEquals(listOf("日支寅木克月支未土·力小（异性相克力小） → 受克（减力）"), e.ld("月支未").events)
+        assertEquals("受制一次", e.ld("月支未").zhiZhi)
+        assertEquals(
+            "第七章·二：月令帮扶日元——戊土生未月，令为日主之比劫，决定了日干有50%的旺之可能；月支未在局中受制一次" +
+                "（日支寅木克月支未土·力小（异性相克力小） → 受克（减力））——月令一次受伤应占50%，加上日干戊土自身所占的比例——属旺（第七章例一）：日主旺",
+            e.wangShuaiNote,
+        )
+        // 二次受制——身弱：庚子 乙未 戊寅 壬子（寅克未、月干乙克未）——第七章例四「这就是月令两次受伤」
+        val e2 = ws("庚子", "乙未", "戊寅", "壬子")
+        assertEquals("二次受制", e2.ld("月支未").zhiZhi)
+        assertEquals("身弱", e2.wangShuai)
+        assertTrue(
+            e2.wangShuaiNote,
+            e2.wangShuaiNote.contains("月支未在局中二次受制") && e2.wangShuaiNote.contains("月令二次受伤，应小于50%，生身之力大减（第七章例四「这就是月令两次受伤」）：日主弱"),
+        )
+        // 第七章例四同盘 癸卯 乙丑 辛巳 丁酉：辛金生于丑月应该为旺，但丑被卯（年支）、乙（月干）双克——月令两次受伤，为身弱命
+        val e4 = ws("癸卯", "乙丑", "辛巳", "丁酉")
+        assertEquals(
+            listOf("年支卯木克月支丑土·力大（同性相克力大） → 受克（减力）", "月干乙木克月支丑土（同柱干克支） → 受克（减力）"),
+            e4.ld("月支丑").events,
+        )
+        assertEquals("二次受制", e4.ld("月支丑").zhiZhi)
+        assertEquals("身弱", e4.wangShuai)
+        // 三次受制——身弱而不从：辛丑 乙未 戊寅 壬子（丑未冲、寅克未、月干乙克未）
+        val e3 = ws("辛丑", "乙未", "戊寅", "壬子")
+        assertEquals("三次受制", e3.ld("月支未").zhiZhi)
+        assertEquals("身弱", e3.wangShuai)
+        assertTrue(
+            e3.wangShuaiNote,
+            e3.wangShuaiNote.contains("月支未在局中三次受制") && e3.wangShuaiNote.contains("月令三次受制，月令之力小于30%") &&
+                e3.wangShuaiNote.endsWith("身弱而不从（第七章例二「巳火其根不拨」）：日主弱"),
+        )
+    }
+
+    @Test
+    fun `例十八 月令空亡以年支为令 年支辰一次受制属旺`() {
+        // 丙辰 戊寅 庚戌 甲子（第六章·7 之例）：月令寅空亡，以年支辰为令（辰为庚之印）；辰唯与月支寅相邻，为寅所克——
+        // 土三字对木二字，未及太过之倍，不反克——令受制一次，仍属旺（第七章例一）。
+        // 【疑】年柱丙辰与月柱戊寅按讲义年上起月表不相配（丙年寅月为庚寅）——以讲义所列四柱论
+        val e18 = YunBoCalculator.analyze(chart("丙辰", "戊寅", "庚戌", "甲子"), null)
+        assertEquals("月令寅空亡——以年支辰为令·四季（土旺）", e18.wuXing.monthNote)
+        assertEquals(
+            "日柱庚戌属甲辰旬——旬空寅卯（局中月支寅落空）——月令寅空亡，以年支辰为令",
+            e18.xunKongNote,
+        )
+        assertEquals("受制一次", e18.ld("年支辰").zhiZhi)
+        // 师断「日元庚金生于辰年旺，月干戊土及时干戊土均可生身」
+        assertEquals("身旺", e18.wangShuai)
+        assertTrue(
+            e18.wangShuaiNote,
+            e18.wangShuaiNote.startsWith("第七章·二：月令帮扶日元——庚金以年支辰为令（月令寅空亡），令为日主之印枭") &&
+                e18.wangShuaiNote.contains("年支辰在局中受制一次") && e18.wangShuaiNote.endsWith("属旺（第七章例一）：日主旺"),
+        )
+    }
+
+    @Test
+    fun `根气 通根身库四柱 坐支墓通根戊戌 并入小结`() {
+        fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
+        // 第六章·9：「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」——六十甲子逐柱核，唯此四柱
+        val shenKu = (0..59).map { Pillar.fromCycleIndex(it) }
+            .filter { g("庚申", "甲申", it.fullName, "戊午").genJiNote.startsWith("丙戌、丁未、壬辰、癸丑为天干通根身库") }
+        assertEquals(listOf("丙戌", "壬辰", "丁未", "癸丑"), shenKu.map { it.fullName })
+        assertEquals(
+            "丙戌、丁未、壬辰、癸丑为天干通根身库——日柱丁未：丁火通根身库（未戌中藏火），其力量大于通根",
+            g("己亥", "丁丑", "丁未", "壬寅").genJiNote,
+        )
+        assertEquals(
+            "丙戌、丁未、壬辰、癸丑为天干通根身库——日柱癸丑：癸水通根身库（辰丑中藏水），其力量大于通根",
+            g("癸酉", "丁巳", "癸丑", "戊午").genJiNote,
+        )
+        // 第六章·3：戊戌——阳干之墓库不在月令而出现在坐支，是日元的根（丙戌、壬辰已从第 9 条）
+        val tg = g("庚戌", "甲申", "戊戌", "戊午")
+        assertEquals("阳干之墓库不在月令而出现在坐支——戊坐戌（土之墓）为通根，是日元的根，对日元有帮扶作用", tg.genJiNote)
+        assertTrue(tg.duanYu.startsWith("日主：旺衰待决（月令受制——第七章后续待授）。根气：戊坐戌（土之墓）为通根，是日元的根，对日元有帮扶作用。阴阳："))
+        // 墓库在月令者从「墓月弱」——通根之注不出
+        val mu = g("庚戌", "戊戌", "戊戌", "戊午")
+        assertEquals("阳干生于墓月皆以弱论——戊土生戌月（土之墓），月令为墓说明此干的状态为弱：日主弱", mu.wangShuaiNote)
+        assertEquals("", mu.genJiNote)
+        // 坐支非墓者不注
+        listOf("戊辰", "丙午", "壬寅", "甲子", "庚申").forEach { assertEquals("$it 之日", "", g("庚戌", "甲申", it, "戊午").genJiNote) }
+    }
+
+    @Test
+    fun `第七章 已授诸例之旺弱核对 十九例相符 十一例待决`() {
+        fun ws(vararg names: String) = YunBoCalculator.analyze(chart(*names), null).wangShuai
+        listOf(
+            "甲子 丁卯 壬寅 癸卯" to "身弱",      // 例一：壬生卯月·伤官——师断从弱格
+            "辛未 戊戌 丙辰 戊子" to "身弱",      // 例二：丙生戌月——墓月弱——师断从弱格
+            "壬午 乙巳 癸未 壬戌" to "身弱",      // 例三：癸生巳月·财——师断从弱格
+            "甲寅 己巳 丙子 庚寅" to "身旺",      // 例六：丙生巳月·比劫，巳为日支子所克一次受制——师断身旺
+            "癸丑 癸亥 癸丑 壬戌" to "身旺",      // 例八：癸生亥月·比劫，月令不受制——师断从强格
+            "辛亥 庚寅 乙未 己卯" to "身旺",      // 例十：乙生寅月·比劫——师断从旺格
+            "戊申 壬戌 戊午 甲寅" to "身弱",      // 例十一：戊生戌月——墓月弱——身弱
+            "戊寅 丁巳 戊辰 乙卯" to "身旺",      // 例十四：戊生巳月·印——戊土日元旺
+            "癸丑 甲寅 己丑 甲子" to "身弱",      // 例十五：己生寅月·官杀——己土日元从弱
+            "庚申 庚辰 丙午 戊戌" to "身弱",      // 例十六：郑孝胥——丙火日元弱不从
+            "壬午 庚戌 己酉 庚午" to "身旺",      // 例十九：冯玉祥——己生戌月·比劫——师断从旺格
+            "丙辰 戊寅 庚戌 甲子" to "身旺",      // 例十八：绥凌县乔某——庚金生于辰年旺（月令空亡以年支为令，一次受制属旺）
+            "甲午 戊辰 戊申 丁巳" to "身弱",      // 第七章之例（出《四柱预测学》）——戊土生于辰月弱
+            "庚子 癸未 戊寅 壬子" to "身旺",      // 第七章例一——未土一次受伤应占50%，戊土属旺
+            "辛丑 癸巳 丙子 丁酉" to "身弱",      // 第七章例二——月令巳火三次受制，身弱用比
+            "癸卯 乙丑 辛巳 丁酉" to "身弱",      // 第七章例四——丑被卯乙双克，月令两次受伤，为身弱命
+            "甲申 辛未 戊寅 甲寅" to "身旺",      // 第七章例七——未土一次受伤应占50%，戊土日元身旺
+            "壬寅 辛亥 乙丑 辛巳" to "身旺",      // 第七章例八——月令亥水空亡以年支寅为令，寅不受制，身旺
+            "丁巳 壬子 丙寅 己亥" to "身弱",      // 第七章例九——丙火生于子月弱，应为身弱
+        ).forEach { (name, wang) ->
+            val p = name.split(" ")
+            assertEquals(name, wang, ws(p[0], p[1], p[2], p[3]))
+        }
+        // 待决十一例（月令不帮扶而受制；师断已明而引擎之决待第七章后续）：
+        //   师断弱——例四「从弱格」（月支寅为午所合绊）、例五「从弱格」（寅为午所合绊、月干庚所克——二次受制）、例七「此命为身弱」（酉巳互绊、丑土晦巳火）、例九「从弱格」、例十三「戊土日元生于申月弱」、例二十「丁火日元生于丑月弱」；
+        //   师断旺——例十七「丁火坐巳为根又有甲木生为身旺格」、第七章例三「月令酉金两次受制……属身旺」、
+        //   例二十一 梅兰芳「丁火日元生于戌月偏旺……只能从强」（「月令戌土即论土也论火」——四土双重属性；月支戌为月干甲所克）
+        listOf(
+            "戊午 甲寅 庚子 丁丑" to "例四",
+            "丙午 庚寅 癸亥 乙卯" to "例五",
+            "癸酉 丁巳 癸丑 戊午" to "例七",
+            "庚寅 甲申 戊辰 丁巳" to "例九",
+            "庚戌 甲申 戊辰 戊午" to "例十三",
+            "己亥 丁丑 丁未 壬寅" to "例二十",
+            "戊午 庚申 丁巳 甲辰" to "例十七",
+            "庚戌 乙酉 己未 辛未" to "第七章例三",
+            "甲午 甲戌 丁酉 癸卯" to "例二十一",
+            "辛未 壬辰 乙亥 己卯" to "第七章例五", // 师断「辰土在局中不受制」——引擎计辰未刑一次（与师断之数不合，待师示）
+            "丁巳 癸卯 壬申 庚子" to "第七章例六", // 月支卯为日支申所克一次
+        ).forEach { (name, tag) ->
+            val p = name.split(" ")
+            assertEquals(tag, "待决", ws(p[0], p[1], p[2], p[3]))
+        }
     }
 
     @Test
@@ -830,7 +983,7 @@ class YunBoCalculatorTest {
         val r = YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null)
         assertTrue(
             r.duanYu,
-            r.duanYu.startsWith("日主：推读身弱。阴阳：阳4阴4——阴阳平衡。五行：月令卯·春（木旺），木最多（4字·旺）；太过：反生为克·木多火塞。天干：丁壬相合。"),
+            r.duanYu.startsWith("日主：日主弱。阴阳：阳4阴4——阴阳平衡。五行：月令卯·春（木旺），木最多（4字·旺）；太过：反生为克·木多火塞。天干：丁壬相合。"),
         )
         assertTrue(r.note, r.note.contains("师未授运断") && r.note.contains("待师传档"))
     }

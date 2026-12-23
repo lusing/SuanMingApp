@@ -26,6 +26,7 @@ import cn.xulun.bazi.model.YunBoYinYang
 import cn.xulun.bazi.model.YunBoYinYangTai
 import cn.xulun.bazi.model.YunBoYun
 import cn.xulun.bazi.model.YunBoYunShi
+import cn.xulun.bazi.model.YunBoZhiLiDu
 import cn.xulun.bazi.model.YunBoZi
 import cn.xulun.bazi.model.branchHiddenStems
 import kotlin.math.roundToInt
@@ -33,13 +34,15 @@ import kotlin.math.roundToInt
 /**
  * 云博道家八字分析引擎。讲义存档见 `.yunbo-reference.md`
  * （已落地：第一章 阴阳五行——阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘；
- * 第二章 天干地支——十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行与干土湿土·藏干；
+ * 第二章 天干地支——十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行与干土湿土·藏干／
+ * 地支作用 1～9（力度簿，见 [YunBoDiZhi]）；
  * 第三章 推算八字——排盘口径（子时为日的分界线）；
- * 第四章 排大运及流年、第五章 十神——十神五类之定义、生克、代表）。
+ * 第四章 排大运及流年、第五章 十神——十神五类之定义、生克、代表；
+ * 第六章 辰戌丑未四墓库 1～10；第七章 旺衰判断·一、二——令之帮扶与否、月令受制之数）。
  *
  * 口径总纲（第一章第一节·三）：「评判一个命局的好坏优劣，主要就是看其阴阳五行是否平衡」——
- * 本引擎只述阴阳之平衡消长、五行之旺衰与太过（反生为克／反克／亢乘）、天干之作用，
- * 格局用神、运断吉凶师未授，不作其断——大运只列阴阳消长与旺相休囚死之事实。
+ * 本引擎只述阴阳之平衡消长、五行之旺衰与太过（反生为克／反克／亢乘）、干支之作用、日主之旺衰，
+ * 格局（从旺、从弱）之判、用神、运断吉凶师未授，不作其断——大运只列阴阳消长、旺相休囚死、运岁干支与命局合冲刑之事实。
  *
  * 基线参数（阴阳平衡带、太过倍率、亢乘字数）师未明示量化口径——凡与事实冲突，以事实为准打补丁。
  * 带有事实的案例须同时走老引擎（传统综合引擎）分析对照（见 YunBoAnLiTest）。
@@ -231,18 +234,22 @@ object YunBoCalculator {
     fun analyze(baziRaw: BaziResult, daYun: DaYunInfo?, gender: Gender? = null): YunBoResult {
         val (bazi, paiPanNote) = ziShiRiJie(baziRaw)
         val yinYang = yinYangPart(bazi)
-        val wuXing = wuXingPart(bazi)
-        val byEl = wuXing.items.associateBy { it.element }
+        val items = wuXingItems(bazi)
+        val byEl = items.associateBy { it.element }
+        val zhiYong = YunBoDiZhi.inChart(bazi, byEl)
+        val zhiLiDu = withTongZhuKe(YunBoDiZhi.ledger(bazi, zhiYong), bazi)
+        val wuXing = wuXingPart(bazi, items, zhiLiDu)
         val ganGuanXi = ganGuanXiPart(bazi, byEl)
-        val yuns = daYun?.yuns?.map { yunPing(bazi, yinYang, it, byEl) } ?: emptyList()
-        val wangShuaiNote = wangShuaiNoteOf(bazi)
-        val tuiDuNote = tuiDuNoteOf(bazi)
+        val yuns = daYun?.yuns?.map { yunPing(bazi, yinYang, it, byEl, zhiLiDu) } ?: emptyList()
+        val (wangShuaiNote, wangShuai) = wangShuaiOf(bazi, zhiLiDu)
+        val genJiNote = genJiNoteOf(bazi)
         return YunBoResult(
             kouJing = "云博道家八字 · 阴阳五行平衡为纲——评判命局好坏优劣，主要看阴阳五行是否平衡；" +
                 "生中有克、克中有生，太过不及皆失其衡",
             paiPanNote = paiPanNote,
             wangShuaiNote = wangShuaiNote,
-            tuiDuNote = tuiDuNote,
+            wangShuai = wangShuai,
+            genJiNote = genJiNote,
             muKuNotes = muKuNotes(bazi),
             dayMaster = GAN_XING.getValue(bazi.dayPillar.stem),
             yinYang = yinYang,
@@ -253,22 +260,33 @@ object YunBoCalculator {
             zhiLeiXiang = bazi.branches.mapIndexed { i, br ->
                 "${PillarBranchLabels[i]}${br.chinese}：${ZHI_SHEN_TI.getValue(br)}·${ZHI_ZANG_FU.getValue(br)}"
             },
+            zhiYong = zhiYong,
+            zhiLiDu = zhiLiDu,
+            tongZhuNotes = tongZhuNotes(bazi),
+            qiYunQianLiuNianZhi = qiYunQianLiuNianZhi(bazi, daYun, zhiLiDu),
             yuns = yuns,
-            duanYu = duanYu(yinYang, wuXing, ganGuanXi, wangShuaiNote, tuiDuNote),
+            duanYu = duanYu(yinYang, wuXing, ganGuanXi, wangShuai, genJiNote, zhiLiDu),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
                 "第二章 天干地支（十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行·干土湿土·藏干）、" +
                 "第三章 推算八字（六十花甲子·年月日时之排法——子时为日的分界线）、" +
                 "第四章 排大运及流年（阳年男阴年女顺排、逆排反是·三日为一年）、" +
                 "第五章 十神（十神定义·十神生克·十神代表）、" +
-                "第六章 辰戌丑未四墓库（甲乙木见辰戌丑未均论财·阳干生于墓月皆以弱论——余条待传）。" +
+                "第六章 辰戌丑未四墓库（1 甲乙木见辰戌丑未均论财／2 阳干生于墓月皆以弱论／3 坐支墓为通根／4 辰丑土不帮扶戊己土／" +
+                "5 辰丑土藏水不克水泄火／6 未戌土为戊己土之根·月令空亡以年支为令／7 未戌土藏火克金制水／8 巳午火生辰戌丑未土／" +
+                "9 丙戌丁未壬辰癸丑通根身库／10 四土双重属性）。" +
+                "地支作用（第二章·地支作用 1～9）已落地：原局以相邻二支论（年–月、月–日、日–时；同柱之干克支计其支受制——【基线】），" +
+                "六合合绊·半合·冲·刑·生克·泄火之增减入力度簿，运岁之支与命局之支论合冲刑及三合三会；" +
+                "未戌有时刑有时帮扶、相害之用、三合化局之条件、谁绊谁之例外（例五）待授。" +
                 "基线参数（师未明示量化口径，以事实案例为准打补丁）：阴阳以八字本字计、藏干不计，" +
                 "阳占37.5%～62.5%为平衡、出带至25%／75%为阳盛阴衰／阴盛阳衰、越界为纯阳／纯阴；" +
                 "五行以天干＋地支本气计字数；太过＝字数≥3倍且季令不弱（母太过为反生为克、被克者太过为反克），" +
                 "当令一行≥5字为亢乘；天干作用以相邻二干论（隔干是否作用待师示）；" +
-                "相冲孰弱以原局＋所入运岁干支之字数较、同数以季令较；干生坐支而坐支当令＝干被旺化（据例三）。" +
-                "日主旺衰：已授者唯「阳干生于墓月皆以弱论」「坐支墓为通根」二则；其余所出「推读」非师授，" +
-                "系据已授诸例归纳（日主于月令旺相者旺、休囚死者弱），师授通法后以通法为准。" +
-                "待师传档：合化条件其余各项、地支作用之落地、格局用神、子女星、运断。" +
+                "相冲孰弱以原局＋所入运岁干支之字数较、同数以季令较；干生坐支：坐支当令曰干被旺化、非令曰化泄（据例三、例二十一）。" +
+                "日主旺衰（第七章·一、二）：月令为旺衰之主宰——生于财官杀伤食月以弱论（辰丑之于戊己土不以比劫论），月令不帮扶而受制者待决；" +
+                "生于印枭比劫月：月令不受制则日干以旺论、一次受制为互伤（应占50%，益以日干所占——属旺）、二次受制应小于50%（身弱）、" +
+                "三次受制月令之力小于30%（身弱而不从）；月支空亡以年支为令；阳干墓月弱。从旺、从弱之别不在其列（待授）。" +
+                "待师传档：合化条件其余各项、地支作用之余（未戌刑帮扶之辨、相害之用、三合化局之条件、谁绊谁之例外）、" +
+                "旺衰之决之余（月令不帮扶而受制之决、从旺从弱）、格局用神、子女星、运断。" +
                 "师未授运断——大运只列阴阳消长、旺相休囚死、冲合之事实，不下吉凶。" +
                 "带有事实的案例须同时以老引擎（上方传统综合区块）对照分析。",
         )
@@ -287,22 +305,94 @@ object YunBoCalculator {
             "（排盘引擎作夜子时、日柱不进，为${bazi.dayPillar.fullName}）"
     }
 
+    /** 天干通根身库之四柱（第六章·9）：丙戌、丁未、壬辰、癸丑 */
+    private val SHEN_KU = setOf("丙戌", "丁未", "壬辰", "癸丑")
+
     /**
-     * 日主旺衰之已授判语（第六章·2、3）——
-     * - 2「阳干生于墓月皆以弱论」：阳干生本行之墓月 → 日主弱；
-     * - 3「阳干的墓库不在月令时，而出现在坐支时是日元的根，对日元有帮扶作用」——「丙火、戊土、壬水见坐支墓为通根。即是丙戌，戊戌，壬辰」
-     *   （甲无甲未、庚无庚丑之柱，故唯此三者）→ 出通根之注，不独定旺衰。
-     * 余法待师传，不属此二例者不判。
+     * 令支之于日主帮扶与否（第七章·一：「月令是整个命局干支旺、衰的主宰……生于印、枭、比、劫以旺论，
+     * 生于财、官、杀、伤、食月以弱论」）——**辰丑之于戊己土不以比劫论**（第六章·4「辰丑土在命局中不帮扶戊己土」；
+     * 第七章例「戊土生于辰月弱」）。返回（令对日主之十神五类，是否帮扶，是否辰丑不帮扶）。
      */
-    private fun wangShuaiNoteOf(bazi: BaziResult): String {
+    fun lingBangFu(dayStem: HeavenlyStem, lingBranch: EarthlyBranch): Triple<YunBoShiShenLei, Boolean, Boolean> {
+        val lei = shiShenLeiOf(dayStem.element, lingBranch.element)
+        val chenChouBuBang = dayStem.element == Element.EARTH && lingBranch.element == Element.EARTH &&
+            (lingBranch == EarthlyBranch.CHEN || lingBranch == EarthlyBranch.CHOU)
+        val bang = (lei == YunBoShiShenLei.YIN_XIAO || lei == YunBoShiShenLei.BI_JIE) && !chenChouBuBang
+        return Triple(lei, bang, chenChouBuBang)
+    }
+
+    /**
+     * 日主旺衰之师授判语——返回（判语，结论字「身弱／身旺／待决」）。
+     * - 第六章·2「阳干生于墓月皆以弱论」；
+     * - 第七章·一：令为日主之财官杀伤食（并辰丑之于戊己）→ 以弱论；
+     * - 第七章·二·4：令帮扶日元（印枭比劫）而**月令在局中不受制** → 日干以旺论；
+     * - 第七章·二·1～3：令帮扶而月令受制（受制之数取自力度簿）——一次受制为互伤应占50%、益以日干所占——属旺（例一）；
+     *   二次受制应小于50%、生身之力大减——身弱（例四）；三次受制月令之力小于30%——身弱而不从（例二）；
+     * - 第七章·二·5：令不帮扶而受制——师断二例相反（例三「属身旺」、例七「此命为身弱」），其决待授，结论作「待决」。
+     * 月支空亡者以年支为令（第六章·6、7）。从旺、从弱之别不在其列（待师授）。
+     */
+    private fun wangShuaiOf(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>): Pair<String, String> {
         val dayStem = bazi.dayPillar.stem
-        val monthBranch = bazi.monthPillar.branch
-        if (shengYuMuYue(dayStem, monthBranch)) {
-            return "阳干生于墓月皆以弱论——${dayStem.chinese}${dayStem.element.chinese}生${monthBranch.chinese}月" +
-                "（${dayStem.element.chinese}之墓），月令为墓说明此干的状态为弱：日主弱"
+        val day = "${dayStem.chinese}${dayStem.element.chinese}"
+        val lingBranch = lingBranchOf(bazi)
+        val isMonth = lingBranch == bazi.monthPillar.branch
+        val where = if (isMonth) "生${lingBranch.chinese}月" else "以年支${lingBranch.chinese}为令（月令${bazi.monthPillar.branch.chinese}空亡）"
+        // 第六章·2
+        if (shengYuMuYue(dayStem, lingBranch)) {
+            return "阳干生于墓月皆以弱论——${day}${where}（${dayStem.element.chinese}之墓），月令为墓说明此干的状态为弱：日主弱" to "身弱"
+        }
+        val (lei, bang, chenChou) = lingBangFu(dayStem, lingBranch)
+        val lingLabel = PillarBranchLabels[if (isMonth) 1 else 0] + lingBranch.chinese
+        val du = zhiLiDu.first { it.label == lingLabel }
+        if (!bang) {
+            val tail = if (chenChou) "——辰丑土不帮扶戊己土，不以比劫论（第六章·4）" else ""
+            val head = "第七章·一：月令为命局干支旺衰之主宰——${day}${where}，令为日主之${lei.chinese}$tail"
+            return if (du.zhi == 0) {
+                "$head，以弱论：日主弱" to "身弱"
+            } else {
+                // 月令不帮扶而受制：师断二例相反——第七章例三「月令酉金两次受制，其力小于50%……属身旺」；
+                // 例七 酉巳互绊、丑土晦巳火（月令巳二次受制）而「此命为身弱」——受制之后何以合看待授
+                "$head，本以弱论；然${lingLabel}在局中${du.zhiZhi}（${du.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") }.joinToString("；")}）——" +
+                    "月令之力因制而衰，旺衰之决待第七章后续" to "待决"
+            }
+        }
+        val head = "第七章·二：月令帮扶日元——${day}${where}，令为日主之${lei.chinese}，决定了日干有50%的旺之可能；"
+        val shouZhiEvents = du.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") }
+        val li = when (du.zhi) {
+            0 -> "${lingLabel}在局中不受制——日干以旺论（第七章·二·4）：日主旺" to "身旺"
+            // 第七章例一（庚子 癸未 戊寅 壬子）：「戊土日元生于未月旺，未土一次受伤应占50%，加上日元戊土所占的比例，戊土属旺」
+            1 -> "${lingLabel}在局中受制一次（${shouZhiEvents.joinToString("；")}）——月令一次受伤应占50%，" +
+                "加上日干${day}自身所占的比例——属旺（第七章例一）：日主旺" to "身旺"
+            // 第七章例四（癸卯 乙丑 辛巳 丁酉）：「辛金生于丑月应该为旺，但丑被卯乙双克，生辛之力大减……为身弱命（这就是月令两次受伤）」
+            2 -> "${lingLabel}在局中二次受制（${shouZhiEvents.joinToString("；")}）——月令二次受伤，应小于50%，生身之力大减" +
+                "（第七章例四「这就是月令两次受伤」）：日主弱" to "身弱"
+            // 第七章例二（辛丑 癸巳 丙子 丁酉）：「月令巳火虽三次受制却不从弱，巳火其根不拨……身弱用比」
+            else -> {
+                val times = if (du.zhi == 3) "月令三次受制，月令之力小于30%" else "月令${du.zhi}次受制，月令之力愈小"
+                "${lingLabel}在局中${du.zhiZhi}（${shouZhiEvents.joinToString("；")}）——$times，" +
+                    "月令帮扶之力不及，身弱而不从（第七章例二「巳火其根不拨」）：日主弱" to "身弱"
+            }
+        }
+        return head + li.first to li.second
+    }
+
+    /**
+     * 根气之注（第六章·3、9）——
+     * - 9「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」（丙丁火通根于未戌所藏之火、壬癸水通根于辰丑所藏之水）；
+     * - 3「丙火、戊土、壬水见坐支墓为通根……阳干的墓库不在月令时，而出现在坐支时是日元的根，对日元有帮扶作用」
+     *   （甲无甲未、庚无庚丑之柱；丙戌、壬辰已从第 9 条，故此处唯戊戌）。
+     */
+    private fun genJiNoteOf(bazi: BaziResult): String {
+        val dayStem = bazi.dayPillar.stem
+        if (bazi.dayPillar.fullName in SHEN_KU) {
+            val ku = if (dayStem.element == Element.FIRE) "未戌" else "辰丑"
+            val cang = if (dayStem.element == Element.FIRE) "火" else "水"
+            return "丙戌、丁未、壬辰、癸丑为天干通根身库——日柱${bazi.dayPillar.fullName}：" +
+                "${dayStem.chinese}${dayStem.element.chinese}通根身库（${ku}中藏${cang}），其力量大于通根"
         }
         val mu = MU_KU.getValue(dayStem.element)
-        if (dayStem.yang && bazi.dayPillar.branch == mu) {
+        // 「阳干的墓库**不在月令时**，而出现在坐支时是日元的根」——墓库在令者已从「墓月弱」，不曰通根
+        if (dayStem.yang && bazi.dayPillar.branch == mu && lingBranchOf(bazi) != mu) {
             return "阳干之墓库不在月令而出现在坐支——${dayStem.chinese}坐${mu.chinese}（${dayStem.element.chinese}之墓）为通根，" +
                 "是日元的根，对日元有帮扶作用"
         }
@@ -310,27 +400,62 @@ object YunBoCalculator {
     }
 
     /**
-     * 旺衰推读——**非师授**。已授诸例师断之旺弱，与「日主于月令之旺相休囚死」逐一相符：
-     * 旺、相者皆旺（例六丙生巳月、例八癸生亥月、例十乙生寅月、例十四戊生巳月）；
-     * 休、囚、死者皆弱（例一壬生卯月、例二丙生丑月、例三癸生巳月、例四庚生寅月、例五癸生寅月、例七癸生巳月、
-     * 例九戊生申月、例十三戊生申月）；阳干墓月者弱（第六章·2，已有明文——返回 null）。
-     * 旺衰通法师未授——此处只作推读，师授通法后以通法为准。从强、从旺、从弱之别不在推读之列。
+     * 同柱干支之克（第六章·7、9）——「天干作用地支」：
+     * - 干克支（例二十「年干己土克亥水」——官星为忌被制）；支克干；未戌之中藏火克金干（例十八「取坐下戌土可克日元庚金为用」）。
+     * 同柱而论；隔柱之干支是否作用待师示。
      */
-    fun tuiDuOf(dayStem: HeavenlyStem, monthBranch: EarthlyBranch): String? {
-        if (shengYuMuYue(dayStem, monthBranch)) return null
-        val state = stateOf(dayStem.element, wuJiOf(monthBranch).ling)
-        return if (state == WangXiang.WANG || state == WangXiang.XIANG) "身旺" else "身弱"
+    private fun tongZhuNotes(bazi: BaziResult): List<String> {
+        val out = mutableListOf<String>()
+        bazi.pillars.forEachIndexed { i, p ->
+            val lg = "${PillarStemLabels[i]}${p.stem.chinese}"
+            val lz = "${PillarBranchLabels[i]}${p.branch.chinese}"
+            val same = p.stem.yang == (p.branch.ordinal % 2 == 0)
+            val f = if (same) "力大（同性）" else "力小（异性）"
+            when {
+                p.stem.element.controls == p.branch.element ->
+                    out += "$lg${p.stem.element.chinese}克$lz${p.branch.element.chinese}·$f——天干作用地支，${lz}减力"
+                p.branch.element.controls == p.stem.element ->
+                    out += "$lz${p.branch.element.chinese}克$lg${p.stem.element.chinese}·$f——地支作用天干，${lg}减力"
+                (p.branch == EarthlyBranch.WEI || p.branch == EarthlyBranch.XU) && p.stem.element == Element.METAL ->
+                    out += "${lz}克${lg}——未戌土之中藏火，克金·$f"
+            }
+        }
+        return out
     }
 
-    private fun tuiDuNoteOf(bazi: BaziResult): String {
-        val dayStem = bazi.dayPillar.stem
-        val monthBranch = bazi.monthPillar.branch
-        val tui = tuiDuOf(dayStem, monthBranch) ?: return ""
-        val state = stateOf(dayStem.element, wuJiOf(monthBranch).ling)
-        val tongGen = if (dayStem.yang && bazi.dayPillar.branch == MU_KU.getValue(dayStem.element)) "；坐支墓通根，于帮扶为益" else ""
-        return "推读（旺衰通法师未授，据已授诸例归纳）：日主${dayStem.chinese}${dayStem.element.chinese}于${monthBranch.chinese}月为「${state.chinese}」——" +
-            "月令旺相者例证皆旺、休囚死者皆弱 → 推读${tui}${tongGen}"
+    /**
+     * 同柱之干克支者，其支亦受制——计入力度簿（第六章·9「天干作用地支」；第七章例二「月令巳火虽三次受制」，
+     * 其一即月干癸水克月支巳火）。
+     */
+    private fun withTongZhuKe(ledger: List<YunBoZhiLiDu>, bazi: BaziResult): List<YunBoZhiLiDu> =
+        ledger.mapIndexed { i, zd ->
+            val p = bazi.pillars[i]
+            if (p.stem.element.controls == p.branch.element) {
+                zd.copy(
+                    zhi = zd.zhi + 1,
+                    events = zd.events +
+                        "${PillarStemLabels[i]}${p.stem.chinese}${p.stem.element.chinese}克${zd.label}${p.branch.element.chinese}（同柱干克支） → 受克（减力）",
+                )
+            } else {
+                zd
+            }
+        }
+
+    /** 旬空二支：日柱所在旬（甲子／甲戌／甲申／甲午／甲辰／甲寅旬）之空亡 */
+    fun xunKongOf(bazi: BaziResult): List<EarthlyBranch> {
+        val xunShou = Pillar.fromCycleIndex(bazi.dayPillar.cycleIndex / 10 * 10)
+        return (10..11).map { EarthlyBranch.fromIndex(xunShou.branch.ordinal + it) }
     }
+
+    /**
+     * 令支——第六章·6「月令丑土空亡，以年支寅木为令」、第六章·7「月令寅木及时支寅木皆空亡，以年支辰土为令」：
+     * 月支落旬空者以年支为令（旺相休囚死、墓月、旺衰皆以令支论）；年支亦空者何以代之待师示，仍以年支论。
+     */
+    fun lingBranchOf(bazi: BaziResult): EarthlyBranch =
+        if (bazi.monthPillar.branch in xunKongOf(bazi)) bazi.yearPillar.branch else bazi.monthPillar.branch
+
+    /** 令之五行 */
+    fun lingOf(bazi: BaziResult): Element = wuJiOf(lingBranchOf(bazi)).ling
 
     /**
      * 四墓库之论——已授者唯第六章·1「甲乙木见辰戌丑未均论财」：
@@ -344,13 +469,17 @@ object YunBoCalculator {
         //            启土作用时论比劫，视命局而定。」；第六章·3：「辰土在局中即论土又论水」。【基线】土日主（戊己）见辰丑皆注；
         //            「启水／启土作用」之判法待师示，此处两存其说。
         if (dayEl == Element.EARTH) {
+            val out = mutableListOf<String>()
             val chenChou = bazi.branches.withIndex().filter { it.value == EarthlyBranch.CHEN || it.value == EarthlyBranch.CHOU }
-            if (chenChou.isEmpty()) return emptyList()
-            val hasChen = chenChou.any { it.value == EarthlyBranch.CHEN }
-            return listOf(
-                "${names(chenChou)}——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）" +
-                    (if (hasChen) "；辰又即论土又论水" else "") + "；在大运流年上有时亦会帮助戊己土",
-            )
+            if (chenChou.isNotEmpty()) {
+                val hasChen = chenChou.any { it.value == EarthlyBranch.CHEN }
+                out += "${names(chenChou)}——辰丑土在命局中不帮扶戊己土：启水作用时论财、启土作用时论比劫（视命局而定——判法待师示）" +
+                    (if (hasChen) "；辰又即论土又论水" else "") + "；在大运流年上有时亦会帮助戊己土"
+            }
+            // 第六章·6：「未戌土是戊己土的根，未戌土能帮扶戊己土」
+            val weiXu = bazi.branches.withIndex().filter { it.value == EarthlyBranch.WEI || it.value == EarthlyBranch.XU }
+            if (weiXu.isNotEmpty()) out += "${names(weiXu)}——未戌土是戊己土的根，能帮扶戊己土"
+            return out
         }
         if (dayEl != Element.WOOD) return emptyList()
         val tu = bazi.branches.withIndex().filter { it.value.element == Element.EARTH }
@@ -408,15 +537,22 @@ object YunBoCalculator {
 
     // ── 第一章第二节 · 五行 ──
 
-    private fun wuXingPart(bazi: BaziResult): YunBoWuXing {
-        val monthBranch = bazi.monthPillar.branch
-        val wuJi = wuJiOf(monthBranch)
+    private fun wuXingItems(bazi: BaziResult): List<YunBoWuXingItem> =
+        Element.entries.map { wuXingItem(bazi, it, lingOf(bazi)) }
+
+    private fun wuXingPart(bazi: BaziResult, items: List<YunBoWuXingItem>, zhiLiDu: List<YunBoZhiLiDu>): YunBoWuXing {
+        val lingBranch = lingBranchOf(bazi)
+        val wuJi = wuJiOf(lingBranch)
         val ling = wuJi.ling
+        val monthNote = if (lingBranch == bazi.monthPillar.branch) {
+            "月令${lingBranch.chinese}·${wuJi.chinese}（${ling.chinese}旺）"
+        } else {
+            "月令${bazi.monthPillar.branch.chinese}空亡——以年支${lingBranch.chinese}为令·${wuJi.chinese}（${ling.chinese}旺）"
+        }
         val lingNote = "${ling.chinese}旺（当令者旺），${ling.generates.chinese}相（${ling.chinese}所生者），" +
             Element.entries.first { it.generates == ling }.chinese + "休（生${ling.chinese}者），" +
             Element.entries.first { it.controls == ling }.chinese + "囚（克${ling.chinese}者），" +
             "${ling.controls.chinese}死（${ling.chinese}所克者）"
-        val items = Element.entries.map { wuXingItem(bazi, it, ling) }
         val byEl = items.associateBy { it.element }
         val out = mutableListOf<YunBoShiHeng>()
 
@@ -451,27 +587,38 @@ object YunBoCalculator {
         }
 
         // 亢乘：亢极太过往往易折；有制则成器（「金旺得火，方成器皿」）
+        // 例八补正：「有制」须看制神自身是否受伤——癸丑癸亥癸丑壬戌：水5字当令而土3字在局，然丑戌互刑受伤、土不任制，师断从强格
         items.filter { it.state == WangXiang.WANG && it.count >= KANG_CHENG_MIN_COUNT }.forEach { x ->
             val ctrlEl = Element.entries.first { it.controls == x.element }
             val ctrl = byEl.getValue(ctrlEl)
             val youZhi = ctrl.count > 0
+            val zhiShang = zhiLiDu.filter { it.element == ctrlEl && it.zhi > 0 }
             val phrase = when {
-                x.element == Element.METAL && youZhi -> "金旺得火，方成器皿"
+                x.element == Element.METAL && youZhi && zhiShang.isEmpty() -> "金旺得火，方成器皿"
+                x.element == Element.METAL && youZhi -> "金旺得火·制神受伤"
                 x.element == Element.METAL -> "金旺无火·亢极易折"
-                youZhi -> "${x.element.chinese}旺得${ctrlEl.chinese}"
+                youZhi && zhiShang.isEmpty() -> "${x.element.chinese}旺得${ctrlEl.chinese}"
+                youZhi -> "${x.element.chinese}旺得${ctrlEl.chinese}·制神受伤"
                 else -> "${x.element.chinese}旺无${ctrlEl.chinese}·亢极易折"
             }
             out += YunBoShiHeng(
                 type = YunBoShiHengType.KANG_CHENG,
                 phrase = phrase,
                 detail = "${x.element.chinese}当令而${x.count}字——亢极太过往往易折；" +
-                    if (youZhi) "局中有${ctrlEl.chinese}（${ctrl.count}字）制之，亢而有制" else "局中无${ctrlEl.chinese}，亢极无制、太过易折",
+                    if (!youZhi) {
+                        "局中无${ctrlEl.chinese}，亢极无制、太过易折"
+                    } else if (zhiShang.isEmpty()) {
+                        "局中有${ctrlEl.chinese}（${ctrl.count}字）制之，亢而有制"
+                    } else {
+                        val shang = zhiShang.filter { it.branch.element == ctrlEl }.joinToString("、") { it.label }
+                        "局中有${ctrlEl.chinese}（${ctrl.count}字）制之，然${shang}已受制——制神受伤则不任制（据例八：师断从强格；从格之判待授）"
+                    },
             )
         }
 
         return YunBoWuXing(
             wuJi = wuJi,
-            monthNote = "月令${monthBranch.chinese}·${wuJi.chinese}（${ling.chinese}旺）",
+            monthNote = monthNote,
             lingNote = lingNote,
             items = items,
             tuNote = bazi.branches.filter { it.element == Element.EARTH }
@@ -565,27 +712,45 @@ object YunBoCalculator {
     }
 
     /**
-     * 干支同柱之旺化（据例三「乙木在局中被巳火旺化」）：干生其坐支，而坐支之五行当令——干被旺化。
+     * 干支同柱之化泄——干生其坐支，干被坐支泄：
+     * - 坐支当令者曰「旺化」（例三「乙木在局中被巳火旺化」——巳火当令）；
+     * - 坐支不当令者曰「化泄」（例二十一「时干癸水虚浮无根又被坐下卯木化泄」——卯非当令）。
      */
     private fun huaNotes(bazi: BaziResult): List<String> {
-        val ling = wuJiOf(bazi.monthPillar.branch).ling
+        val ling = lingOf(bazi)
         return bazi.pillars.mapIndexedNotNull { i, p ->
-            if (p.stem.element.generates == p.branch.element && p.branch.element == ling) {
-                "${PillarStemLabels[i]}${p.stem.chinese}坐${PillarBranchLabels[i]}${p.branch.chinese}——" +
-                    "${p.stem.chinese}${p.stem.element.chinese}生${p.branch.chinese}${p.branch.element.chinese}，" +
-                    "${p.branch.chinese}${p.branch.element.chinese}当令旺，${p.stem.chinese}${p.stem.element.chinese}被${p.branch.chinese}${p.branch.element.chinese}旺化"
+            if (p.stem.element.generates == p.branch.element) {
+                val head = "${PillarStemLabels[i]}${p.stem.chinese}坐${PillarBranchLabels[i]}${p.branch.chinese}——" +
+                    "${p.stem.chinese}${p.stem.element.chinese}生${p.branch.chinese}${p.branch.element.chinese}"
+                if (p.branch.element == ling) {
+                    "$head，${p.branch.chinese}${p.branch.element.chinese}当令旺，${p.stem.chinese}${p.stem.element.chinese}被${p.branch.chinese}${p.branch.element.chinese}旺化"
+                } else {
+                    "$head，${p.stem.chinese}${p.stem.element.chinese}被坐下${p.branch.chinese}${p.branch.element.chinese}化泄"
+                }
             } else {
                 null
             }
         }
     }
 
-    /** 日柱旬空：日柱所在旬（甲子／甲戌／甲申／甲午／甲辰／甲寅旬）之空亡二支 */
+    /**
+     * 旬空之注：日柱所在旬之空亡二支；月支落空者记「以年支为令」（第六章·6、7），年支亦空者记其待授；
+     * 命局四支中落空者并列出（空亡于他处之义用待授）。
+     */
     private fun xunKongNote(bazi: BaziResult): String {
         val day = bazi.dayPillar
+        val kong = xunKongOf(bazi)
         val xunShou = Pillar.fromCycleIndex(day.cycleIndex / 10 * 10)
-        val kong = (10..11).joinToString("") { EarthlyBranch.fromIndex(xunShou.branch.ordinal + it).chinese }
-        return "日柱${day.fullName}属${xunShou.fullName}旬——旬空${kong}"
+        val base = "日柱${day.fullName}属${xunShou.fullName}旬——旬空${kong.joinToString("") { it.chinese }}"
+        val kongZhi = bazi.branches.withIndex().filter { it.value in kong }
+        if (kongZhi.isEmpty()) return base
+        val labels = kongZhi.joinToString("、") { PillarBranchLabels[it.index] + it.value.chinese }
+        return when {
+            bazi.monthPillar.branch !in kong -> "$base（局中${labels}落空——空亡之义用待授）"
+            bazi.yearPillar.branch !in kong ->
+                "$base（局中${labels}落空）——月令${bazi.monthPillar.branch.chinese}空亡，以年支${bazi.yearPillar.branch.chinese}为令"
+            else -> "$base（局中${labels}落空）——月令、年支皆空亡，何以代令待师示（暂以年支为令）"
+        }
     }
 
     /** 天干相生：同性相生力大，异性相生力小 */
@@ -615,9 +780,15 @@ object YunBoCalculator {
     private fun force(x: HeavenlyStem, y: HeavenlyStem, shengKe: String): String =
         if (x.yang == y.yang) "力大（同性相${shengKe}力大）" else "力小（异性相${shengKe}力小）"
 
-    // ── 大运（只列事实：运柱阴阳消长、运支之季与日主旺相休囚死、运岁之干与命局之合冲——师未授运断，不下吉凶） ──
+    // ── 大运（只列事实：运柱阴阳消长、运支之季与日主旺相休囚死、运岁之干支与命局之合冲刑——师未授运断，不下吉凶） ──
 
-    private fun yunPing(bazi: BaziResult, base: YunBoYinYang, yun: DaYun, byEl: Map<Element, YunBoWuXingItem>): YunBoYun {
+    private fun yunPing(
+        bazi: BaziResult,
+        base: YunBoYinYang,
+        yun: DaYun,
+        byEl: Map<Element, YunBoWuXingItem>,
+        zhiLiDu: List<YunBoZhiLiDu>,
+    ): YunBoYun {
         val gan = yun.pillar.stem
         val zhi = yun.pillar.branch
         val addYang = (if (yinYangOf(gan) == YinYang.YANG) 1 else 0) + (if (yinYangOf(zhi) == YinYang.YANG) 1 else 0)
@@ -649,6 +820,8 @@ object YunBoCalculator {
             },
             chongNote = chongNoteOf(gan, "运干", bazi, byEl, yunEl),
             liuNianNotes = yun.liuNian.mapNotNull { liuNianNote(bazi, it, byEl, yunEl) },
+            yunZhiNotes = YunBoDiZhi.yunZhi(bazi, zhiLiDu, zhi),
+            liuNianZhiNotes = yun.liuNian.flatMap { YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, zhi, it) },
         )
     }
 
@@ -686,16 +859,30 @@ object YunBoCalculator {
             "——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"
     }
 
+    /** 起运前之流年（出生年至首运之前一年）——流年支与命局之支之合、冲、刑、三合、三会（无运支；例十七）。 */
+    private fun qiYunQianLiuNianZhi(bazi: BaziResult, daYun: DaYunInfo?, zhiLiDu: List<YunBoZhiLiDu>): List<String> {
+        val first = daYun?.yuns?.firstOrNull() ?: return emptyList()
+        return (bazi.birthDateTime.year until first.startYear).take(15).flatMap { y ->
+            YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, null, LiuNian(year = y, pillar = Pillar.fromCycleIndex(y - 4)))
+        }
+    }
+
     // ── 小结 ──
 
-    private fun duanYu(yy: YunBoYinYang, wx: YunBoWuXing, gx: List<YunBoGanGuanXi>, wangShuai: String, tuiDu: String): String = buildString {
-        if (wangShuai.startsWith("阳干生于墓月")) {
-            append("日主：日主弱（阳干生于墓月）。")
-        } else {
-            append("日主：")
-            if (wangShuai.isNotEmpty()) append("坐支墓通根，对日元有帮扶作用；")
-            if (tuiDu.isNotEmpty()) append("推读${tuiDu.substringAfterLast("→ 推读")}。")
+    private fun duanYu(
+        yy: YunBoYinYang,
+        wx: YunBoWuXing,
+        gx: List<YunBoGanGuanXi>,
+        wangShuai: String,
+        genJi: String,
+        zhiLiDu: List<YunBoZhiLiDu>,
+    ): String = buildString {
+        when (wangShuai) {
+            "身弱" -> append("日主：日主弱。")
+            "身旺" -> append("日主：日主旺。")
+            else -> append("日主：旺衰待决（月令受制——第七章后续待授）。")
         }
+        if (genJi.isNotEmpty()) append("根气：${genJi.substringAfter("——")}。")
         append("阴阳：阳${yy.yang}阴${yy.yin}——${yy.tai.chinese}")
         if (yy.tai != YunBoYinYangTai.PING_HENG) append("（阴阳失衡）")
         append("。五行：${wx.monthNote}，")
@@ -718,6 +905,12 @@ object YunBoCalculator {
             else (he + chong + fanKe).joinToString("；"),
         )
         append("。")
+        val zhiShouZhi = zhiLiDu.filter { it.zhi > 0 }
+        if (zhiShouZhi.isNotEmpty()) {
+            append("地支受制：")
+            append(zhiShouZhi.joinToString("、") { "${it.label}${it.zhiZhi}" })
+            append("。")
+        }
     }
 
     private fun percent(part: Int, total: Int): Int = (part.toDouble() / total * 100).roundToInt()
