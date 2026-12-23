@@ -237,6 +237,8 @@ data class YunBoYun(
     val laiYunNote: String = "",
     /** 本运十年中，命局之干支来到流年上之年；无则空 */
     val liuNianLaiYunNotes: List<String> = emptyList(),
+    /** 本运十年中，流年干支与大运干支之间之作用（冲、合、刑、克、生、泄、帮——第十章三节七「亥水被巳火冲」）；无则空 */
+    val liuNianDuiYunNotes: List<String> = emptyList(),
 )
 
 /** 地支作用之类型（第二章·地支作用 1～9） */

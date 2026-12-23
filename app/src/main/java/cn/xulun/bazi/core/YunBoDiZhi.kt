@@ -414,6 +414,37 @@ internal object YunBoDiZhi {
     ): List<String> =
         suiNotes("流年支", ln.pillar.branch, bazi, ledger, includeBanHe = true, otherSui = yunZhi, prefix = "${ln.year}${ln.pillar.fullName}：")
 
+    /**
+     * 流年支与大运支之合（六合、半合）、冲、刑——运与年之间（第十章三节七例 林彪「巳火冲局中最有力的用神亥水必出大凶。
+     * 遇辛亥流年，亥水被巳火冲大凶」）；生、克、泄、帮另在 YunBoCalculator；无则空
+     */
+    fun yunLiuZhi(yunZhi: EarthlyBranch, lnZhi: EarthlyBranch, bazi: BaziResult, prefix: String): List<String> {
+        val k = key(lnZhi, yunZhi)
+        val a = "流年支${lnZhi.chinese}"
+        val b = "运支${yunZhi.chinese}"
+        HE[k]?.let { r ->
+            return listOf(
+                "$prefix${a}合${b}（${r.name}合绊·${r.kind}·合化${r.hua.chinese}）——" +
+                    (if (r.both) "两方均减力" else "${r.zeng!!.chinese}增力、${r.jian!!.chinese}减力"),
+            )
+        }
+        CHONG[k]?.let { name ->
+            return listOf("$prefix${a}冲${b}（${name}相冲）——受冲两方均减力；运与年相冲，大运之支受伤")
+        }
+        return when (k) {
+            K_CHOU_XU -> listOf("$prefix${a}与${b}（丑戌）互刑——两方均受伤")
+            K_CHEN_WEI -> listOf("$prefix${a}与${b}（辰未）相刑——两方受伤")
+            K_WEI_XU -> listOf("$prefix${a}与${b}（未戌）——有时论刑、有时论帮扶（条件待授）")
+            K_YIN_SI -> if (YunBoCalculator.stateOf(Element.FIRE, YunBoCalculator.lingOf(bazi)) == WangXiang.WANG) {
+                listOf("$prefix${a}与${b}（寅巳）——巳火旺，论生")
+            } else {
+                listOf("$prefix${a}与${b}（寅巳）——巳火弱，论刑（木多火塞），两方均受伤")
+            }
+            K_ZI_MAO -> listOf("$prefix${a}与${b}（子卯）——命局中论生不论刑；运岁相作用时可论刑")
+            else -> emptyList()
+        }
+    }
+
     private fun suiNotes(
         what: String,
         s: EarthlyBranch,

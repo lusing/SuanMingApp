@@ -1699,6 +1699,13 @@ object YunBoCalculator {
                     "${ln.year}${ln.pillar.fullName}：命局之干支来到流年上——流年" + laiZhiText(ln.pillar.stem, ln.pillar.branch, bazi)
                 }
             },
+            liuNianDuiYunNotes = yun.liuNian.flatMap { ln ->
+                val pre = "${ln.year}${ln.pillar.fullName}："
+                val zNotes = YunBoDiZhi.yunLiuZhi(zhi, ln.pillar.branch, bazi, pre).ifEmpty {
+                    suiZhiDuiText(ln.pillar.branch, zhi, "流年支", "运支")?.let { listOf(pre + it) } ?: emptyList()
+                }
+                zNotes + (ganDuiText(ln.pillar.stem, gan, "流年干", "运干")?.let { listOf(pre + it) } ?: emptyList())
+            },
         )
     }
 
@@ -1709,6 +1716,32 @@ object YunBoCalculator {
         if (lg.isEmpty() && lz.isEmpty()) return null
         return "干${gan.chinese}" + (if (lg.isNotEmpty()) "即命局$lg" else "不在命局") +
             "、支${zhi.chinese}" + (if (lz.isNotEmpty()) "即命局$lz" else "不在命局")
+    }
+
+    /**
+     * 流年干与大运干之间之作用（运与年之间——第十章三节七「乙木生丁火」、三节二「庚申年制乙卯」、三节三「甲木财星生丁火官星」）：
+     * 冲、合、克、生、泄（被生）、帮；无则 null
+     */
+    private fun ganDuiText(a: HeavenlyStem, b: HeavenlyStem, aName: String, bName: String): String? = when {
+        TIAN_GAN_CHONG[a] == b -> "${aName}${a.chinese}冲${bName}${b.chinese}：${a.chinese}${b.chinese}相冲——相冲双方均减力"
+        WU_HE[a]?.first == b -> "${aName}${a.chinese}合${bName}${b.chinese}（${WU_HE.getValue(a).second.name}合化${WU_HE.getValue(a).second.hua.chinese}）" +
+            "——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"
+        a.element.controls == b.element -> "${aName}${a.chinese}克${bName}${b.chinese}·${force(a, b, "克")}"
+        b.element.controls == a.element -> "${bName}${b.chinese}克${aName}${a.chinese}·${force(b, a, "克")}"
+        a.element.generates == b.element -> "${aName}${a.chinese}生${bName}${b.chinese}·${force(a, b, "生")}"
+        b.element.generates == a.element -> "${aName}${a.chinese}泄${bName}${b.chinese}（${bName}${b.chinese}生${aName}${a.chinese}）·${force(b, a, "生")}"
+        a.element == b.element -> "${aName}${a.chinese}帮${bName}${b.chinese}（同属${a.element.chinese}）"
+        else -> null
+    }
+
+    /** 流年支与大运支之间之克、生、泄、帮（合、冲、刑另由 YunBoDiZhi.yunLiuZhi 列）；无则 null */
+    private fun suiZhiDuiText(a: EarthlyBranch, b: EarthlyBranch, aName: String, bName: String): String? = when {
+        a.element.controls == b.element -> "${aName}${a.chinese}克${bName}${b.chinese}·${a.element.chinese}克${b.element.chinese}"
+        b.element.controls == a.element -> "${bName}${b.chinese}克${aName}${a.chinese}·${b.element.chinese}克${a.element.chinese}"
+        a.element.generates == b.element -> "${aName}${a.chinese}生${bName}${b.chinese}·${a.element.chinese}生${b.element.chinese}"
+        b.element.generates == a.element -> "${aName}${a.chinese}泄${bName}${b.chinese}（${bName}${b.chinese}生${aName}${a.chinese}）"
+        a.element == b.element -> "${aName}${a.chinese}帮${bName}${b.chinese}（同属${a.element.chinese}）"
+        else -> null
     }
 
     /**

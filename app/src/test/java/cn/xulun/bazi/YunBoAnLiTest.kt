@@ -1331,6 +1331,10 @@ class YunBoAnLiTest {
             jiaYin.liuNianGanNotes.filter { it.startsWith("2007丁亥：") },
         )
         assertTrue("${jiaYin.liuNianZhiNotes}", jiaYin.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥冲命局月支巳（巳亥相冲）") })
+        assertTrue(
+            "${jiaYin.liuNianDuiYunNotes}",
+            jiaYin.liuNianDuiYunNotes.any { it == "2007丁亥：流年干丁泄运干甲（运干甲生流年干丁）·力小（异性相生力小）" }, // 「甲木财星生丁火官星」——运与年之间
+        )
         // 第十章三节四例 龚某 壬辰 癸丑 戊午 庚申（乾造，1953）：大运「甲寅 乙卯 丙辰 丁巳 戊午」；「乙卯大运为官星出现被制即升……
         //   也可看成乙木官星合绊庚金启了好作用升官」「戊午大运，戊午即是命局中的日干、日支来到大运上……癸未年，未土合绊午火，印星
         //   直接被制丧母。甲申年，甲木直接克戊土患上肝癌……乙酉年，酉绊丑丑填实泄午火大凶」
@@ -1361,6 +1365,14 @@ class YunBoAnLiTest {
         // 「酉绊丑」——流年支之半合自此亦列（此前流年支只列六合）
         assertTrue("${wuWu.liuNianZhiNotes}", wuWu.liuNianZhiNotes.any { it.startsWith("2005乙酉：流年支酉合命局月支丑（酉丑合绊·墓地半合·合化金）") })
         assertTrue("${wuWu.liuNianZhiShengKeNotes}", wuWu.liuNianZhiShengKeNotes.none { it.startsWith("2005乙酉：") && it.contains("月支丑") })
+        // 运与年之间（第十章三节七后列之）：「庚申年制乙卯」「丁卯年，卯木制辰土」
+        assertTrue(
+            "${yiMao.liuNianDuiYunNotes}",
+            yiMao.liuNianDuiYunNotes.any { it == "1980庚申：流年干庚合运干乙（乙庚合化金）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化" } &&
+                yiMao.liuNianDuiYunNotes.any { it == "1980庚申：流年支申克运支卯·金克木" },
+        )
+        val bingChen = ygo.yuns.single { it.yunName.startsWith("丙辰") }
+        assertTrue("${bingChen.liuNianDuiYunNotes}", bingChen.liuNianDuiYunNotes.any { it == "1987丁卯：流年支卯克运支辰·木克土" })
         // 第十章三节五例 岳飞 癸未 乙卯 甲子 己巳（1103）：引擎历法于 1103 年节气不准（1103-03-31 已作丙辰月），四柱不能经真实历法排出，
         //   以直接构造四柱、生辰取 1103-03-31 巳时锚定（此日在引擎历法为甲子日；儒略历 1103-03-24 即史载崇宁二年二月十五日）；
         //   大运「甲寅 癸丑 壬子 辛亥」；「辛亥大运，亥卯未三合绊，从强格制其卯木旺神必出大凶，辛酉流年，酉又冲卯必出大凶，
@@ -1400,5 +1412,31 @@ class YunBoAnLiTest {
         assertTrue(wuChen.yearRange, wuChen.yearRange.startsWith("1983"))
         assertTrue("${wuChen.yunZhiNotes}", wuChen.yunZhiNotes.any { it.startsWith("运支辰合命局年支酉（辰酉合绊") && it.contains("酉增力") }) // 「辰土生酉，酉增力」
         assertTrue("${wuChen.liuNianZhiNotes}", wuChen.liuNianZhiNotes.any { it.startsWith("1991辛未：流年支未合命局月支午（午未合绊") }) // 「未土财星合绊月令午火」
+        // 第十章三节七例 林彪元帅 丁未 辛亥 庚寅 己卯（乾造，1907；第十章·一例1「高官林某」重出）：大运「庚戌 己酉 戊申 丁未 丙午 乙巳」；
+        //   「丁未、丙午大运中官星旺制身……丙午为所谓的虚用神运却克身为吉运，云博这里大运的虚实可不分……乙巳大运，乙木生丁火冲辛金，
+        //   此运官升，但巳火冲局中最有力的用神亥水必出大凶。遇辛亥流年，亥水被巳火冲大凶」
+        val linBiao = chartOf(s("丁"), b("未"), s("辛"), b("亥"), s("庚"), b("寅"), s("己"), b("卯"), fromYear = 1907, toYear = 1907)
+        val ylb = YunBoCalculator.analyze(linBiao, DaYunCalculator.compute(linBiao, Gender.MALE), Gender.MALE)
+        assertEquals("1907-12-07T05:00", linBiao.birthDateTime.toString())
+        assertEquals(listOf("庚戌运", "己酉运", "戊申运", "丁未运", "丙午运", "乙巳运"), ylb.yuns.take(6).map { it.yunName })
+        assertEquals("从弱格·从财", ylb.geJu) // 「此命局为从弱格易判」
+        val dingWei = ylb.yuns.single { it.yunName.startsWith("丁未") }
+        assertTrue(dingWei.yunGanNotes.toString(), dingWei.yunGanNotes.contains("运干丁克日干庚·力小（异性相克力小）")) // 「官星旺制身」
+        val bingWu = ylb.yuns.single { it.yunName.startsWith("丙午") }
+        assertTrue(bingWu.yunGanNotes.toString(), bingWu.yunGanNotes.contains("运干丙克日干庚·力大（同性相克力大）"))
+        val yiSi = ylb.yuns.single { it.yunName.startsWith("乙巳") }
+        assertTrue(yiSi.chongNote, yiSi.chongNote.startsWith("运干乙冲命局月干辛：乙辛相冲")) // 「冲辛金」（讲义作「冲乙木」，疑讹）
+        assertTrue("${yiSi.yunGanNotes}", yiSi.yunGanNotes.contains("运干乙生年干丁·力大（同性相生力大）")) // 「乙木生丁火」
+        assertTrue("${yiSi.yunZhiNotes}", yiSi.yunZhiNotes.any { it.startsWith("运支巳冲命局月支亥（巳亥相冲）") }) // 「巳火冲……亥水」
+        // 「遇辛亥流年，亥水被巳火冲」——运与年之间；辛亥又即命局月柱，命局之干支来到流年上
+        assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年支亥冲运支巳（巳亥相冲）——受冲两方均减力；运与年相冲，大运之支受伤" })
+        assertTrue("${yiSi.liuNianDuiYunNotes}", yiSi.liuNianDuiYunNotes.any { it == "1971辛亥：流年干辛冲运干乙：辛乙相冲——相冲双方均减力" })
+        assertEquals(
+            listOf(
+                "1967丁未：命局之干支来到流年上——流年干丁即命局年干丁、支未即命局年支未",
+                "1971辛亥：命局之干支来到流年上——流年干辛即命局月干辛、支亥即命局月支亥",
+            ),
+            yiSi.liuNianLaiYunNotes,
+        )
     }
 }

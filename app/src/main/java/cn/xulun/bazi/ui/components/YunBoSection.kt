@@ -405,6 +405,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         y.liuNianLaiYunNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = YunBoLilac, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                         }
+                        // 流年干支与大运干支之间之作用（运与年之间——第十章三节七）
+                        y.liuNianDuiYunNotes.forEach { note ->
+                            Text(text = "· $note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                        }
                         // 运干之于命局之干：克、生、泄、帮（第十章·四）
                         y.yunGanNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = actColor(note), modifier = Modifier.padding(start = 8.dp, top = 2.dp))
