@@ -539,9 +539,9 @@ object YunBoCalculator {
             val (bl, bsf) = shengFuOf(dayEl, p.branch.element, p.branch)
             val zd = zhiLiDu[i]
             val s = p.stem
-            // 支生同柱之干而干为克泄耗者，是支之泄伤；干为日主或印比者非伤
+            // 支生同柱之干者，是支之泄伤；干为日主或比劫者非伤（例十三戊午；第十章例2 月令巳生己土亦计）
             val (gl, _) = shengFuOf(dayEl, s.element, null)
-            val diverted = s != day && zhiShengGan(p.branch, s) && shiShenKeXie(gl)
+            val diverted = s != day && zhiShengGan(p.branch, s) && s.element != dayEl
             // 四例1「日支子水受月令午火一次冲伤，又受时支卯木二次泄伤」——泄于他支亦计受伤；生同柱之干者别计
             val xieTa = zd.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") }
             val net = maxOf(0, zd.zhi + xieTa + (if (diverted) 1 else 0) - zd.zeng)
@@ -564,7 +564,7 @@ object YunBoCalculator {
         fun wuLiNames() = zi.filter { it.shengFu && !it.youLi }.joinToString("、") { "${it.label}（${it.why}）" }
         val head = "第九章·格局【基线】：扶抑格者日元或旺或弱而不至于太旺、太弱；从弱者「无根亦无印比帮扶，满局克泄日主」，" +
             "从强者「重重印比生扶，财官伤无或衰于月令」；生扶有力与否——支以净受伤不逾一次为限（日支二次受伤而制神皆受伤者犹有力），" +
-            "干唯贴日干而坐下有根、无伤者；生同柱克泄耗之干者其支之生扶尽失。"
+            "干唯贴日干而坐下有根、无伤者；生同柱之干（非比劫）者其支之生扶尽失。"
         if (verdict == "身弱") {
             val wuLi = wuLiNames()
             if (zi.any { it.shengFu && it.youLi }) {
@@ -609,7 +609,7 @@ object YunBoCalculator {
                 val i = PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }
                 val zd = zhiLiDu[i]
                 val s = bazi.pillars[i].stem
-                val net = maxOf(0, zd.zhi + (if (s != day && zhiShengGan(g.branch!!, s)) 1 else 0) - zd.zeng)
+                val net = maxOf(0, zd.zhi + (if (s != day && s.element != dayEl && zhiShengGan(g.branch!!, s)) 1 else 0) - zd.zeng)
                 net >= 1 && wangDuOfZhi(g.el, lingBranch) < 3
             }
         }
@@ -746,6 +746,8 @@ object YunBoCalculator {
                 "衰旺之度（第八章·八）：生于官杀月最衰，依次伤食月、财月，印比月最旺，余字同日主论；" +
                 "格局（第九章）【基线】：从弱＝日元弱而无有力之生扶（支净受伤不逾一次、干须贴身有根无伤者为有力），所从取财官伤之最多者；" +
                 "从强＝日元旺而生扶不啻三字而财官伤不见或皆无力；余为扶抑格——师断从格者尚有与引擎不合者，详见存档；" +
+                "月令不帮扶而净受伤三次（月令之力小于30%）——日元反旺（第八章五例、第十章例2）；命局作用之法（第十章·一）：年与月、月与日、日与时直接作用，" +
+                "年不与日、月不与时直接作用（可经邻干支或大运流年间接作用），同柱干支互相作用、其力均等——引擎以相邻论与此合；" +
                 "令之净受伤＝受制之数并计令支生同柱克泄耗之干之泄伤、减去得生（既逢生又受制相抵）。" +
                 "化格（第九章·三）：唯日干与月干、时干之合论之，合而不化不算化格——合化之特定条件待授，引擎只注不入格" +
                 "（化格论断六亲仍以日元旺衰而论，行运以化神运、生化神运为吉，克泄耗化神运为凶）。" +
@@ -918,16 +920,18 @@ object YunBoCalculator {
         val lingLabel = PillarBranchLabels[if (isMonth) 1 else 0] + lingBranch.chinese
         val du = zhiLiDu.first { it.label == lingLabel }
         // 令之净受伤（【基线】据第七章·七「有时既逢生又受制作用会相互抵消」）：受制之数，并计「令支生同柱克泄耗之干」之泄伤
-        // （第九章例一「月令午火被年支未土一次绊伤，月干戊土二次泄伤，日支辰土三次晦伤无力」——同柱支生干而干为财官伤者，是支之泄伤；
-        //   干为印比者非伤——例十三「时支午火受伤一次」之时柱戊午），减去得生之数（例六「巳火旺逢寅木生更旺」——巳为子所克而两逢寅生）
+        // （第九章例一「月令午火被年支未土一次绊伤，月干戊土二次泄伤，日支辰土三次晦伤无力」——同柱支生干者，是支之泄伤；
+        //   干为比劫者非伤——例十三「时支午火受伤一次」之时柱戊午；第十章例2「月令巳火被三次制」——干为己土（印）亦计），
+        //   减去得生之数（例六「巳火旺逢寅木生更旺」——巳为子所克而两逢寅生）
         val lingLi = if (isMonth) 1 else 0
         val lingGan = bazi.pillars[lingLi].stem
         val lingGanLei = shiShenLeiOf(dayEl, lingGan.element)
-        val lingXie = lingGan != dayStem && zhiShengGan(lingBranch, lingGan) && shiShenKeXie(lingGanLei)
+        // 第十章例2「月令巳火被三次制」——辰晦之、申绊之、生同柱之干己（印）泄之：干为印亦计；干为比劫者非伤（例十三戊午）
+        val lingXie = lingGan != dayStem && zhiShengGan(lingBranch, lingGan) && lingGan.element != dayEl
         val shang = maxOf(0, du.zhi + (if (lingXie) 1 else 0) - du.zeng)
         val shangText = if (shang == du.zhi) du.zhiZhi else shouShangText(shang)
         val lingXieText = if (lingXie) {
-            "；${lingLabel}${lingBranch.element.chinese}生${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}（同柱支生干，干为${lingGanLei.chinese}） → 泄伤"
+            "${lingLabel}${lingBranch.element.chinese}生${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}（同柱支生干，干为${lingGanLei.chinese}） → 泄伤"
         } else {
             ""
         }
@@ -972,6 +976,19 @@ object YunBoCalculator {
                 ""
             }
             if (shang == 0) return WangShuai("$head，以弱论$huaGuanNote$shangNote：日主弱", "身弱", riZhiNote)
+            // 【基线】月令不帮扶而净受伤三次——「月令三次受制时月令之力小于30%」（第七章·二·3），不足以制身，日元反旺：
+            // 第八章五例「月令辰土在此命局中三次受制已无力，丙火日元反旺必从」、第十章例2「月令三次被制，局中只有时柱制身，
+            // 综合分析庚金日元旺」——二例制神亦皆受伤而师仍断反旺（「局中只有时柱制身」，综合评衡）；「制神皆受伤则令仍然有力量」
+            // （第七章·七例1）师唯施于帮扶之令，不施于此——何以异之待师示
+            if (shang >= 3) {
+                return WangShuai(
+                    "$head，本以弱论；然${lingLabel}在局中${shangText}$shouZhi$shangNote——月令三次受伤，月令之力小于30%" +
+                        "（第七章·二·3），不足以制身——日元反旺（第八章五例「月令辰土……三次受制已无力，丙火日元反旺必从」、" +
+                        "第十章例2「月令三次被制……综合分析庚金日元旺」）：日主旺",
+                    "身旺",
+                    riZhiNote,
+                )
+            }
             // 坐下之根（【基线】）：日支与日主同属一行——
             //   不受制者，日主有强根（第七章·六例1「坐下寅木强根」；例三「属身旺」）；
             //   受伤而力未尽失（一次受伤，或二次受伤而制神皆受伤——七例3）者，得印星之干生身则以身旺论
