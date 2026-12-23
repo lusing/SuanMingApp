@@ -1565,5 +1565,40 @@ class YunBoAnLiTest {
         assertTrue("${yiWei.liuNianZhiNotes}", yiWei.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥与运支未、命局时支卯成三合木局") }) // 「丁亥流年，亥卯未正合」
         assertTrue("${yiWei.liuNianGanNotes}", yiWei.liuNianGanNotes.contains("2007丁亥：流年干丁泄时干乙（时干乙生流年干丁）·力大（同性相生力大）")) // 「丁火泄时支乙木」——时干乙
         assertEquals(listOf("2007丁亥：命局之干支来到流年上——流年干丁不在命局、支亥即命局日支亥"), yiWei.liuNianLaiYunNotes.filter { it.startsWith("2007丁亥：") })
+        // 第十章三节十例1 某书中命例 壬寅 乙巳 戊辰 丙戌——讲义四柱自相矛盾：戊日之戌时为壬戌（丙戌时属乙日、庚日），真实历法排不出；
+        //   以直接构造四柱、生辰取 1962-05-26（巳月之内，使戊申运涵盖师断之 1986～1994 年）锚定，起运之数存疑。师断：「戊土日元生于巳月旺，
+        //   年支寅木生巳火，戊土日元偏旺。坐下辰土耗身，月干乙木在年支有根又有年干壬水相生可克戊土为用。戊申大运。申金绊巳火，戊土克壬水，
+        //   偏财在天干地支皆受制为克父运。……86 年丙寅，丙火冲壬水……父亡。……87 年丁卯，寅卯辰三会东方木……丧母。……88 年戊辰，
+        //   申金直接泄辰土不吉……90 年庚午，庚金泄戊土大吉……93 年癸酉，财合日元吉，发财。94 年甲戌，戌土冲辰土不吉」
+        val e10 = BaziResult(
+            Pillar(s("壬"), b("寅")), Pillar(s("乙"), b("巳")), Pillar(s("戊"), b("辰")), Pillar(s("丙"), b("戌")),
+            LocalDateTime.of(1962, 5, 26, 20, 0),
+        )
+        val y10 = YunBoCalculator.analyze(e10, DaYunCalculator.compute(e10, Gender.MALE), Gender.MALE)
+        assertEquals(listOf("丙午运", "丁未运", "戊申运", "己酉运", "庚戌运"), y10.yuns.take(5).map { it.yunName })
+        assertEquals("身旺格（扶抑）", y10.geJu) // 「戊土日元偏旺」
+        val ws10 = y10.yuns.single { it.yunName.startsWith("戊申") }
+        assertEquals("1985-1994", ws10.yearRange) // 涵盖 1986～1994
+        assertTrue("${ws10.yunGanNotes}", ws10.yunGanNotes.contains("运干戊克年干壬·力大（同性相克力大）")) // 「戊土克壬水」
+        assertTrue("${ws10.yunZhiNotes}", ws10.yunZhiNotes.any { it.startsWith("运支申合命局月支巳（巳申合绊") }) // 「申金绊巳火」
+        assertTrue("${ws10.yunZhiNotes}", ws10.yunZhiNotes.any { it.startsWith("运支申冲命局年支寅（寅申相冲）") }) // 「申金冲寅木」
+        assertTrue("${ws10.yunZhiShengKeNotes}", ws10.yunZhiShengKeNotes.contains("运支申泄命局日支辰（命局日支辰生申）")) // 「又泄辰土」
+        assertTrue("${ws10.liuNianNotes}", ws10.liuNianNotes.any { it.startsWith("1986丙寅：流年干丙冲命局年干壬：丙壬相冲") }) // 「丙火冲壬水」
+        assertTrue("${ws10.liuNianZhiNotes}", ws10.liuNianZhiNotes.any { it.startsWith("1987丁卯：流年支卯与命局年支寅、日支辰成三会东方木局") }) // 「寅卯辰三会」
+        assertTrue("${ws10.liuNianDuiYunNotes}", ws10.liuNianDuiYunNotes.contains("1988戊辰：流年支辰生运支申·土生金")) // 「申金直接泄辰土」
+        assertTrue("${ws10.liuNianGanNotes}", ws10.liuNianGanNotes.contains("1990庚午：流年干庚泄日干戊（日干戊生流年干庚）·力大（同性相生力大）")) // 「庚金泄戊土」
+        assertTrue("${ws10.liuNianNotes}", ws10.liuNianNotes.any { it.startsWith("1993癸酉：流年干癸合命局日干戊（戊癸合化火）") }) // 「财合日元」
+        assertTrue("${ws10.liuNianZhiNotes}", ws10.liuNianZhiNotes.any { it.startsWith("1994甲戌：流年支戌冲命局日支辰（辰戌相冲）") }) // 「戌土冲辰土」
+        run {
+            val old = YongShenCalculator.analyze(e10)
+            val strength = StrengthEngine.analyze(e10)
+            val teShu = TeShuGeJuCalculator.analyze(e10)
+            val jb = JinBiaoCalculator.analyze(e10, null, Gender.MALE)
+            println("[云博第十章三节十例一] ${e10.fullBazi}｜云博：${y10.wangShuai}｜${y10.geJu}｜戊申运 ${ws10.yearRange}")
+            println(
+                "[云博第十章三节十例一·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
