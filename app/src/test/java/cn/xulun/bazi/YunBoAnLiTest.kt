@@ -1139,6 +1139,7 @@ class YunBoAnLiTest {
             C("第十章二节六例三 易友所送", arrayOf("丙", "午", "丁", "酉", "辛", "未", "己", "丑"), M, 1966, 1966, "从弱格", "身弱", "戌亥"),
             C("第十章二节七例一 绥凌粮库张某", arrayOf("辛", "卯", "戊", "戌", "己", "丑", "丙", "寅"), M, 1951, 1951, "从强格", "身旺", "午未"),
             C("第十章二节七例三 上集镇某儿童张某", arrayOf("癸", "未", "丁", "巳", "丙", "午", "戊", "戌"), M, 2003, 2003, "从强用伤食", "身旺", "寅卯"),
+            C("第十章二节八例一 名模林某", arrayOf("甲", "寅", "乙", "亥", "甲", "戌", "丁", "卯"), F, 1974, 1974, "从强用伤食", "身旺", "申酉"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1224,6 +1225,29 @@ class YunBoAnLiTest {
                 "2002壬午：流年干壬泄时干庚（时干庚生流年干壬）·力大（同性相生力大）",
             ),
             yiHai.liuNianGanNotes.filter { it.startsWith("2002壬午：") },
+        )
+        // 二节八例一 名模林某 甲寅 乙亥 甲戌 丁卯（坤造，1974）：大运「甲戌 癸酉 壬申 辛未 庚午」；「壬申大运，申金冲寅木（日元甲木之根）
+        //   克卯木……其中申金也生亥水」「乙酉流年，酉金冲卯木大凶」——运支、流年支之于命局之支：已列合、冲、刑、会之对外，另列克、生、泄、帮
+        val linBazi = chartOf(s("甲"), b("寅"), s("乙"), b("亥"), s("甲"), b("戌"), s("丁"), b("卯"), fromYear = 1974, toYear = 1974)
+        val yl = YunBoCalculator.analyze(linBazi, DaYunCalculator.compute(linBazi, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1974-11-29T05:00", linBazi.birthDateTime.toString())
+        assertEquals("${yl.yuns.take(5).map { it.yunName }}", listOf("甲戌运", "癸酉运", "壬申运", "辛未运", "庚午运"), yl.yuns.take(5).map { it.yunName })
+        val renShen = yl.yuns.single { it.yunName.startsWith("壬申") }
+        assertTrue(renShen.yearRange, renShen.yearRange.startsWith("2001"))
+        assertTrue("${renShen.yunZhiNotes}", renShen.yunZhiNotes.any { it.startsWith("运支申冲命局年支寅（寅申相冲）") }) // 「申金冲寅木」
+        assertEquals(
+            listOf(
+                "运支申生命局月支亥·金生水", // 「其中申金也生亥水」
+                "运支申泄命局日支戌（命局日支戌生运支申）",
+                "运支申克命局时支卯·金克木", // 「克卯木」
+            ),
+            renShen.yunZhiShengKeNotes,
+        )
+        assertTrue("${renShen.liuNianZhiNotes}", renShen.liuNianZhiNotes.any { it.startsWith("2005乙酉：流年支酉冲命局时支卯（卯酉相冲）") }) // 「酉金冲卯木」
+        assertTrue("${renShen.liuNianZhiNotes}", renShen.liuNianZhiNotes.any { it.startsWith("2005乙酉：流年支酉与运支申、命局日支戌成三会西方金局") })
+        assertEquals(
+            listOf("2005乙酉：流年支酉克命局年支寅·金克木", "2005乙酉：流年支酉生命局月支亥·金生水"),
+            renShen.liuNianZhiShengKeNotes.filter { it.startsWith("2005乙酉：") },
         )
     }
 }

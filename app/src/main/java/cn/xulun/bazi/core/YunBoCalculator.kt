@@ -1006,7 +1006,16 @@ object YunBoCalculator {
         // 它支为弱者，其伤力重（【基线】第十章二节七例1 绥凌粮库张某 辛卯 戊戌 己丑 丙寅：丑戌互刑，师曰「日支丑土生于戌月弱又二次
         // 受伤无力耗身」，而日主「生于戌月偏旺」——卯戌合绊一伤而已）
         val lingXing = du.events.filter { it.contains("刑") && (it.endsWith("受伤（互刑）") || it.endsWith("受伤（相刑）")) }
-        val shang = maxOf(0, du.zhi - lingXing.size + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
+        // 第七章·七「受伤之程度视制神之力」——克令之支自身在局中力尽失（净受伤二次以上）者不任克，不计其伤（【基线】第十章二节八例1
+        // 名模林某 甲寅 乙亥 甲戌 丁卯：「甲木日元生于亥月旺相无疑，日支戌土生于亥月弱又被甲木盖头克，时支卯木合绊」——戌弱而受制重，
+        // 其克月令亥水不计）
+        val buRenKe = du.events.filter { e ->
+            e.contains("克$lingLabel") && e.endsWith("受克（减力）") &&
+                zhiLiDu.firstOrNull { z -> z.label != lingLabel && e.startsWith("${z.label}${z.element.chinese}克") }?.let { z ->
+                    z.zhi + z.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") } - z.zeng >= 2
+                } == true
+        }
+        val shang = maxOf(0, du.zhi - lingXing.size - buRenKe.size + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
         val shangText = if (shang == du.zhi) du.zhiZhi else shouShangText(shang)
         val lingXieText = if (lingXie) {
             "${lingLabel}${lingBranch.element.chinese}生${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}（同柱支生干，干为${lingGanLei.chinese}） → 泄伤"
@@ -1015,12 +1024,13 @@ object YunBoCalculator {
         }
         val shouZhiEvents = du.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") && !it.endsWith("→ 泄（减力）") }
         val shouZhi = "（${(shouZhiEvents + listOfNotNull(lingXieText.takeIf { it.isNotEmpty() })).joinToString("；")}）"
-        val shangNote = if (shang == du.zhi && lingBiHe.isEmpty() && lingXing.isEmpty()) {
+        val shangNote = if (shang == du.zhi && lingBiHe.isEmpty() && lingXing.isEmpty() && buRenKe.isEmpty()) {
             ""
         } else {
             "（力度簿计${du.zhiZhi}${if (lingXie) "、又生同柱之干而泄伤" else ""}${if (du.zeng > 0) "、得生${du.zeng}" else ""}" +
                 "${if (lingBiHe.isNotEmpty()) "、得${lingBiHe.joinToString("、")}比和帮扶（【基线】第十章二节二例2「年支寅木帮扶月令寅木」）" else ""}" +
                 "${if (lingXing.isNotEmpty()) "；其中" + lingXing.joinToString("；") { it.substringBefore(" → ") } + "——令为旺者受伤力轻，不计（第十章·二；二节七例1【基线】）" else ""}" +
+                "${if (buRenKe.isNotEmpty()) "；其中" + buRenKe.joinToString("；") { it.substringBefore(" → ") } + "——克者自身在局中力尽失，不任克，不计（第七章·七；二节八例1【基线】）" else ""}" +
                 "——既逢生又受制，作用相互抵消，净受伤${shang}次：第七章·七）"
         }
         // 第七章·七：制神皆受伤则不任制
@@ -1639,6 +1649,14 @@ object YunBoCalculator {
         val yunEl = listOf(gan.element, zhi.element)
         val he = WU_HE[gan]
         val heTargets = if (he == null) emptyList() else bazi.stems.indices.filter { bazi.stems[it] == he.first }
+        val yunZhiNotes = YunBoDiZhi.yunZhi(bazi, zhiLiDu, zhi)
+        val liuNianZhiNotes = yun.liuNian.flatMap { YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, zhi, it) }
+        // 运支、流年支之于命局之支：生、克、泄、帮（第十章·四）——已列合、冲、刑、三合、三会之对不重出
+        val yunZhiShengKe = suiZhiNotes(zhi, "运支", bazi, yunZhiNotes.filter { it.contains("命局") })
+        val liuNianZhiShengKe = yun.liuNian.flatMap { ln ->
+            val pre = "${ln.year}${ln.pillar.fullName}："
+            suiZhiNotes(ln.pillar.branch, "流年支", bazi, liuNianZhiNotes.filter { it.startsWith(pre) && it.contains("命局") }, pre)
+        }
         return YunBoYun(
             yunName = "${yun.pillar.fullName}运",
             ageRange = "${yun.startAge}-${yun.endAge}岁",
@@ -1660,8 +1678,10 @@ object YunBoCalculator {
             },
             chongNote = chongNoteOf(gan, "运干", bazi, byEl, yunEl),
             liuNianNotes = yun.liuNian.mapNotNull { liuNianNote(bazi, it, byEl, yunEl) },
-            yunZhiNotes = YunBoDiZhi.yunZhi(bazi, zhiLiDu, zhi),
-            liuNianZhiNotes = yun.liuNian.flatMap { YunBoDiZhi.liuNianZhi(bazi, zhiLiDu, zhi, it) },
+            yunZhiNotes = yunZhiNotes,
+            liuNianZhiNotes = liuNianZhiNotes,
+            yunZhiShengKeNotes = yunZhiShengKe,
+            liuNianZhiShengKeNotes = liuNianZhiShengKe,
             yunGanNotes = suiGanNotes(gan, "运干", bazi),
             liuNianGanNotes = yun.liuNian.flatMap { ln ->
                 suiGanNotes(ln.pillar.stem, "流年干", bazi, "${ln.year}${ln.pillar.fullName}：")
@@ -1688,6 +1708,30 @@ object YunBoCalculator {
             }
             act?.let { "$prefix${what}$it" }
         }
+
+    /**
+     * 运岁之支（运支／流年支）之于命局之支：克、生、泄（命局之支生运岁之支）、帮——第十章第二节·四；例：二节八例1 壬申大运
+     * 「申金冲寅木（日元甲木之根）克卯木……其中申金也生亥水」。已见于合、冲、刑、三合、三会诸条之对（[listed]）不重出。只列事实，不下吉凶。
+     */
+    private fun suiZhiNotes(
+        zhi: EarthlyBranch,
+        what: String,
+        bazi: BaziResult,
+        listed: List<String>,
+        prefix: String = "",
+    ): List<String> = bazi.branches.indices.mapNotNull { i ->
+        val b = bazi.branches[i]
+        val label = PillarBranchLabels[i] + b.chinese
+        if (listed.any { it.contains("命局$label") }) return@mapNotNull null
+        val act = when {
+            zhi.element.controls == b.element -> "${zhi.chinese}克命局${label}·${zhi.element.chinese}克${b.element.chinese}"
+            b.element.generates == zhi.element -> "${zhi.chinese}泄命局${label}（命局${label}生${what}${zhi.chinese}）"
+            zhi.element.generates == b.element -> "${zhi.chinese}生命局${label}·${zhi.element.chinese}生${b.element.chinese}"
+            zhi.element == b.element -> "${zhi.chinese}帮命局${label}（同属${zhi.element.chinese}）"
+            else -> null
+        }
+        act?.let { "$prefix${what}$it" }
+    }
 
     /** [what]之干（运干／流年干）与命局之干相冲之断语（旺者减力小、弱者减力大）；无则空串 */
     private fun chongNoteOf(

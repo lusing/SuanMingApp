@@ -418,6 +418,10 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                                 modifier = Modifier.padding(start = 8.dp, top = 2.dp),
                             )
                         }
+                        // 运支、流年支之于命局之支：克、生、泄、帮（第十章·四）
+                        (y.yunZhiShengKeNotes + y.liuNianZhiShengKeNotes).forEach { note ->
+                            Text(text = "· $note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                        }
                         y.liuNianNotes.forEach { note ->
                             Text(
                                 text = "· $note",

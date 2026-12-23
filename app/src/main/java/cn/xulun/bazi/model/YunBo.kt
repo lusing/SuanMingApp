@@ -229,6 +229,10 @@ data class YunBoYun(
     val yunGanNotes: List<String> = emptyList(),
     /** 本运十年中，流年干之于命局之干：克、生、泄、帮之年；合、冲见 liuNianNotes；无则空 */
     val liuNianGanNotes: List<String> = emptyList(),
+    /** 运支之于命局之支：克、生、泄、帮（第十章·四）；已列合、冲、刑、三合、三会之对不重出；无则空 */
+    val yunZhiShengKeNotes: List<String> = emptyList(),
+    /** 本运十年中，流年支之于命局之支：克、生、泄、帮之年；已列合、冲、刑、三合、三会之对不重出；无则空 */
+    val liuNianZhiShengKeNotes: List<String> = emptyList(),
 )
 
 /** 地支作用之类型（第二章·地支作用 1～9） */

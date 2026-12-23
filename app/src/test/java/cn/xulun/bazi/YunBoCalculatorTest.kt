@@ -1550,10 +1550,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十一例相合 十一例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十二例相合 十一例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
-        // 师断从格而引擎亦从（二十六例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共七十二盘：从二十六、扶抑三十五、不合十一——标与文不一者按师文计：九章例一…等；八章五例已入从列）
+        // 师断从格而引擎亦从（二十七例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
+        // （核对表共七十三盘：从二十七、扶抑三十五、不合十一——标与文不一者按师文计：九章例一…等；八章五例已入从列）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1582,6 +1582,7 @@ class YunBoCalculatorTest {
             "辛亥 丁酉 丙午 乙未" to "从强格·从比", // 第十章二节六例二 王庆提供——月令酉金三次受伤无力，年支亥水泄酉金不克日元，丙火日元从强
             "辛卯 戊戌 己丑 丙寅" to "从强格·从比", // 第十章二节七例一 绥凌粮库张某——丑戌互刑令旺者受伤力轻不计，日主偏旺，己土必从强格
             "癸未 丁巳 丙午 戊戌" to "从强格·从比", // 第十章二节七例三 上集镇某儿童张某——年干癸水弱又被坐下未土克制无力，从强用伤食
+            "甲寅 乙亥 甲戌 丁卯" to "从强格·从比", // 第十章二节八例一 名模林某——甲木日元生于亥月旺相无疑，日支戌土弱而被制重，从强用伤食
         ).forEach { (name, geJu) ->
             val r = g(*name.split(" ").toTypedArray())
             assertEquals(name, geJu, r.geJu)
@@ -1769,6 +1770,27 @@ class YunBoCalculatorTest {
         assertEquals("从强格·从比", et.geJu)
         assertTrue(et.tongZhuNotes.any { it.startsWith("年支未土克年干癸水") }) // 「年干癸水弱又被坐下未土克制已经无力」
         assertTrue(et.geJuNotes[0], et.geJuNotes[0].contains("财官皆无力——年干癸；食伤年支未、时干戊、时支戌泄身为用——从强用伤食")) // 「时干戊土旺又有坐下戌土强根也为用」
+        // 二节八例一 名模林某（甲寅 乙亥 甲戌 丁卯）：「甲木日元生于亥月旺相无疑，日支戌土生于亥月弱又被甲木盖头克，时支卯木合绊，
+        //   甲木日元从强。时支丁火泄身也为用。」——克令之支（日支戌）自身净受伤二次、力尽失者不任克，不计其伤（第七章·七【基线】）：
+        //   月令亥唯寅亥合绊一伤，日主旺；财官唯日支戌无力、时干丁泄身为用——从强用伤食（运岁之条另见 YunBoAnLiTest）
+        val lin = g("甲寅", "乙亥", "甲戌", "丁卯")
+        assertEquals("日柱甲戌属甲戌旬——旬空申酉", lin.xunKongNote)
+        assertEquals("身旺", lin.wangShuai)
+        assertEquals("从强格·从比", lin.geJu)
+        assertTrue(
+            lin.wangShuaiNote,
+            lin.wangShuaiNote.contains("月支亥在局中受伤一次") &&
+                lin.wangShuaiNote.contains("其中日支戌土克月支亥水·力小（异性相克力小）——克者自身在局中力尽失，不任克，不计（第七章·七；二节八例1【基线】）") &&
+                lin.wangShuaiNote.endsWith("属旺（第七章例一）：日主旺"),
+        )
+        assertEquals("二次受制", lin.ld("日支戌").zhiZhi) // 「日支戌土生于亥月弱又被甲木盖头克，时支卯木合绊」
+        assertTrue(lin.tongZhuNotes.any { it.startsWith("日干甲木克日支戌土") }) // 「被甲木盖头克」
+        assertTrue(lin.zhiYong.any { it.pair == "日支戌—时支卯" && it.text.startsWith("卯戌合绊") }) // 「时支卯木合绊」「戌土合绊卯木」
+        assertTrue(lin.zhiYong.any { it.pair == "日支戌—月支亥" && it.text.startsWith("日支戌土克月支亥水") }) // 「戌土财星克亥水印星为局中之大忌」
+        assertTrue(
+            lin.geJuNotes[0],
+            lin.geJuNotes[0].contains("日元旺，生扶5字（年干甲、年支寅、月干乙、月支亥、时支卯），财官皆无力——日支戌；食伤时干丁泄身为用——从强用伤食"),
+        )
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
