@@ -1154,6 +1154,7 @@ class YunBoAnLiTest {
             C("第十章三节十例二 易友之子", arrayOf("辛", "酉", "庚", "子", "甲", "子", "甲", "子"), M, 1981, 1982, "身旺格", "身旺", "戌亥"),
             C("第十章三节十例三 坤 盲派专版", arrayOf("乙", "巳", "乙", "酉", "庚", "寅", "甲", "申"), F, 1965, 1965, "身旺格", "身旺", "午未"),
             C("第十章三节十例四 乾 盲派专版", arrayOf("己", "卯", "癸", "酉", "甲", "寅", "戊", "辰"), M, 1939, 1939, "身弱格", "身弱", "子丑"),
+            C("第十章三节十例五 乾 盲派专版", arrayOf("辛", "卯", "庚", "子", "辛", "亥", "辛", "卯"), M, 1951, 1952, "身弱格", "身弱", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1640,5 +1641,18 @@ class YunBoAnLiTest {
         assertTrue("${wuChen4.laiYunNote}", wuChen4.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干戊即命局时干戊、支辰即命局时支辰")) // 戊辰运即时柱
         assertTrue("${wuChen4.liuNianNotes}", wuChen4.liuNianNotes.any { it.startsWith("1988戊辰：流年干戊合命局月干癸（戊癸合化火）") })
         assertEquals(listOf("1988戊辰：命局之干支来到流年上——流年干戊即命局时干戊、支辰即命局时支辰"), wuChen4.liuNianLaiYunNotes.filter { it.startsWith("1988戊辰：") })
+        // 第十章三节十例5 盲派命理专版中的命例 乾 辛卯 庚子 辛亥 辛卯（辛卯年取 1951——乙亥年 1995 在丙申大运中）：大运「己亥 戊戌 丁酉
+        //   丙申 乙未」；「此命身弱格，局中庚、辛在局中均受伤但也为用神。丙申大运，丙火合住辛金，遇乙亥流年，乙木合住庚金，用神伤尽
+        //   命主车祸身亡。……亥水逢申金生泄身大凶」——格局与师断不合（师身弱格；引擎从弱格），运岁之条皆合
+        val mp5 = chartOf(s("辛"), b("卯"), s("庚"), b("子"), s("辛"), b("亥"), s("辛"), b("卯"), fromYear = 1951, toYear = 1952)
+        val y105 = YunBoCalculator.analyze(mp5, DaYunCalculator.compute(mp5, Gender.MALE), Gender.MALE)
+        assertEquals("1952-01-06T05:00", mp5.birthDateTime.toString())
+        assertEquals(listOf("己亥运", "戊戌运", "丁酉运", "丙申运", "乙未运"), y105.yuns.take(5).map { it.yunName })
+        val bingShen5 = y105.yuns.single { it.yunName.startsWith("丙申") }
+        assertEquals("1991-2000", bingShen5.yearRange) // 乙亥年（1995）在其中
+        assertTrue(bingShen5.heNote, bingShen5.heNote.startsWith("运干丙合命局年干辛、日干辛、时干辛（丙辛合化水）")) // 「丙火合住辛金」
+        assertTrue("${bingShen5.yunZhiShengKeNotes}", bingShen5.yunZhiShengKeNotes.contains("运支申生命局日支亥·金生水")) // 「亥水逢申金生」
+        assertTrue("${bingShen5.liuNianNotes}", bingShen5.liuNianNotes.any { it.startsWith("1995乙亥：流年干乙合命局月干庚（乙庚合化金）") }) // 「乙木合住庚金」
+        assertTrue("${bingShen5.liuNianDuiYunNotes}", bingShen5.liuNianDuiYunNotes.contains("1995乙亥：流年支亥泄运支申（运支申生流年支亥）")) // 「泄身」
     }
 }
