@@ -1155,8 +1155,9 @@ class YunBoCalculatorTest {
             e3.wangShuaiNote,
             e3.wangShuaiNote.startsWith(
                 "第七章·一：月令为命局干支旺衰之主宰——辛金生戌月，令为日主之印枭——未戌为干土，不生金而其中藏火克金，不以印论" +
-                    "（第二章·地支作用·1、第六章·7），本以弱论；月支戌在局中二次受制",
-            ) && e3.wangShuaiNote.endsWith("仍以弱论：日主弱"),
+                    "（第二章·地支作用·1、第六章·7），本以弱论；月支戌在局中受伤一次",
+            ) && e3.wangShuaiNote.contains("其中丑戌互刑——两方均受伤——令为旺者受伤力轻，不计（第十章·二；二节七例1【基线】）") &&
+                e3.wangShuaiNote.endsWith("仍以弱论：日主弱"), // 师以戌为刑丑之主（「寅木克月支戌土使戌土刑丑土之力减弱」），戌自身之刑伤不计
         )
         assertEquals("二次受制", e3.ld("日支丑").zhiZhi)
         assertEquals(
@@ -1549,10 +1550,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 五十九例相合 十一例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十例相合 十一例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
-        // 师断从格而引擎亦从（二十四例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共七十盘：从二十四、扶抑三十五、不合十一——标与文不一者按师文计：九章例一…等；八章五例已入从列）
+        // 师断从格而引擎亦从（二十五例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
+        // （核对表共七十一盘：从二十五、扶抑三十五、不合十一——标与文不一者按师文计：九章例一…等；八章五例已入从列）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1579,6 +1580,7 @@ class YunBoCalculatorTest {
             "丙申 庚寅 壬戌 丙午" to "从弱格·从财", // 第十章二节六例一 湖北召某——年干丙火克制二金，生扶皆无力，壬水日元从弱
             "丁酉 甲辰 丙寅 乙未" to "从强格·从比", // 第八章五例——师文「月令辰土……三次受制已无力，丙火日元反旺必从」（讲义标「身弱格」与文不合）
             "辛亥 丁酉 丙午 乙未" to "从强格·从比", // 第十章二节六例二 王庆提供——月令酉金三次受伤无力，年支亥水泄酉金不克日元，丙火日元从强
+            "辛卯 戊戌 己丑 丙寅" to "从强格·从比", // 第十章二节七例一 绥凌粮库张某——丑戌互刑令旺者受伤力轻不计，日主偏旺，己土必从强格
         ).forEach { (name, geJu) ->
             val r = g(*name.split(" ").toTypedArray())
             assertEquals(name, geJu, r.geJu)
@@ -1740,6 +1742,24 @@ class YunBoCalculatorTest {
         assertTrue(yi3.zhiYong.any { it.pair == "日支未—月支酉" && it.text.startsWith("日支未土克月支酉金") }) // 「未戌土之中藏火，克金」
         assertTrue(yi3.zhiYong.any { it.pair == "日支未—时支丑" && it.text.startsWith("丑未相冲") }) // 「时支丑土受伤」
         assertEquals(listOf("丁克辛·力大（同性相克力大）"), yi3.ganGuanXi[1].actions) // 月干丁火七杀克身——「局中官星作用非凡」
+        // 二节七例一 绥凌粮库张某（辛卯 戊戌 己丑 丙寅）：「己土日元生于戌月偏旺，年支卯木被月令戌土合绊，时支寅木通过时干丙火通关来
+        //   生日元己土，日支丑土生于戌月弱又二次受伤无力耗身，己土日元必从强格。」——丑戌互刑：令为旺者受伤力轻不计（第十章·二【基线】），
+        //   日支丑二次受伤（丑戌刑、时支寅木克之）无力；年支卯为月令戌所合绊、时支寅泄于时干丙——财官皆无力，从强格·从比
+        val zs = g("辛卯", "戊戌", "己丑", "丙寅")
+        assertEquals("日柱己丑属甲申旬——旬空午未", zs.xunKongNote)
+        assertEquals("身旺", zs.wangShuai)
+        assertEquals("从强格·从比", zs.geJu)
+        assertTrue(
+            zs.wangShuaiNote,
+            zs.wangShuaiNote.contains("月支戌在局中受伤一次") &&
+                zs.wangShuaiNote.contains("其中丑戌互刑——两方均受伤——令为旺者受伤力轻，不计（第十章·二；二节七例1【基线】）") &&
+                zs.wangShuaiNote.endsWith("属旺（第七章例一）：日主旺"),
+        )
+        assertEquals("二次受制", zs.ld("日支丑").zhiZhi)
+        assertTrue(zs.zhiYong.any { it.pair == "年支卯—月支戌" && it.text.startsWith("卯戌合绊") }) // 「年支卯木被月令戌土合绊」
+        assertTrue(zs.huaNotes.contains("时支寅生时干丙——寅木生丙火，时支寅木被时干丙火化泄")) // 「时支寅木通过时干丙火通关」
+        assertEquals(listOf("丙生己·力小（异性相生力小）"), zs.ganGuanXi[2].actions) // 时干丙火生日元己土
+        assertTrue(zs.geJuNotes[0], zs.geJuNotes[0].contains("日元旺，生扶3字（月干戊、月支戌、时干丙），财官皆无力——年支卯、时支寅——从强格·从比"))
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))

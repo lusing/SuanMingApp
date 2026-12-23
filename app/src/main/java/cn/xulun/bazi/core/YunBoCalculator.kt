@@ -1001,7 +1001,11 @@ object YunBoCalculator {
         val lingBiHe = (listOf(lingLi - 1, lingLi + 1).filter { it in 0..3 })
             .map { PillarBranchLabels[it] + bazi.pillars[it].branch.chinese }
             .filter { it.endsWith(lingBranch.chinese) }
-        val shang = maxOf(0, du.zhi + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
+        // 第十章·二「相刑为双方均受伤，旺者受伤力轻，弱者受伤力重」——令与它支相刑，令为旺者，其伤力轻，不计；
+        // 它支为弱者，其伤力重（【基线】第十章二节七例1 绥凌粮库张某 辛卯 戊戌 己丑 丙寅：丑戌互刑，师曰「日支丑土生于戌月弱又二次
+        // 受伤无力耗身」，而日主「生于戌月偏旺」——卯戌合绊一伤而已）
+        val lingXing = du.events.filter { it.contains("刑") && (it.endsWith("受伤（互刑）") || it.endsWith("受伤（相刑）")) }
+        val shang = maxOf(0, du.zhi - lingXing.size + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
         val shangText = if (shang == du.zhi) du.zhiZhi else shouShangText(shang)
         val lingXieText = if (lingXie) {
             "${lingLabel}${lingBranch.element.chinese}生${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}（同柱支生干，干为${lingGanLei.chinese}） → 泄伤"
@@ -1010,11 +1014,12 @@ object YunBoCalculator {
         }
         val shouZhiEvents = du.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") && !it.endsWith("→ 泄（减力）") }
         val shouZhi = "（${(shouZhiEvents + listOfNotNull(lingXieText.takeIf { it.isNotEmpty() })).joinToString("；")}）"
-        val shangNote = if (shang == du.zhi && lingBiHe.isEmpty()) {
+        val shangNote = if (shang == du.zhi && lingBiHe.isEmpty() && lingXing.isEmpty()) {
             ""
         } else {
             "（力度簿计${du.zhiZhi}${if (lingXie) "、又生同柱之干而泄伤" else ""}${if (du.zeng > 0) "、得生${du.zeng}" else ""}" +
                 "${if (lingBiHe.isNotEmpty()) "、得${lingBiHe.joinToString("、")}比和帮扶（【基线】第十章二节二例2「年支寅木帮扶月令寅木」）" else ""}" +
+                "${if (lingXing.isNotEmpty()) "；其中" + lingXing.joinToString("；") { it.substringBefore(" → ") } + "——令为旺者受伤力轻，不计（第十章·二；二节七例1【基线】）" else ""}" +
                 "——既逢生又受制，作用相互抵消，净受伤${shang}次：第七章·七）"
         }
         // 第七章·七：制神皆受伤则不任制
