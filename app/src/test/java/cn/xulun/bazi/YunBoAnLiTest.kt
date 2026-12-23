@@ -1155,6 +1155,7 @@ class YunBoAnLiTest {
             C("第十章三节十例三 坤 盲派专版", arrayOf("乙", "巳", "乙", "酉", "庚", "寅", "甲", "申"), F, 1965, 1965, "身旺格", "身旺", "午未"),
             C("第十章三节十例四 乾 盲派专版", arrayOf("己", "卯", "癸", "酉", "甲", "寅", "戊", "辰"), M, 1939, 1939, "身弱格", "身弱", "子丑"),
             C("第十章三节十例五 乾 盲派专版", arrayOf("辛", "卯", "庚", "子", "辛", "亥", "辛", "卯"), M, 1951, 1952, "身弱格", "身弱", "寅卯"),
+            C("新章三节六亲作用论例1 绥凌李某", arrayOf("丙", "午", "戊", "戌", "己", "未", "丙", "寅"), M, 1966, 1966, "从强格", "身旺", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1654,5 +1655,17 @@ class YunBoAnLiTest {
         assertTrue("${bingShen5.yunZhiShengKeNotes}", bingShen5.yunZhiShengKeNotes.contains("运支申生命局日支亥·金生水")) // 「亥水逢申金生」
         assertTrue("${bingShen5.liuNianNotes}", bingShen5.liuNianNotes.any { it.startsWith("1995乙亥：流年干乙合命局月干庚（乙庚合化金）") }) // 「乙木合住庚金」
         assertTrue("${bingShen5.liuNianDuiYunNotes}", bingShen5.liuNianDuiYunNotes.contains("1995乙亥：流年支亥泄运支申（运支申生流年支亥）")) // 「泄身」
+        // 新章第三节·六亲作用论 例1 绥凌李某 丙午 戊戌 己未 丙寅（1966）：大运「己亥 庚子 辛丑 壬寅 癸卯」；「时支寅木生于戌月弱又被丙火
+        //   通关生身，己土日元从强。……辛丑大运中，辛金食神合绊丙火不吉，食神为儿子，此运为克子运……壬寅大运中……此运虽为实忌神运但此运官运顺畅」
+        val liSui = chartOf(s("丙"), b("午"), s("戊"), b("戌"), s("己"), b("未"), s("丙"), b("寅"), fromYear = 1966, toYear = 1966)
+        val ylSui = YunBoCalculator.analyze(liSui, DaYunCalculator.compute(liSui, Gender.MALE), Gender.MALE)
+        assertEquals("1966-10-27T03:00", liSui.birthDateTime.toString())
+        assertEquals(listOf("己亥运", "庚子运", "辛丑运", "壬寅运", "癸卯运"), ylSui.yuns.take(5).map { it.yunName })
+        assertEquals("从强格·从比", ylSui.geJu) // 「己土日元从强」
+        val xinChou = ylSui.yuns.single { it.yunName.startsWith("辛丑") }
+        assertTrue(xinChou.heNote, xinChou.heNote.startsWith("运干辛合命局年干丙、时干丙（丙辛合化水）")) // 「辛金食神合绊丙火」
+        val renYin = ylSui.yuns.single { it.yunName.startsWith("壬寅") }
+        assertTrue(renYin.chongNote, renYin.chongNote.startsWith("运干壬冲命局年干丙、时干丙：丙壬相冲")) // 「实忌神运」
+        assertTrue("${renYin.laiYunNote}", renYin.laiYunNote.contains("支寅即命局时支寅")) // 命局之干支来到大运上
     }
 }
