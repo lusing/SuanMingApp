@@ -602,26 +602,40 @@ object YunBoCalculator {
         // 身旺
         val shengFuN = zi.count { it.shengFu }
         val keXie = zi.filter { !it.shengFu && shiShenKeXie(it.lei) }
-        val wuLi = keXie.all { g ->
+        val netOf = { g: GeZi ->
             if (g.branch == null) {
-                !youLiOfGan(bazi, g)
+                -1
             } else {
                 val i = PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }
                 val zd = zhiLiDu[i]
                 val s = bazi.pillars[i].stem
-                val net = maxOf(0, zd.zhi + (if (s != day && s.element != dayEl && zhiShengGan(g.branch!!, s)) 1 else 0) - zd.zeng)
-                // 既逢生又受制者相抵——得生之支犹有力（第十章例1 绥凌庄某「坐下申金与时干庚金耗身为用，此命身旺不从」）
-                net >= 1 && zd.zeng == 0 && wangDuOfZhi(g.el, lingBranch) < 3
+                maxOf(0, zd.zhi + (if (s != day && s.element != dayEl && zhiShengGan(g.branch, s)) 1 else 0) - zd.zeng)
             }
         }
-        if (shengFuN >= 3 && wuLi) {
+        // 既逢生又受制者相抵——得生之支犹有力（第十章例1 绥凌庄某「坐下申金与时干庚金耗身为用，此命身旺不从」）
+        val zhiWuLi = { g: GeZi ->
+            g.branch != null && netOf(g) >= 1 && zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zeng == 0 &&
+                wangDuOfZhi(g.el, lingBranch) < 3
+        }
+        val youLi = { g: GeZi -> if (g.branch == null) youLiOfGan(bazi, g) else !zhiWuLi(g) }
+        // 【基线】从强（第九章·二「在从强格中，若有食伤出现，伤食在格局中泄身，行食伤运亦吉」；第八章例「只有伤食旺于月令并且泄身有力时
+        // 才可能从强用伤食」）：财、官杀须皆有力者无；克泄耗之月令须净受伤逾二次方无力（月令本占 50%——二次受制犹「属身旺用酉」第七章例三）；
+        // 食伤有力无力皆不碍——有力者曰「从强用伤食」（第十章二节二例2 海伦某女「伤食泄身为用，从强用伤食」、八章三例一之日干癸水）。
+        val lingLabel = PillarBranchLabels[lingLi] + lingBranch.chinese
+        val isLing = { g: GeZi -> g.label == lingLabel }
+        val wuLiCaiGuan = keXie.filter { !isLing(it) && it.lei != YunBoShiShenLei.SHI_SHANG }.none(youLi)
+        val wuLiLing = keXie.filter { isLing(it) }.all { netOf(it) >= 3 }
+        val shangShiYouLi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter(youLi)
+        if (shengFuN >= 3 && wuLiCaiGuan && wuLiLing) {
             val yinN = zi.count { it.shengFu && it.lei == YunBoShiShenLei.YIN_XIAO }
             val biN = shengFuN - yinN
             val sub = if (yinN > biN && lingBangFu(day, lingBranch).first == YunBoShiShenLei.YIN_XIAO) "从印" else "从比"
-            val keXieText = if (keXie.isEmpty()) "财官伤不见" else "财官伤皆无力——" + keXie.joinToString("、") { it.label }
+            val caiGuan = keXie.filter { !isLing(it) && it.lei != YunBoShiShenLei.SHI_SHANG }
+            val keXieText = if (caiGuan.isEmpty()) "局中无财官" else "财官皆无力——" + caiGuan.joinToString("、") { it.label }
+            val shangShiText = if (shangShiYouLi.isEmpty()) "" else "；食伤${shangShiYouLi.joinToString("、") { it.label }}泄身为用——从强用伤食"
             return "从强格·$sub" to listOf(
-                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu }}），$keXieText——从强格·$sub。",
-                "用神为印枭、比劫，忌神为财、官、伤（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
+                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu }}），$keXieText$shangShiText——从强格·$sub。",
+                "用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
                     "有食伤者行食伤运亦吉，食伤生财者行财运亦吉；" +
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。"),
             )
@@ -945,7 +959,12 @@ object YunBoCalculator {
         val lingGanLei = shiShenLeiOf(dayEl, lingGan.element)
         // 第十章例2「月令巳火被三次制」——辰晦之、申绊之、生同柱之干己（印）泄之：干为印亦计；干为比劫者非伤（例十三戊午）
         val lingXie = lingGan != dayStem && zhiShengGan(lingBranch, lingGan) && lingGan.element != dayEl
-        val shang = maxOf(0, du.zhi + (if (lingXie) 1 else 0) - du.zeng)
+        // 【基线】令得邻支比和者如得帮扶，与受制相抵——第十章二节二例2 海伦某女（甲寅 丙寅 甲午 乙丑）「甲木日元生于寅月旺，
+        //   年支寅木帮扶月令寅木，甲木日元旺无凝」：寅午合绊、寅生月干丙而泄，计之则二次受伤，师断仍旺
+        val lingBiHe = (listOf(lingLi - 1, lingLi + 1).filter { it in 0..3 })
+            .map { PillarBranchLabels[it] + bazi.pillars[it].branch.chinese }
+            .filter { it.endsWith(lingBranch.chinese) }
+        val shang = maxOf(0, du.zhi + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
         val shangText = if (shang == du.zhi) du.zhiZhi else shouShangText(shang)
         val lingXieText = if (lingXie) {
             "${lingLabel}${lingBranch.element.chinese}生${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}（同柱支生干，干为${lingGanLei.chinese}） → 泄伤"
@@ -954,10 +973,11 @@ object YunBoCalculator {
         }
         val shouZhiEvents = du.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") && !it.endsWith("→ 泄（减力）") }
         val shouZhi = "（${(shouZhiEvents + listOfNotNull(lingXieText.takeIf { it.isNotEmpty() })).joinToString("；")}）"
-        val shangNote = if (shang == du.zhi) {
+        val shangNote = if (shang == du.zhi && lingBiHe.isEmpty()) {
             ""
         } else {
             "（力度簿计${du.zhiZhi}${if (lingXie) "、又生同柱之干而泄伤" else ""}${if (du.zeng > 0) "、得生${du.zeng}" else ""}" +
+                "${if (lingBiHe.isNotEmpty()) "、得${lingBiHe.joinToString("、")}比和帮扶（【基线】第十章二节二例2「年支寅木帮扶月令寅木」）" else ""}" +
                 "——既逢生又受制，作用相互抵消，净受伤${shang}次：第七章·七）"
         }
         // 第七章·七：制神皆受伤则不任制
@@ -992,7 +1012,12 @@ object YunBoCalculator {
             } else {
                 ""
             }
-            if (shang == 0) return WangShuai("$head，以弱论$huaGuanNote$shangNote：日主弱", "身弱", riZhiNote)
+            // 令不帮扶而净受伤 0 者「以弱论」（第七章·一）——唯先观坐下强根：第七章·六例1（丙辰 壬辰 甲寅 乙亥）「甲木生于辰月弱，但坐下寅木强根」属旺
+            val riZuoJing = riZhi.zhi +
+                riZhi.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") } - riZhi.zeng
+            if (shang == 0 && !(zuoXiaGen(dayStem, riZhi.branch) && !riZhiJinShi && riZuoJing <= 0)) {
+                return WangShuai("$head，以弱论$huaGuanNote$shangNote：日主弱", "身弱", riZhiNote)
+            }
             // 【基线】月令不帮扶而净受伤三次——「月令三次受制时月令之力小于30%」（第七章·二·3），不足以制身，日元反旺：
             // 第八章五例「月令辰土在此命局中三次受制已无力，丙火日元反旺必从」、第十章例2「月令三次被制，局中只有时柱制身，
             // 综合分析庚金日元旺」——二例制神亦皆受伤而师仍断反旺（「局中只有时柱制身」，综合评衡）；「制神皆受伤则令仍然有力量」
@@ -1071,7 +1096,7 @@ object YunBoCalculator {
             0 -> "${lingLabel}在局中不受制$shangNote——日干以旺论（第七章·二·4）：日主旺" to "身旺"
             // 第七章例一（庚子 癸未 戊寅 壬子）：「戊土日元生于未月旺，未土一次受伤应占50%，加上日元戊土所占的比例，戊土属旺」
             1 -> if (isMonth) {
-                "${lingLabel}在局中${shangText}$shouZhi——月令一次受伤应占50%，加上日干${day}自身所占的比例——属旺（第七章例一）：日主旺" to "身旺"
+                "${lingLabel}在局中${shangText}$shouZhi$shangNote——月令一次受伤应占50%，加上日干${day}自身所占的比例——属旺（第七章例一）：日主旺" to "身旺"
             } else {
                 // 第七章·三「月支空亡，以年支定旺衰，但年支一次受制时应小于50%」——代令一次受制，令之力不足以定旺，
                 // 以弱论（【基线】据二·2「应小于50%」之例推演；已授诸例无此式——例十八之月支寅空亡不克年支辰，代令不受制）
