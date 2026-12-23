@@ -1140,6 +1140,7 @@ class YunBoAnLiTest {
             C("第十章二节七例一 绥凌粮库张某", arrayOf("辛", "卯", "戊", "戌", "己", "丑", "丙", "寅"), M, 1951, 1951, "从强格", "身旺", "午未"),
             C("第十章二节七例三 上集镇某儿童张某", arrayOf("癸", "未", "丁", "巳", "丙", "午", "戊", "戌"), M, 2003, 2003, "从强用伤食", "身旺", "寅卯"),
             C("第十章二节八例一 名模林某", arrayOf("甲", "寅", "乙", "亥", "甲", "戌", "丁", "卯"), F, 1974, 1974, "从强用伤食", "身旺", "申酉"),
+            C("第十章二节九例 绥凌刘某", arrayOf("甲", "午", "丁", "丑", "乙", "酉", "丙", "子"), M, 1954, 1955, "从弱格", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1249,5 +1250,27 @@ class YunBoAnLiTest {
             listOf("2005乙酉：流年支酉克命局年支寅·金克木", "2005乙酉：流年支酉生命局月支亥·金生水"),
             renShen.liuNianZhiShengKeNotes.filter { it.startsWith("2005乙酉：") },
         )
+        // 二节九例 绥凌刘某 甲午 丁丑 乙酉 丙子（乾造，1955）：大运「戊寅 己卯 庚辰 辛巳 壬午」；「庚辰大运，庚金合绊日元乙木，辰土合绊局中
+        //   子水生酉金官星大吉」「丁卯年。丁火用神又到位，丁火用神无伤泄乙木有力……卯木冲酉金为忌」——第十章·九「大运流年与命局的
+        //   基本作用方式为天干与天干作用，地支与地支作用」：运干庚合日干乙、流年干丁泄日干乙（干与干）；运支辰合时支子、日支酉，
+        //   流年支卯冲日支酉（支与支）
+        val liuBazi = chartOf(s("甲"), b("午"), s("丁"), b("丑"), s("乙"), b("酉"), s("丙"), b("子"), fromYear = 1954, toYear = 1955)
+        val yl2 = YunBoCalculator.analyze(liuBazi, DaYunCalculator.compute(liuBazi, Gender.MALE), Gender.MALE)
+        assertEquals("1955-01-24T00:00", liuBazi.birthDateTime.toString())
+        assertEquals(listOf("戊寅运", "己卯运", "庚辰运", "辛巳运", "壬午运"), yl2.yuns.take(5).map { it.yunName })
+        val gengChen = yl2.yuns.single { it.yunName.startsWith("庚辰") }
+        assertTrue(gengChen.heNote, gengChen.heNote.startsWith("运干庚合命局日干乙（乙庚合化金）")) // 「庚金合绊日元乙木」
+        assertTrue("${gengChen.yunZhiNotes}", gengChen.yunZhiNotes.any { it.startsWith("运支辰合命局时支子（子辰合绊") }) // 「辰土合绊局中子水」
+        assertTrue("${gengChen.yunZhiNotes}", gengChen.yunZhiNotes.any { it.startsWith("运支辰合命局日支酉（辰酉合绊") && it.contains("酉增力") }) // 「生酉金官星」
+        assertEquals(
+            listOf(
+                "1987丁卯：流年干丁泄年干甲（年干甲生流年干丁）·力小（异性相生力小）",
+                "1987丁卯：流年干丁帮月干丁（同属火）",
+                "1987丁卯：流年干丁泄日干乙（日干乙生流年干丁）·力大（同性相生力大）", // 「丁火……泄乙木有力」
+                "1987丁卯：流年干丁帮时干丙（同属火）",
+            ),
+            gengChen.liuNianGanNotes.filter { it.startsWith("1987丁卯：") },
+        )
+        assertTrue("${gengChen.liuNianZhiNotes}", gengChen.liuNianZhiNotes.any { it.startsWith("1987丁卯：流年支卯冲命局日支酉（卯酉相冲）") }) // 「卯木冲酉金」
     }
 }

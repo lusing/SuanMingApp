@@ -1550,10 +1550,10 @@ class YunBoCalculatorTest {
     }
 
     @Test
-    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十二例相合 十一例不合`() {
+    fun `第九章二 从格之判 从弱从强扶抑 诸例核对 六十二例相合 十二例不合`() {
         fun g(vararg names: String) = YunBoCalculator.analyze(chart(*names), null)
         // 师断从格而引擎亦从（二十七例）——所从之五行（财／官杀／食伤、印／比）为引擎基线，与师标之名不必尽同
-        // （核对表共七十三盘：从二十七、扶抑三十五、不合十一——标与文不一者按师文计：九章例一…等；八章五例已入从列）
+        // （核对表共七十四盘：从二十七、扶抑三十五、不合十二——标与文不一者按师文计：九章例一…等；八章五例已入从列）
         listOf(
             "甲子 丁卯 壬寅 癸卯" to "从弱格·从食伤（从儿）", // 例一——师：从弱格（从弱用财伤）
             "丙子 辛丑 丙申 戊子" to "从弱格·从官杀、从财、从食伤（从儿）", // 例二——师：从财格
@@ -1791,6 +1791,20 @@ class YunBoCalculatorTest {
             lin.geJuNotes[0],
             lin.geJuNotes[0].contains("日元旺，生扶5字（年干甲、年支寅、月干乙、月支亥、时支卯），财官皆无力——日支戌；食伤时干丁泄身为用——从强用伤食"),
         )
+        // 二节九例 绥凌刘某（甲午 丁丑 乙酉 丙子）：「此命局从弱格，酉金坐下逢月支丑土相生，此命为官，时支子水泄酉金不吉为官不大。」
+        //   ——【与师断之格局不合】时支子水（印）在局中无伤、又得日支酉金之生，引擎计为有力之生扶，作身弱格（扶抑）；师曰「时支子水泄酉金」
+        //   而断从弱——时支之印无伤，何以不帮扶日元？待师示（运岁之条另见 YunBoAnLiTest）
+        val liu = g("甲午", "丁丑", "乙酉", "丙子")
+        assertEquals("日柱乙酉属甲申旬——旬空午未（局中年支午落空——空亡之义用待授）", liu.xunKongNote)
+        assertEquals("身弱", liu.wangShuai)
+        assertEquals("身弱格（扶抑）", liu.geJu)
+        assertTrue(
+            liu.geJuNotes[0],
+            liu.geJuNotes[0].contains("日元弱而犹有力之生扶——时支子（生扶、无伤）；无力之生扶：年干甲（不贴日干，不直接生身）"),
+        )
+        assertTrue(liu.zhiYong.any { it.pair == "月支丑—日支酉" && it.text.startsWith("酉丑合绊") && it.text.contains("日支酉增力") }) // 「酉金坐下逢月支丑土相生」
+        assertTrue(liu.zhiYong.any { it.pair == "日支酉—时支子" && it.text.startsWith("日支酉金生时支子水") }) // 「时支子水泄酉金」
+        assertTrue(liu.tongZhuNotes.any { it.startsWith("日支酉金克日干乙木") }) // 坐下七杀——「此命为官」
         // 例二十一之判语：令戌为月干甲所克而得年支午合绊之生——既逢生又受制，作用相互抵消
         val e21 = g("甲午", "甲戌", "丁酉", "癸卯")
         assertTrue(e21.wangShuaiNote, e21.wangShuaiNote.contains("既逢生又受制，作用相互抵消，净受伤0次"))
