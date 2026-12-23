@@ -1141,6 +1141,7 @@ class YunBoAnLiTest {
             C("第十章二节七例三 上集镇某儿童张某", arrayOf("癸", "未", "丁", "巳", "丙", "午", "戊", "戌"), M, 2003, 2003, "从强用伤食", "身旺", "寅卯"),
             C("第十章二节八例一 名模林某", arrayOf("甲", "寅", "乙", "亥", "甲", "戌", "丁", "卯"), F, 1974, 1974, "从强用伤食", "身旺", "申酉"),
             C("第十章二节九例 绥凌刘某", arrayOf("甲", "午", "丁", "丑", "乙", "酉", "丙", "子"), M, 1954, 1955, "从弱格", "身弱", "午未"),
+            C("第十章三节一例 重出八章四例一", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 1943, 1943, "从弱格", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1272,5 +1273,21 @@ class YunBoAnLiTest {
             gengChen.liuNianGanNotes.filter { it.startsWith("1987丁卯：") },
         )
         assertTrue("${gengChen.liuNianZhiNotes}", gengChen.liuNianZhiNotes.any { it.startsWith("1987丁卯：流年支卯冲命局日支酉（卯酉相冲）") }) // 「卯木冲酉金」
+        // 第十章三节·1 例（乾 癸未 戊午 丙辰 庚寅——第八章·四例1 重出，1943）：大运「丁巳 丙辰 乙卯 甲寅 癸丑 壬子」，起运之年
+        //   「50.4 60.4 70.4 80.4 90.4 00.4」；「庚金为财星，在局中被日元丙火克制，只有丙火受制的大运才能发挥作用而发财。
+        //   从大运来看癸丑，壬子大运克制丙火必发财」——引擎：大运丁巳（1950）……癸丑（1990）、壬子（2000）与讲义合；
+        //   癸丑运「运干癸克日干丙」，壬子运「运干壬冲命局日干丙」
+        val zhang1943 = chartOf(s("癸"), b("未"), s("戊"), b("午"), s("丙"), b("辰"), s("庚"), b("寅"), fromYear = 1943, toYear = 1943)
+        val yz3 = YunBoCalculator.analyze(zhang1943, DaYunCalculator.compute(zhang1943, Gender.MALE), Gender.MALE)
+        assertEquals("1943-06-27T03:00", zhang1943.birthDateTime.toString())
+        assertEquals(
+            listOf("丁巳运 1950-1959", "丙辰运 1960-1969", "乙卯运 1970-1979", "甲寅运 1980-1989", "癸丑运 1990-1999", "壬子运 2000-2009"),
+            yz3.yuns.take(6).map { "${it.yunName} ${it.yearRange}" },
+        )
+        val guiChou = yz3.yuns.single { it.yunName.startsWith("癸丑") }
+        assertTrue(guiChou.yunGanNotes.toString(), guiChou.yunGanNotes.contains("运干癸克日干丙·力小（异性相克力小）")) // 「癸丑……克制丙火」
+        val renZi = yz3.yuns.single { it.yunName.startsWith("壬子") }
+        assertTrue(renZi.chongNote, renZi.chongNote.startsWith("运干壬冲命局日干丙：丙壬相冲")) // 「壬子大运克制丙火」
+        assertTrue(renZi.yunGanNotes.toString(), renZi.yunGanNotes.contains("运干壬泄时干庚（时干庚生运干壬）·力大（同性相生力大）")) // 庚金为财星
     }
 }
