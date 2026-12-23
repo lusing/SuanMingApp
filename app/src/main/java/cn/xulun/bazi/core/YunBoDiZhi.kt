@@ -148,10 +148,51 @@ internal object YunBoDiZhi {
     fun inChart(bazi: BaziResult, byEl: Map<Element, YunBoWuXingItem>): List<YunBoZhiYong> {
         val br = bazi.branches
         val ling = YunBoCalculator.lingOf(bazi)
-        return (0..2).flatMap { i -> pairYong(br[i], i, br[i + 1], i + 1, byEl, ling) }
+        val kong = YunBoCalculator.xunKongOf(bazi).toSet()
+        return (0..2).flatMap { i -> pairYong(br[i], i, br[i + 1], i + 1, byEl, ling, kong) }
     }
 
+    /**
+     * 空亡之支不制人（【基线】）：局中落旬空之支，其克、冲、刑、合绊、辰丑泄火之于对方，不计对方受制
+     * （其自身之减力与受制、其生人如常——五例1「出旬不空。巳生丑土助其身」）。
+     * 所以然：师断凡言受伤之数而有空亡之支在其间者，唯此论与之吻合——
+     * 三例1「坐下辰土一次受伤」（辰酉合绊之酉空亡，唯计寅木克辰）、例二十「日支未土一次受伤」（时支寅空亡，唯计丑未冲）、
+     * 例十八「日元庚金生于辰年旺」（月支寅空亡不克年支辰）。
+     */
     private fun pairYong(
+        a: EarthlyBranch,
+        ia: Int,
+        b: EarthlyBranch,
+        ib: Int,
+        byEl: Map<Element, YunBoWuXingItem>,
+        ling: Element,
+        kong: Set<EarthlyBranch>,
+    ): List<YunBoZhiYong> {
+        val raw = pairYongRaw(a, ia, b, ib, byEl, ling)
+        val ka = a in kong
+        val kb = b in kong
+        if (!ka && !kb) return raw
+        val la = PillarBranchLabels[ia] + a.chinese
+        val lb = PillarBranchLabels[ib] + b.chinese
+        fun kongSide(l: String) = (l == la && ka) || (l == lb && kb)
+        // 受制之效（被克、被冲、互刑、合绊减力、被泄火）落在非空亡之一方，而对方空亡者，去之
+        val shouZhi = { e: String -> (e.contains("减力") || e.contains("受伤") || e.contains("受克")) && !e.contains("泄（减力）") }
+        return raw.map { z ->
+            val kept = z.effects.filter { e -> !shouZhi(e) || kongSide(e.substringBefore(" ")) }
+            if (kept.size == z.effects.size) {
+                z
+            } else {
+                val kongZhe = if (ka && kb) "$la、$lb" else if (ka) la else lb
+                val dropped = z.effects.filter { it !in kept }.joinToString("、") { it.substringBefore(" ") }
+                z.copy(
+                    text = "${z.text}——然${kongZhe}空亡，空亡之支不制人（【基线】），不计${dropped}受制",
+                    effects = kept,
+                )
+            }
+        }
+    }
+
+    private fun pairYongRaw(
         a: EarthlyBranch,
         ia: Int,
         b: EarthlyBranch,
@@ -283,7 +324,7 @@ internal object YunBoDiZhi {
         note: String,
     ): YunBoZhiYong {
         val f = force(k, v, "克")
-        return if (YunBoCalculator.isFanKe(v.element, k.element, byEl)) {
+        return if (YunBoCalculator.zhiFanKe(v.element, k.element, byEl)) {
             YunBoZhiYong(
                 YunBoZhiYongType.FAN_KE,
                 "$lk—$lv",
@@ -304,10 +345,10 @@ internal object YunBoDiZhi {
     fun cangHuoKeJin(a: EarthlyBranch, b: EarthlyBranch): Boolean =
         (a == WEI || a == XU) && b.element == Element.METAL
 
-    /** 相冲二者孰弱：先以月令之季令较（旺＞相＞休＞囚＞死），同则以字数较；均等则无孰弱。 */
+    /** 相冲二者孰弱：先以月令之季令较（旺＞相＞囚＞休＞死——第七章·八之序），同则以字数较；均等则无孰弱。 */
     private fun weaker(a: EarthlyBranch, b: EarthlyBranch, ling: Element, byEl: Map<Element, YunBoWuXingItem>): EarthlyBranch? {
-        val sa = YunBoCalculator.stateOf(a.element, ling).ordinal
-        val sb = YunBoCalculator.stateOf(b.element, ling).ordinal
+        val sa = YunBoCalculator.stateOf(a.element, ling).rank
+        val sb = YunBoCalculator.stateOf(b.element, ling).rank
         if (sa != sb) return if (sa > sb) a else b
         val ca = byEl.getValue(a.element).count
         val cb = byEl.getValue(b.element).count

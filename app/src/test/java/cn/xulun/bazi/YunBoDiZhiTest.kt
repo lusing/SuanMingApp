@@ -22,8 +22,9 @@ import java.time.LocalDateTime
  * 云博道家八字 · 地支作用锚定（.yunbo-reference.md「第二章 · 地支作用」1～9；并第六章·5～10 所补）。
  *
  * 规则以合成盘锚定；讲义诸例中应于地支之断语（例六七八九十十三十五至十七、十九至二十一）逐一核对。
- * 【基线】原局四支两两皆论（不拘相邻，相邻者列前）；合＞半合＞冲＞刑＞泄火＞生克；害只注不计；
- *        生者泄（减力）、受生者得生（增力）。
+ * 【基线】原局以相邻二支论（年–月、月–日、日–时）；六合／半合＞冲＞刑＞泄火＞生克；害只注不计；
+ *        生者泄（减力）、受生者得生（增力）；同柱干克支计其支受制、支生干计其支泄；
+ *        空亡之支不制人（第七章·三例1、例二十、例十八之数）；地支反克须被克者亢极（当令≥5字——七例3）。
  */
 class YunBoDiZhiTest {
 
@@ -150,10 +151,14 @@ class YunBoDiZhiTest {
     @Test
     fun `辰戌相冲 相冲节未列 据第六章之例补 二者之力均`() {
         // 戊辰 甲戌 甲午 庚午：辰月土旺，年支辰与月支戌之气均
+        // 日柱甲午属甲辰旬、旬空辰巳——年支辰空亡，其冲戌不计戌受制（空亡之支不制人）
+        val e = r("戊辰", "甲戌", "甲午", "庚午")
         assertEquals(
-            "辰戌相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（二者之力均）",
-            r("戊辰", "甲戌", "甲午", "庚午").zhiYong.text("年支辰", "月支戌"),
+            "辰戌相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（二者之力均）——然年支辰空亡，空亡之支不制人（【基线】），不计月支戌受制",
+            e.zhiYong.text("年支辰", "月支戌"),
         )
+        assertEquals(listOf("年支辰 减力"), e.zhiYong.first { it.pair == "年支辰—月支戌" }.effects)
+        assertTrue(e.ld("月支戌").events.none { it.contains("辰戌相冲") }) // 唯同柱月干甲木克戌另计
     }
 
     // ── 8、相刑 ──
@@ -213,10 +218,14 @@ class YunBoDiZhiTest {
         // 师曰「时支午火受伤一次」——相邻论：时支午唯与日支辰相邻；年支戌隔位，午戌半合不计
         assertTrue("午戌隔位不论", e.zhiYong.none { it.text.contains("午戌合绊") })
         assertEquals(
-            listOf("日支辰泄时支午——辰丑土之中藏水，不克水、泄火（晦火），午火减力 → 减力（被泄晦）"),
+            listOf(
+                "日支辰泄时支午——辰丑土之中藏水，不克水、泄火（晦火），午火减力 → 减力（被泄晦）",
+                "时支午火生时干戊土（同柱支生干） → 泄（减力）",
+            ),
             e.ld("时支午").events,
         )
         assertEquals("受制一次", e.ld("时支午").zhiZhi)
+        assertEquals(1, e.ld("时支午").xie)
     }
 
     @Test
@@ -291,7 +300,7 @@ class YunBoDiZhiTest {
         assertTrue(
             e.wangShuaiNote,
             e.wangShuaiNote.contains("月支巳在局中三次受制") && e.wangShuaiNote.contains("月令三次受制，月令之力小于30%") &&
-                e.wangShuaiNote.endsWith("身弱而不从（第七章例二「巳火其根不拨」）：日主弱"),
+                e.wangShuaiNote.endsWith("（受伤之程度视制神之力、是否逢生而定——第七章·七）：日主弱"),
         )
     }
 

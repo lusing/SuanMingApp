@@ -139,6 +139,26 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 if (result.genJiNote.isNotEmpty()) Text(text = "　根气：${result.genJiNote}", fontSize = 11.sp, color = InkSecondary)
             }
             Text(text = result.wangShuaiNote, fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(top = 3.dp))
+            // 日支之力（第七章·四：日支二次受制时，日支之力尽失；七：非一见二次受制即断无力）
+            if (result.riZhiNote.isNotEmpty()) {
+                Text(
+                    text = result.riZhiNote,
+                    fontSize = 11.sp,
+                    color = InkPrimary,
+                    modifier = Modifier.padding(top = 3.dp, start = 4.dp),
+                )
+            }
+
+            // 逐字衰旺之度（第七章·八：生于官杀月最衰，依次伤食月、财月，印比月最旺；余字同日主论）
+            YunBoLabel("逐字衰旺之度", Modifier.padding(top = 8.dp))
+            result.wangDuNotes.forEachIndexed { i, line ->
+                Text(
+                    text = line,
+                    fontSize = if (i == 2) 10.sp else 11.sp,
+                    color = if (i == 0) InkMuted else InkSecondary,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
+            }
 
             // ── 四墓库之论（第六章·已授：甲乙木见辰戌丑未均论财／戊己土见辰即论土又论水） ──
             if (result.muKuNotes.isNotEmpty()) {
@@ -269,11 +289,13 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 }
             }
             // 四支力度簿
-            YunBoLabel("四支力度（得生则增、受制则减——「受伤一次」「二次受制」；月令之受制关旺衰）", Modifier.padding(top = 10.dp))
+            YunBoLabel("四支力度（得生则增、受制则减、生者泄——「受伤一次」「二次受制」；月令、日支之受伤关旺衰与格局）", Modifier.padding(top = 10.dp))
             result.zhiLiDu.forEach { zd ->
-                val xie = if (zd.xie > 0) "、生他支而泄${zd.xie}" else ""
+                val xie = if (zd.xie > 0) "、生他支（干）而泄${zd.xie}" else ""
+                // 第七章·七「有时既逢生又受制作用会相互抵消」
+                val xiangDi = if (zd.zeng > 0 && zd.zhi > 0) "——既逢生又受制，作用相互抵消（第七章·七）" else ""
                 Text(
-                    text = "${zd.label}（${zd.element.chinese}·${zd.state.chinese}）得生${zd.zeng}、${zd.zhiZhi}$xie" +
+                    text = "${zd.label}（${zd.element.chinese}·${zd.state.chinese}）得生${zd.zeng}、${zd.zhiZhi}$xie$xiangDi" +
                         (if (zd.events.isEmpty()) "" else "——" + zd.events.joinToString("；")),
                     fontSize = 11.sp,
                     color = if (zd.zhi > 0) InkPrimary else InkSecondary,
