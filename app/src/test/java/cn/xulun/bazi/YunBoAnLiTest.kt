@@ -1679,6 +1679,19 @@ class YunBoAnLiTest {
         assertEquals("1997-2006", jiChou.yearRange) // 庚辰年（2000）在其中
         assertTrue("${jiChou.yunZhiNotes}", jiChou.yunZhiNotes.any { it.startsWith("运支丑与命局年支巳、月支酉成三合金局") }) // 「丑三合巳酉」
         assertTrue("${jiChou.liuNianNotes}", jiChou.liuNianNotes.any { it.startsWith("2000庚辰：流年干庚合命局年干乙、月干乙（乙庚合化金）") }) // 「庚合去乙木」
+        // 第十章四节·五例1 坤——同盘重出（此为其节文——「中心规律与固定规律」之例；核对数不另计）：「庚金日元生于酉月旺，年支巳火得年干乙木相生
+        //   可克月令酉金。庚金日元虽旺不从。局中甲寅二木均弱而受制力量有限，年支巳火克酉金为局中的关键组合。其中年干乙木生巳火为大吉组合。
+        //   但乙木巳火在局中均弱。此命不吉。断此命时以乙木巳火为中心，一但乙木巳火被伤必出大凶。己丑大运，丑土合绊巳火，巳火受伤严重，
+        //   但乙木无伤可生巳火。巳火应有力量担扶命局。庚辰流年，庚金合绊乙木冲甲木大凶。命主当年出车祸身亡」——前例未补之条：年支巳得生
+        //   （干生支则支得生——四节·二例2）、流年干庚冲时干甲
+        assertEquals("身旺", y103.wangShuai) // 「庚金日元生于酉月旺……虽旺不从」
+        assertEquals(1, y103.zhiLiDu.first { it.label == "年支巳" }.zeng) // 「年支巳火得年干乙木相生」
+        assertTrue("${y103.zhiLiDu}", y103.zhiLiDu.first { it.label == "年支巳" }.events.contains("年干乙木生年支巳火（同柱干生支） → 得生"))
+        assertEquals("年干乙坐年支巳——乙木生巳火，乙木被坐下巳火化泄", y103.huaNotes[0]) // 「年干乙木生巳火为大吉组合」
+        assertEquals(3, y103.zhiLiDu.first { it.label == "日支寅" }.zhi) // 「局中甲寅二木均弱而受制力量有限」
+        assertTrue("${jiChou.yunZhiNotes}", jiChou.yunZhiNotes.contains("运支丑合命局月支酉（酉丑合绊·墓地半合·合化金）——酉增力、丑减力；然月支酉在原局已受制（很弱），亦减力（土多金埋）"))
+        assertTrue("${jiChou.liuNianNotes}", jiChou.liuNianNotes.contains("2000庚辰：流年干庚冲命局时干甲：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（甲之木力弱，减力大）")) // 「冲甲木」
+        // 「以乙木巳火为中心」「一但乙木巳火被伤必出大凶」——中心规律、固定规律之通则未授，引擎不判
         // 第十章三节十例4 盲派命理专版中的命例 乾 己卯 癸酉 甲寅 戊辰（1939；己卯年取 1939——戊辰年 1988 在戊辰大运中）：
         //   「此命身弱格，局中癸水化酉金为用。戊辰大运，戊辰流年。戊土合绊癸水癸水受伤，辰土三合寅卯有力大凶。此年被车撞成重伤。」
         val mp4 = chartOf(s("己"), b("卯"), s("癸"), b("酉"), s("甲"), b("寅"), s("戊"), b("辰"), fromYear = 1939, toYear = 1939)
