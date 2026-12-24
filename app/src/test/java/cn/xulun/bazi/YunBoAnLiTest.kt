@@ -1188,6 +1188,8 @@ class YunBoAnLiTest {
             C("第十章四节二例二 绥凌薄某", arrayOf("丁", "卯", "癸", "卯", "壬", "午", "庚", "子"), M, 1987, 1987, "身弱用印比", "身弱", "申酉"),
             // 第十章四节二例三 乾——「此命局为身旺格」而引擎作从强格·从比（财官皆无力、伤官有力），与师断不合
             C("第十章四节二例三 乾", arrayOf("丁", "未", "戊", "申", "辛", "亥", "庚", "寅"), M, 1967, 1967, "身旺用财官伤（身旺格）", "身旺", "寅卯"),
+            // 第十章四节二例四 河北李某——「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」：令二次受伤而月干甲贴日干帮身——以身旺论（自本例落地）
+            C("第十章四节二例四 河北李某", arrayOf("癸", "丑", "甲", "子", "乙", "未", "丙", "子"), M, 1973, 1973, "身旺用财官伤", "身旺", "辰巳"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2315,6 +2317,73 @@ class YunBoAnLiTest {
         assertTrue("${gan3BingWu.liuNianZhiShengKeNotes}", gan3BingWu.liuNianZhiShengKeNotes.contains("1987丁卯：流年支卯帮命局时支寅（同属木）"))
         assertTrue("${gan3BingWu.tianShiNotes}", gan3BingWu.tianShiNotes.contains("1986丙寅：流年支寅即命局时支寅——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
         // 「此运克母」「此年丧母」「此年丧父」——应事不判
+        // ── 第十章四节·二 八字的社会性 4 河北李某 癸丑 甲子 乙未 丙子（讲义题作「4：河北李某」，疑脱「例」字）——「（辰巳空）（身旺用财官伤）」；
+        //   大运「癸亥 壬戌 辛酉 庚申 己未」逆排，癸（阴年）逆排为乾造（讲义未标乾坤）：「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺，
+        //   局中年支丑土绊月支子水有力为局中之大吉组合。辛酉大运，酉金合而待用，遇辛巳流年，巳酉丑三合绊不吉。丑土被伤不制子水为大忌，命主此年
+        //   被热水烫伤。流年巳火启了坏作用，如无巳火此三合局不成，也就是巳火对子水启了坏作用，所以被热水烫伤。」——「令帮扶而二次受伤、另有贴日干
+        //   有力之印比干帮身者以身旺论」之【基线】自本例落地（引擎判法之改）
+        val liHebei = chartOf(s("癸"), b("丑"), s("甲"), b("子"), s("乙"), b("未"), s("丙"), b("子"), fromYear = 1973, toYear = 1973)
+        val dyLiHebei = DaYunCalculator.compute(liHebei, Gender.MALE)
+        val yLiHebei = YunBoCalculator.analyze(liHebei, dyLiHebei, Gender.MALE)
+        assertEquals("1973-12-25T00:00", liHebei.birthDateTime.toString())
+        assertEquals("出生后 5 年 9 个月 19 天起运", dyLiHebei.qiYunText)
+        assertEquals(listOf("癸亥运", "壬戌运", "辛酉运", "庚申运", "己未运"), yLiHebei.yuns.take(5).map { it.yunName })
+        // 「（辰巳空）」——局中无空亡之支
+        assertEquals("日柱乙未属甲午旬——旬空辰巳", yLiHebei.xunKongNote)
+        assertTrue("${yLiHebei.kongWangNotes}", yLiHebei.kongWangNotes.isEmpty())
+        // 「月令子水虽然二次受伤」——年支丑合绊之、日支未克之，之数恰合；「但有年干癸水生甲木帮身，此命局为身旺」——月干甲（劫）贴日干、坐下有根、无伤：
+        //   二次受伤之后综合评衡，以身旺论（【基线】据本例——第七章例四「辛又被巳丁双克」无此，仍弱）
+        assertEquals(2, yLiHebei.zhiLiDu.first { it.label == "月支子" }.zhi)
+        assertEquals("身旺", yLiHebei.wangShuai)
+        assertTrue(
+            "${yLiHebei.wangShuaiNote}",
+            yLiHebei.wangShuaiNote.contains("月支子在局中二次受制") &&
+                yLiHebei.wangShuaiNote.contains("然月干甲木贴日干帮身（坐下有根、无伤）——综合评衡，日主仍旺（第十章四节·二例4 河北李某"),
+        )
+        assertEquals("年干癸生月干甲——癸水生甲木，年干癸水被月干甲木化泄", yLiHebei.ganHuaNotes[0]) // 「年干癸水生甲木」
+        assertEquals(listOf("甲乙比和（同属木，无生克合）"), yLiHebei.ganGuanXi[1].actions) // 甲木帮身
+        // 「局中年支丑土绊月支子水有力」——子丑合绊；「（身旺用财官伤）」——**格局与师断不合**：引擎作从强格·从印——生扶 4 字，财官皆无力
+        //   （年支丑合绊一次、日支未为日干乙所克一次——不得令而净受伤）；师以年支丑「绊月支子水有力」——克泄耗之支一次受伤是否即无力，待师示
+        assertEquals("子丑合绊（六合·合化土）——两方均减力〔第十章·二：相合为双方均受伤，月支子旺受伤力轻、年支丑弱受伤力重〕", yLiHebei.zhiYong.first { it.pair == "年支丑—月支子" }.text)
+        assertEquals("从强格·从印", yLiHebei.geJu)
+        assertTrue("${yLiHebei.geJuNotes}", yLiHebei.geJuNotes[0].contains("生扶4字（年干癸、月干甲、月支子、时支子），财官皆无力——年支丑、日支未——从强格·从印"))
+        // 扶抑之读（病药）：身旺、病在印旺——首取财星（年支丑、日支未）为用，与师「取财、官、伤为用」「丑土绊子水为大吉」同向
+        assertTrue(
+            "${yLiHebei.bingYaoNote}",
+            yLiHebei.bingYaoNote.contains("日元旺——印星3字（年干癸、月支子、时支子）、比劫1字（月干甲）；病在印旺生身——首取财星为用（财制印，又能生官）；局中财星：年支丑、日支未"),
+        )
+        // 辛酉大运（1999–2008）：「酉金合而待用」——运支酉合命局年支丑（酉丑墓地半合）而待巳；运干辛合时干丙、冲日干乙
+        val liHebeiXinYou = yLiHebei.yuns.single { it.yunName.startsWith("辛酉") }
+        assertEquals("1999-2008", liHebeiXinYou.yearRange) // 辛巳年（2001）在其中
+        assertEquals(
+            listOf("运支酉合命局年支丑（酉丑合绊·墓地半合·合化金）——酉增力、丑减力"),
+            liHebeiXinYou.yunZhiNotes,
+        )
+        assertTrue("${liHebeiXinYou.heNote}", liHebeiXinYou.heNote.startsWith("运干辛合命局时干丙（丙辛合化水）"))
+        assertTrue("${liHebeiXinYou.chongNote}", liHebeiXinYou.chongNote.startsWith("运干辛冲命局日干乙：乙辛相冲"))
+        assertEquals(
+            listOf("运支酉生命局月支子·金生水", "运支酉被命局日支未所克——未戌土之中藏火，克金", "运支酉生命局时支子·金生水"),
+            liHebeiXinYou.yunZhiShengKeNotes,
+        )
+        assertTrue("${liHebeiXinYou.tianShiNotes}", liHebeiXinYou.tianShiNotes.isEmpty())
+        // 辛巳年（2001）：「巳酉丑三合绊不吉」——流年支巳与运支酉、命局年支丑成三合金局（流年支巳虽落旬空，照样成局——师未言空亡）；
+        //   「丑土被伤不制子水为大忌」——年支丑被合绊；「巳火对子水启了坏作用」——引擎列流年支巳为月支子、时支子所克（只列事实）；
+        //   流年干辛冲日干乙、合时干丙——「被热水烫伤」之应不判
+        assertTrue("${liHebeiXinYou.liuNianZhiNotes}", liHebeiXinYou.liuNianZhiNotes.contains("2001辛巳：流年支巳与运支酉、命局年支丑成三合金局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）"))
+        assertEquals(
+            listOf(
+                "2001辛巳：流年支巳被命局月支子所克·水克火",
+                "2001辛巳：流年支巳生命局日支未·火生土",
+                "2001辛巳：流年支巳被命局时支子所克·水克火",
+            ),
+            liHebeiXinYou.liuNianZhiShengKeNotes.filter { it.startsWith("2001辛巳：") },
+        )
+        assertEquals(
+            listOf("2001辛巳：流年支巳合运支酉（巳酉合绊·生地半合·合化金）——两方均减力", "2001辛巳：流年干辛帮运干辛（同属金）"),
+            liHebeiXinYou.liuNianDuiYunNotes.filter { it.startsWith("2001辛巳：") },
+        )
+        assertTrue("${liHebeiXinYou.liuNianNotes}", liHebeiXinYou.liuNianNotes.contains("2001辛巳：流年干辛冲命局日干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（乙之木力弱，减力大）"))
+        assertTrue("${liHebeiXinYou.liuNianNotes}", liHebeiXinYou.liuNianNotes.contains("2001辛巳：流年干辛合命局时干丙（丙辛合化水）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
     }
 
     @Test
