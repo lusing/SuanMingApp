@@ -1191,6 +1191,8 @@ class YunBoAnLiTest {
             // 第十章四节二例四 河北李某——「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」：令二次受伤而月干甲贴日干帮身——以身旺论（自本例落地）
             C("第十章四节二例四 河北李某", arrayOf("癸", "丑", "甲", "子", "乙", "未", "丙", "子"), M, 1973, 1973, "身旺用财官伤", "身旺", "辰巳"),
             C("第十章四节二例五 上集镇李某", arrayOf("己", "酉", "丁", "丑", "己", "亥", "丁", "卯"), M, 1969, 1970, "身弱用印比", "身弱", "辰巳"),
+            // 第十章四节二例七 坤——讲义标「（身旺用印比）」而文曰「克制亥水作用大吉」，从其文（身旺用财官伤）
+            C("第十章四节二例七 坤", arrayOf("己", "未", "乙", "亥", "甲", "申", "庚", "午"), F, 1979, 1980, "身旺格", "身旺", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2445,6 +2447,46 @@ class YunBoAnLiTest {
         assertTrue("${liShangJiJiaXu.liuNianZhiShengKeNotes}", liShangJiJiaXu.liuNianZhiShengKeNotes.contains("2002壬午：流年支午泄命局时支卯（命局时支卯生午）"))
         assertTrue("${liShangJiJiaXu.liuNianDuiYunNotes}", liShangJiJiaXu.liuNianDuiYunNotes.contains("2002壬午：流年支午合运支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
         // 「必丧父」「母去世」——应事不判
+        // ── 第十章四节·二 八字的社会性 例7 坤 己未 乙亥 甲申 庚午——「（午未空）（身旺用印比）」；大运「丙子 丁丑 戊寅 己卯 庚辰」顺排，己（阴年）
+        //   顺排为女，坤造（讲义标「坤」）：「此命局身旺格，月干乙木为兄弟，坐下逢亥水旺生不吉，但是年支未土克制亥水作用大吉。亥水受制生乙木之力减弱，
+        //   一但未土受制亥水无制生乙有力必克兄弟。丁丑大运，丑土冲未土此运克兄弟，遇辛巳流年，巳午未三合绊大凶。此年妹妹被车撞死。」——
+        //   讲义标「（身旺用印比）」而文曰「年支未土克制亥水作用大吉」（印受制为吉）——标与文不合，从其文（身旺用财官伤）
+        val kun7Bazi = chartOf(s("己"), b("未"), s("乙"), b("亥"), s("甲"), b("申"), s("庚"), b("午"), fromYear = 1979, toYear = 1980)
+        val dyKun7 = DaYunCalculator.compute(kun7Bazi, Gender.FEMALE)
+        val yKun7 = YunBoCalculator.analyze(kun7Bazi, dyKun7, Gender.FEMALE)
+        assertEquals("1979-11-13T11:00", kun7Bazi.birthDateTime.toString())
+        assertEquals("出生后 8 年 2 个月 11 天起运", dyKun7.qiYunText)
+        assertEquals(listOf("丙子运", "丁丑运", "戊寅运", "己卯运", "庚辰运"), yKun7.yuns.take(5).map { it.yunName })
+        // 「（午未空）」——年支未虽在旬空不为空（1）；时支午空亡（3）
+        assertEquals("日柱甲申属甲申旬——旬空午未（局中时支午空亡）", yKun7.xunKongNote)
+        assertEquals("年支未虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）", yKun7.kongWangNotes[0])
+        assertEquals("时支午空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）", yKun7.kongWangNotes[1])
+        // 「此命局身旺格」——月令亥（印）为年支未所克一次、得日支申之生一次，相抵净受伤 0；时支午（空亡）克日支申不计
+        assertEquals("身旺", yKun7.wangShuai)
+        assertTrue("${yKun7.wangShuaiNote}", yKun7.wangShuaiNote.contains("月支亥在局中不受制（力度簿计受制一次、得生1——既逢生又受制，作用相互抵消，净受伤0次：第七章·七）"))
+        assertTrue("${yKun7.zhiYong}", yKun7.zhiYong.any { it.pair == "时支午—日支申" && it.text.endsWith("——然时支午空亡（等于没有，分析旺衰时不予考虑——第十章四节·一（一）3），空则不作用于人，不计日支申受克（减力）") })
+        // 「（身旺用印比）」——标与文不合：身旺格之读为用财官伤、忌印比（文曰「克制亥水作用大吉」——印受制为吉），从其文；
+        //   格局注「克泄耗犹有力」之列自空亡之支（时支午）剔除
+        assertEquals("身旺格（扶抑）", yKun7.geJu)
+        assertTrue("${yKun7.geJuNotes}", yKun7.geJuNotes[0].contains("本局：日元旺而克泄耗犹有力——年干己、年支未、日支申、时干庚；生扶2字，未至重重；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。"))
+        assertTrue("${yKun7.yongShenNotes}", yKun7.yongShenNotes[0].contains("本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫"))
+        // 「月干乙木为兄弟，坐下逢亥水旺生不吉」——月支亥生月干乙（亥水被乙木化泄）；「年支未土克制亥水作用大吉」——年支未克月支亥
+        assertEquals(listOf("月支亥生月干乙——亥水生乙木，月支亥水被月干乙木化泄"), yKun7.huaNotes)
+        assertEquals("年支未土克月支亥水·力大（同性相克力大）", yKun7.zhiYong.first { it.pair == "年支未—月支亥" }.text)
+        assertEquals(1, yKun7.zhiLiDu.first { it.label == "月支亥" }.zhi)
+        assertEquals(1, yKun7.zhiLiDu.first { it.label == "月支亥" }.zeng)
+        assertEquals(0, yKun7.zhiLiDu.first { it.label == "年支未" }.zhi)
+        // 丁丑大运（1998–2007）：「丑土冲未土此运克兄弟」——运支丑冲命局年支未
+        val kun7DingChou = yKun7.yuns.single { it.yunName.startsWith("丁丑") }
+        assertEquals("1998-2007", kun7DingChou.yearRange) // 辛巳年（2001）在其中
+        assertTrue("${kun7DingChou.yunZhiNotes}", kun7DingChou.yunZhiNotes.contains("运支丑冲命局年支未（丑未相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        // 辛巳年（2001）：「巳午未三合绊大凶」——流年支巳与命局年支未、时支午成三会南方火局（巳午未为三会），并冲月支亥、合日支申；
+        //   流年支巳合空亡之时支午（三会）——填实；流年干辛冲、克月干乙（兄弟）——「此年妹妹被车撞死」之应不判
+        assertTrue("${kun7DingChou.liuNianZhiNotes}", kun7DingChou.liuNianZhiNotes.contains("2001辛巳：流年支巳与命局年支未、时支午成三会南方火局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论"))
+        assertTrue("${kun7DingChou.liuNianZhiNotes}", kun7DingChou.liuNianZhiNotes.contains("2001辛巳：流年支巳冲命局月支亥（巳亥相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        assertTrue("${kun7DingChou.tianShiNotes}", kun7DingChou.tianShiNotes.contains("2001辛巳：流年支巳合命局时支午（三会南方火局）——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        assertTrue("${kun7DingChou.liuNianNotes}", kun7DingChou.liuNianNotes.contains("2001辛巳：流年干辛冲命局月干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（乙之木力弱，减力大）"))
+        assertTrue("${kun7DingChou.liuNianGanNotes}", kun7DingChou.liuNianGanNotes.contains("2001辛巳：流年干辛克月干乙·力大（同性相克力大）"))
     }
 
     @Test
