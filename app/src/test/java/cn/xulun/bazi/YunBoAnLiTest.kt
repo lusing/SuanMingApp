@@ -1179,6 +1179,8 @@ class YunBoAnLiTest {
             C("第十章三节六亲作用论例6 王吉海提供", arrayOf("甲", "寅", "丁", "卯", "己", "巳", "癸", "酉"), M, 1974, 1974, "身弱用印比", "身弱", "戌亥"),
             C("第十章三节六亲作用论例7 乾", arrayOf("壬", "子", "壬", "寅", "辛", "巳", "乙", "未"), M, 1972, 1972, "从弱格", "身弱", "申酉"),
             C("第十章三节六亲作用论例8 乾", arrayOf("己", "卯", "甲", "戌", "丙", "戌", "戊", "子"), M, 1900, 2050, "身弱（讲义标从强格）", "身弱", "午未"),
+            // 第十章四节·一（一）空亡填实法则 例2 绥凌医院张某——「综合分析庚金日元应是偏旺」而引擎以身弱论（令帮扶而二次受伤），与师断不合
+            C("第十章四节一例二 绥凌医院张某", arrayOf("丙", "午", "丁", "酉", "庚", "寅", "甲", "申"), F, 1966, 1966, "身旺用财官伤（综合分析庚金日元应是偏旺）", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1885,6 +1887,71 @@ class YunBoAnLiTest {
         assertEquals("", jiangBingWu.yunKongNote) // 运支午不在旬空
         val gongWuWu = ygo.yuns.single { it.yunName.startsWith("戊午") }
         assertTrue("${gongWuWu.tianShiNotes}", gongWuWu.tianShiNotes.contains("2005乙酉：流年支酉合命局月支丑（酉丑合绊（墓地半合））——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        // ── 第十章四节·一（一）空亡填实法则 例2 绥凌医院张某 丙午 丁酉 庚寅 甲申——「（午未空）（身旺用财官伤）」；大运「丙申 乙未 甲午 癸巳
+        //   壬辰」逆排，丙（阳年）生女，坤造（讲义未标乾坤）：「年支午空不为空，月令酉金二次受伤虽然不旺，但是日支寅木二次受伤耗身无力，
+        //   丁火官星生于酉月亦弱，综合分析庚金日元应是偏旺。年支午火虽空但在年支不为空，运支午火即是年支午火也不为空。甲午大运，午火为
+        //   大运支即不为空。己卯年，己土合绊财星甲木，午火逢卯木生有力泄日支寅木财星，此年被外遇男友骗破财。午为外遇，寅木为财。
+        //   甲午大运，庚辰年，辰土晦午火，应为破财之年」
+        val zhangYY = chartOf(s("丙"), b("午"), s("丁"), b("酉"), s("庚"), b("寅"), s("甲"), b("申"), fromYear = 1966, toYear = 1966)
+        val yZhangYY = YunBoCalculator.analyze(zhangYY, DaYunCalculator.compute(zhangYY, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1966-09-28T15:00", zhangYY.birthDateTime.toString())
+        assertEquals(listOf("丙申运", "乙未运", "甲午运", "癸巳运", "壬辰运"), yZhangYY.yuns.take(5).map { it.yunName })
+        // 「（午未空）」「年支午空不为空」——空亡之注唯年支一行（局中月支、时支皆不在旬空；无空亡之月支时支，故无「空亡填实」之年）
+        assertEquals("日柱庚寅属甲申旬——旬空午未", yZhangYY.xunKongNote)
+        assertEquals(listOf("年支午虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yZhangYY.kongWangNotes)
+        assertTrue("${yZhangYY.qiYunQianTianShi}", yZhangYY.qiYunQianTianShi.isEmpty())
+        // 「年支午火虽空但在年支不为空」——年支午克月令酉照计；「月令酉金二次受伤」——年支午克之、月干丁克之（同柱干克支），之数恰合
+        assertEquals("年支午火克月支酉金·力小（异性相克力小）", yZhangYY.zhiYong.first { it.pair == "年支午—月支酉" }.text)
+        assertEquals(0, yZhangYY.zhiLiDu.first { it.label == "年支午" }.zhi)
+        assertEquals(2, yZhangYY.zhiLiDu.first { it.label == "月支酉" }.zhi)
+        assertEquals("月干丁火克月支酉金·力大（同性）——天干作用地支，月支酉减力", yZhangYY.tongZhuNotes[0])
+        // 「日支寅木二次受伤耗身无力」——月支酉克之、时支申冲之；引擎并计日干庚金克同柱之日支寅（受制三次）：之数不合，而「无力」之结论同
+        assertEquals(3, yZhangYY.zhiLiDu.first { it.label == "日支寅" }.zhi)
+        assertEquals("日干庚金克日支寅木·力大（同性）——天干作用地支，日支寅减力", yZhangYY.tongZhuNotes[1])
+        assertEquals(1, yZhangYY.zhiLiDu.first { it.label == "时支申" }.zhi) // 时支申（比肩）为日支寅所冲一次，临月令旺减力小
+        // 「丁火官星生于酉月亦弱」——逐字衰旺之度（第七章·八）
+        assertTrue("${yZhangYY.wangDuNotes}", yZhangYY.wangDuNotes[2].contains("月干丁火·令为之财·又次"))
+        // 「综合分析庚金日元应是偏旺」——**与师断不合**：第七章·二「二次受伤应小于50%，生身之力大减」，引擎以身弱论；师以敌我之力综合评衡
+        //   （「日支寅木二次受伤耗身无力，丁火官星生于酉月亦弱」）——令帮扶而二次受伤，第七章例四（癸卯 乙丑 辛巳 丁酉）断弱、本例断偏旺，
+        //   何以异之待师示；不另立特判
+        assertEquals("身弱", yZhangYY.wangShuai)
+        // 「（身旺用财官伤）」——扶抑同（引擎作身弱格，取印比），旺弱之判不合
+        assertEquals("身弱格（扶抑）", yZhangYY.geJu)
+        // 局中所无之十神：无印（土）、无食伤（水）
+        assertEquals(
+            listOf(
+                "局中无印枭（土）：无土克水（食伤亦不在局中）；无土泄火（官杀：年干丙、年支午、月干丁）；无土生金（比劫：月支酉、时支申）",
+                "局中无食伤（水）：无水克火（官杀：年干丙、年支午、月干丁）；无水泄金（比劫：月支酉、时支申）；无水生木（财：日支寅、时干甲）",
+            ),
+            yZhangYY.queShiNotes.drop(1),
+        )
+        // 乙未运（1983–1992）：运支未亦在旬空而与年支不同——唯「大运支出现空亡不为空」
+        assertEquals("运支未虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", yZhangYY.yuns[1].yunKongNote)
+        // 甲午大运（1993–2002）：「年支午火虽空但在年支不为空，运支午火即是年支午火也不为空」「甲午大运，午火为大运支即不为空」——
+        //   运支在旬空：大运支不为空（4）；又即命局年支——年支不以空亡论（1），运支亦不空；空则不施，故无「填实之年后方论」之注
+        val zhangYYJiaWu = yZhangYY.yuns.single { it.yunName.startsWith("甲午") }
+        assertEquals("1993-2002", zhangYYJiaWu.yearRange) // 己卯年（1999）、庚辰年（2000）皆在其中
+        assertEquals(
+            "运支午虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）；运支午即是命局年支午——年支不以空亡论（同节 1），运支亦不空",
+            zhangYYJiaWu.yunKongNote,
+        )
+        assertTrue("${zhangYYJiaWu.yunZhiNotes}", zhangYYJiaWu.yunZhiNotes.none { it.contains("填实之年后方论") })
+        assertTrue("${zhangYYJiaWu.tianShiNotes}", zhangYYJiaWu.tianShiNotes.isEmpty())
+        assertEquals(listOf("运支午帮命局年支午（同属火）", "运支午克命局月支酉·火克金", "运支午克命局时支申·火克金"), zhangYYJiaWu.yunZhiShengKeNotes)
+        // 「午火……泄日支寅木财星」——寅午生地半合，寅木生午火而减力（师以泄言之）
+        assertEquals(listOf("运支午合命局日支寅（寅午合绊·生地半合·合化火）——午增力、寅减力"), zhangYYJiaWu.yunZhiNotes)
+        assertTrue("${zhangYYJiaWu.laiYunNote}", zhangYYJiaWu.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干甲即命局时干甲、支午即命局年支午"))
+        // 己卯年（1999）：「己土合绊财星甲木」——流年干己合命局时干甲（并合运干甲）；「午火逢卯木生有力泄日支寅木财星」——流年支卯生运支午
+        assertTrue("${zhangYYJiaWu.liuNianNotes}", zhangYYJiaWu.liuNianNotes.contains("1999己卯：流年干己合命局时干甲（甲己合化土）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertTrue("${zhangYYJiaWu.liuNianDuiYunNotes}", zhangYYJiaWu.liuNianDuiYunNotes.contains("1999己卯：流年支卯生运支午·木生火"))
+        assertTrue("${zhangYYJiaWu.liuNianDuiYunNotes}", zhangYYJiaWu.liuNianDuiYunNotes.contains("1999己卯：流年干己合运干甲（甲己合化土）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertTrue("${zhangYYJiaWu.liuNianZhiShengKeNotes}", zhangYYJiaWu.liuNianZhiShengKeNotes.contains("1999己卯：流年支卯生命局年支午·木生火"))
+        assertTrue("${zhangYYJiaWu.liuNianZhiNotes}", zhangYYJiaWu.liuNianZhiNotes.contains("1999己卯：流年支卯冲命局月支酉（卯酉相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        // 庚辰年（2000）：「辰土晦午火，应为破财之年」——流年支辰泄运支午（辰丑泄火）；并辰酉合绊、晦命局年支午
+        assertTrue("${zhangYYJiaWu.liuNianDuiYunNotes}", zhangYYJiaWu.liuNianDuiYunNotes.contains("2000庚辰：流年支辰泄运支午——辰丑土之中藏水，不克水、泄火（晦火）"))
+        assertTrue("${zhangYYJiaWu.liuNianZhiNotes}", zhangYYJiaWu.liuNianZhiNotes.contains("2000庚辰：流年支辰合命局月支酉（辰酉合绊·六合·合化金）——酉增力、辰减力；然月支酉在原局已受制（很弱），亦减力（土多金埋）"))
+        assertTrue("${zhangYYJiaWu.liuNianZhiShengKeNotes}", zhangYYJiaWu.liuNianZhiShengKeNotes.contains("2000庚辰：流年支辰泄命局年支午——辰丑土之中藏水，不克水、泄火（晦火）"))
+        // 「此年被外遇男友骗破财」「应为破财之年」——取象（午为外遇）与运断吉凶之法未授，引擎不判
     }
 
     @Test

@@ -1793,7 +1793,10 @@ object YunBoCalculator {
             yunKong -> "运支${zhi.chinese}与局中空亡之" +
                 kongZhiOf(bazi).filter { bazi.branches[it] == zhi }.joinToString("、") { PillarBranchLabels[it] + zhi.chinese } +
                 "相同——月支、时支为空时则大运支亦空（第十章四节·一（一）6）：空则不作用于人，逢流年刑、冲、合则填实（见「空亡填实」）"
-            zhi in xunKongOf(bazi) -> "运支${zhi.chinese}虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）"
+            // 空亡填实法则例2 绥凌医院张某「年支午火虽空但在年支不为空，运支午火即是年支午火也不为空」——
+            // 运支即命局年支者，年支不以空亡论（1），运支亦不空
+            zhi in xunKongOf(bazi) -> "运支${zhi.chinese}虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）" +
+                (if (bazi.yearPillar.branch == zhi) "；运支${zhi.chinese}即是命局年支${zhi.chinese}——年支不以空亡论（同节 1），运支亦不空" else "")
             else -> ""
         }
         // 运支、流年支之于命局之支：生、克、泄、帮（第十章·四）——已列合、冲、刑、三合、三会之对不重出
