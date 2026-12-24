@@ -1182,6 +1182,7 @@ class YunBoAnLiTest {
             C("第十章三节六亲作用论例8 乾", arrayOf("己", "卯", "甲", "戌", "丙", "戌", "戊", "子"), M, 1900, 2050, "身弱（讲义标从强格）", "身弱", "午未"),
             // 第十章四节·一（一）空亡填实法则 例2 绥凌医院张某——「综合分析庚金日元应是偏旺」而引擎以身弱论（令帮扶而二次受伤），与师断不合
             C("第十章四节一例二 绥凌医院张某", arrayOf("丙", "午", "丁", "酉", "庚", "寅", "甲", "申"), F, 1966, 1966, "身旺用财官伤（综合分析庚金日元应是偏旺）", "身弱", "午未"),
+            C("第十章四节一例四 某书中命例", arrayOf("庚", "寅", "癸", "未", "甲", "寅", "庚", "午"), M, 1950, 1950, "身弱用印比", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2054,6 +2055,72 @@ class YunBoAnLiTest {
         )
         assertTrue("${maoBingChen.liuNianLaiYunNotes}", maoBingChen.liuNianLaiYunNotes.contains("1976丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局时支辰"))
         assertTrue("${maoBingChen.liuNianNotes}", maoBingChen.liuNianNotes.none { it.startsWith("1976丙辰：") }) // 二丙比和；辰与辰不为合冲
+        // ── 第十章四节·一（一）空亡填实法则 例4 某书中命例 庚寅 癸未 甲寅 庚午——「（子丑空）（身弱用印比）」；大运「甲申 乙酉 丙戌 丁亥 戊子」
+        //   顺排，庚（阳年）生男，乾造（讲义未标乾坤）：「甲木日元生于未月弱，坐下寅木一次受伤可用。甲木日元弱。局中关键组合月干癸水化官生身
+        //   大吉，此命为官。但癸水在局中弱又被未土克伤不吉，易有官灾。此命是当官而易有官灾之命，而且局中未土财星克癸水不吉组合，官灾必因财
+        //   而起。丁亥大运，丁卯年。亥卯未三合绊大吉，未土被制癸水无伤化官有力，此年升官。戊子大运，戊土合绊癸水，子水冲午火不吉，此运为
+        //   官灾运。戊寅年，戊癸正合大凶，庚金无制此年入狱」——局中无空亡之支（子丑不在局），空亡填实法则所涉唯「大运支出现空亡不为空」（戊子运）
+        val shuLi4 = chartOf(s("庚"), b("寅"), s("癸"), b("未"), s("甲"), b("寅"), s("庚"), b("午"), fromYear = 1950, toYear = 1950)
+        val yShuLi4 = YunBoCalculator.analyze(shuLi4, DaYunCalculator.compute(shuLi4, Gender.MALE), Gender.MALE)
+        assertEquals("1950-07-18T11:00", shuLi4.birthDateTime.toString())
+        assertEquals(listOf("甲申运", "乙酉运", "丙戌运", "丁亥运", "戊子运"), yShuLi4.yuns.take(5).map { it.yunName })
+        // 「（子丑空）」——局中无空亡之支：旬空唯记其名，空亡之注为空
+        assertEquals("日柱甲寅属甲寅旬——旬空子丑", yShuLi4.xunKongNote)
+        assertTrue("${yShuLi4.kongWangNotes}", yShuLi4.kongWangNotes.isEmpty())
+        assertTrue("${yShuLi4.qiYunQianTianShi}", yShuLi4.qiYunQianTianShi.isEmpty())
+        // 「甲木日元生于未月弱」「甲木日元弱」——阳干生于墓月以弱论（未为木之墓）；「坐下寅木一次受伤可用」——日支寅为时支午所合绊，受制一次，
+        //   引擎记「犹可用」；年支寅为年干庚所克（同柱）亦一次
+        assertEquals("身弱", yShuLi4.wangShuai)
+        assertEquals("阳干生于墓月皆以弱论——甲木生未月（木之墓），月令为墓说明此干的状态为弱：日主弱", yShuLi4.wangShuaiNote)
+        assertEquals(1, yShuLi4.zhiLiDu.first { it.label == "日支寅" }.zhi)
+        assertEquals("寅午合绊（生地半合·合化火）——日支寅减力、时支午增力〔第十章·二：相合为双方均受伤，日支寅旺受伤力轻、时支午弱受伤力重〕", yShuLi4.zhiYong.first { it.pair == "日支寅—时支午" }.text)
+        // 「（身弱用印比）」——扶抑；月干癸（正印）虚浮无根（坐下未不比不生）而生日元——「化官生身」
+        assertEquals("身弱格（扶抑）", yShuLi4.geJu)
+        assertTrue("${yShuLi4.geJuNotes}", yShuLi4.geJuNotes[0].contains("年支寅（生扶、净受伤1次（犹可用））、日支寅（生扶、净受伤1次（犹可用））；无力之生扶：月干癸（虚浮无根（坐下未不比不生））"))
+        // 「局中关键组合月干癸水化官生身」——年干庚生月干癸、月干癸生日干甲；「癸水在局中弱又被未土克伤」——月支未克月干癸（同柱）；
+        //   时干庚（杀）与日干甲相冲并克之
+        assertEquals(listOf("庚生癸·力小（异性相生力小）"), yShuLi4.ganGuanXi[0].actions)
+        assertEquals(listOf("癸生甲·力小（异性相生力小）"), yShuLi4.ganGuanXi[1].actions)
+        assertEquals("月支未土克月干癸水·力大（同性）——地支作用天干，月干癸减力", yShuLi4.tongZhuNotes[1])
+        assertEquals(listOf("甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（庚之金力弱，减力大）", "庚克甲·力大（同性相克力大）"), yShuLi4.ganGuanXi[2].actions)
+        // 丁亥大运（1987–1996）丁卯年：「亥卯未三合绊大吉，未土被制癸水无伤化官有力，此年升官」
+        val shuLi4DingHai = yShuLi4.yuns.single { it.yunName.startsWith("丁亥") }
+        assertEquals("1987-1996", shuLi4DingHai.yearRange) // 丁卯年（1987）在其中
+        assertTrue("${shuLi4DingHai.liuNianZhiNotes}", shuLi4DingHai.liuNianZhiNotes.contains("1987丁卯：流年支卯与运支亥、命局月支未成三合木局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「亥卯未三合绊」
+        assertTrue("${shuLi4DingHai.liuNianZhiNotes}", shuLi4DingHai.liuNianZhiNotes.contains("1987丁卯：流年支卯合命局月支未（卯未合绊·墓地半合·合化木）——两方均减力")) // 「未土被制」
+        assertTrue("${shuLi4DingHai.liuNianDuiYunNotes}", shuLi4DingHai.liuNianDuiYunNotes.contains("1987丁卯：流年支卯合运支亥（亥卯合绊·生地半合·合化木）——卯增力、亥减力"))
+        assertTrue("${shuLi4DingHai.liuNianNotes}", shuLi4DingHai.liuNianNotes.contains("1987丁卯：流年干丁冲命局月干癸：丁癸相冲——相冲双方均减力，旺者减力小，弱者减力大（癸之水力弱，减力大）")) // 师不言之条（「癸水无伤」指未土被制）——只列事实
+        // 戊子大运（1997–2006）：「戊土合绊癸水，子水冲午火不吉，此运为官灾运」——运支子虽在旬空：大运支出现空亡不为空（第十章四节·一（一）4），故冲午照列
+        val shuLi4WuZi = yShuLi4.yuns.single { it.yunName.startsWith("戊子") }
+        assertEquals("1997-2006", shuLi4WuZi.yearRange) // 戊寅年（1998）在其中
+        assertEquals("运支子虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", shuLi4WuZi.yunKongNote)
+        assertTrue("${shuLi4WuZi.yunZhiNotes}", shuLi4WuZi.yunZhiNotes.none { it.contains("填实之年后方论") })
+        assertTrue("${shuLi4WuZi.tianShiNotes}", shuLi4WuZi.tianShiNotes.isEmpty())
+        assertTrue("${shuLi4WuZi.heNote}", shuLi4WuZi.heNote.startsWith("运干戊合命局月干癸（戊癸合化火）")) // 「戊土合绊癸水」
+        assertEquals(
+            listOf("运支子冲命局时支午（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"), // 「子水冲午火」
+            shuLi4WuZi.yunZhiNotes,
+        )
+        assertEquals(
+            listOf("运干戊生年干庚·力大（同性相生力大）", "运干戊克月干癸·力小（异性相克力小）", "运干戊生时干庚·力大（同性相生力大）"),
+            shuLi4WuZi.yunGanNotes,
+        )
+        // 戊寅年（1998）：「戊癸正合大凶，庚金无制此年入狱」——流年干戊合命局月干癸（二戊合癸——流年干戊并帮运干戊）；戊生年干庚、时干庚
+        assertTrue("${shuLi4WuZi.liuNianNotes}", shuLi4WuZi.liuNianNotes.contains("1998戊寅：流年干戊合命局月干癸（戊癸合化火）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertEquals(
+            listOf(
+                "1998戊寅：流年干戊生年干庚·力大（同性相生力大）",
+                "1998戊寅：流年干戊克月干癸·力小（异性相克力小）",
+                "1998戊寅：流年干戊生时干庚·力大（同性相生力大）",
+            ),
+            shuLi4WuZi.liuNianGanNotes.filter { it.startsWith("1998戊寅：") },
+        )
+        assertEquals(
+            listOf("1998戊寅：流年支寅泄运支子（运支子生流年支寅）", "1998戊寅：流年干戊帮运干戊（同属土）"),
+            shuLi4WuZi.liuNianDuiYunNotes.filter { it.startsWith("1998戊寅：") },
+        )
+        assertTrue("${shuLi4WuZi.liuNianLaiYunNotes}", shuLi4WuZi.liuNianLaiYunNotes.contains("1998戊寅：命局之干支来到流年上——流年干戊不在命局、支寅即命局年支寅、日支寅"))
+        // 「此命为官」「易有官灾」「官灾必因财而起」「此年升官」「此运为官灾运」「此年入狱」——六亲、应期、运断吉凶之法未授，引擎不判
     }
 
     @Test
