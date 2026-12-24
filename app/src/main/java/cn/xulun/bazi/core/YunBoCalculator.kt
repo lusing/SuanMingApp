@@ -725,7 +725,7 @@ object YunBoCalculator {
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。"),
             )
         }
-        // 第十章四节·一（一）2、3：空亡之月支、时支等于没有——其名不入「克泄耗」之列（四节·二例7 坤 己未 乙亥 甲申 庚午：时支午空亡）
+        // 第十章四节·一（一）2、3：空亡之月支、时支等于没有——其名不入「克泄耗」之列（四节·四例7 坤 己未 乙亥 甲申 庚午：时支午空亡）
         val keXieShi = keXie.filter { !it.kong }
         return "身旺格（扶抑）" to listOf(
             "${head}本局：日元旺而克泄耗犹有力——" +
@@ -752,7 +752,7 @@ object YunBoCalculator {
 
     /**
      * 贴日干之印比干（月干、时干）是否有力——坐下有根，不为坐支或邻干所克、所合、所冲、所化泄（与 [geJuNotes] 生扶之干之判同式；
-     * 亦用于令二次受伤后之综合评衡——第十章四节·二例4 河北李某「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」）。
+     * 亦用于令二次受伤后之综合评衡——第十章四节·四例4 河北李某「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」）。
      */
     private fun tieGanYinBiYouLi(dayEl: Element, bazi: BaziResult, i: Int): Boolean {
         if (i != 1 && i != 3) return false
@@ -1231,7 +1231,7 @@ object YunBoCalculator {
                 "${lingLabel}在局中${shangText}$shouZhi$shangNote——第七章·三：年支一次受制时应小于50%，令之力不足以定旺——以弱论：日主弱" to "身弱"
             }
             // 第七章例四（癸卯 乙丑 辛巳 丁酉）：「辛金生于丑月应该为旺，但丑被卯乙双克，生辛之力大减……为身弱命（这就是月令两次受伤）」；
-            // 【基线】令二次受伤（应小于50%）而另有贴日干、坐下有根、无伤之印比干帮身者，以身旺论——第十章四节·二例4 河北李某
+            // 【基线】令二次受伤（应小于50%）而另有贴日干、坐下有根、无伤之印比干帮身者，以身旺论——第十章四节·四例4 河北李某
             //   「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」：二次受伤之后仍须综合其余之生扶与克泄耗（例四「辛又被巳丁双克」
             //   而无贴日干之印比——弱）；四节一例2 绥凌医院张某「综合分析……偏旺」无贴日干之印比，仍不合——待师示
             2 -> {
@@ -1239,7 +1239,7 @@ object YunBoCalculator {
                     .joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese + bazi.stems[it].element.chinese }
                 if (bangShen.isNotEmpty()) {
                     "${lingLabel}在局中${shangText}$shouZhi$shangNote——月令二次受伤，应小于50%，生身之力大减（第七章例四「这就是月令两次受伤」）$qiJie；" +
-                        "然${bangShen}贴日干帮身（坐下有根、无伤）——综合评衡，日主仍旺（第十章四节·二例4 河北李某「月令子水虽然二次受伤，" +
+                        "然${bangShen}贴日干帮身（坐下有根、无伤）——综合评衡，日主仍旺（第十章四节·四例4 河北李某「月令子水虽然二次受伤，" +
                         "但有年干癸水生甲木帮身，此命局为身旺」——【基线】，待师示）：日主旺" to "身旺"
                 } else {
                     "${lingLabel}在局中${shangText}$shouZhi$shangNote——月令二次受伤，应小于50%，生身之力大减" +
@@ -1334,7 +1334,7 @@ object YunBoCalculator {
      * 同柱干支之生克——「天干作用地支」：
      * - 干克支（例二十「年干己土克亥水」；第七章例二「月令巳火虽三次受制」，其一即月干癸水克月支巳火）——其支受制，计入力度簿；
      * - 支生干（第七章·四例1「时支卯木又被时干丁火化泄」）——其支因生而泄，别计；
-     * - 干生支（第十章四节·二例2「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根」）——其支得生（增力），别计。
+     * - 干生支（第十章四节·四例2「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根」）——其支得生（增力），别计。
      */
     private fun withTongZhu(ledger: List<YunBoZhiLiDu>, bazi: BaziResult): List<YunBoZhiLiDu> =
         ledger.mapIndexed { i, zd ->
@@ -1350,7 +1350,7 @@ object YunBoCalculator {
                     xie = zd.xie + 1,
                     events = zd.events + "${zd.label}${p.branch.element.chinese}生${lg}${p.stem.element.chinese}（同柱支生干） → 泄（减力）",
                 )
-                // 干生坐支——坐支得生（第十章四节·二例2 绥凌薄某「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根」）：
+                // 干生坐支——坐支得生（第十章四节·四例2 绥凌薄某「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根」）：
                 // 「支生干则支泄」之反面；火坐辰丑曰晦伤（第六章·5），不计辰丑得生——与邻支「辰丑泄火」之不计得生同
                 p.stem.element.generates == p.branch.element &&
                     !(p.stem.element == Element.FIRE && (p.branch == EarthlyBranch.CHEN || p.branch == EarthlyBranch.CHOU)) ->
