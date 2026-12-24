@@ -564,7 +564,7 @@ object YunBoCalculator {
                 val root = ganYouGen(p.stem, b)
                 val keJi = ganShouShang(bazi, i) || (b.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (b == EarthlyBranch.CHEN || b == EarthlyBranch.CHOU)))
                 val xie = listOf(i - 1, i + 1).filter { it in 0..3 && it != 2 }.any { p.stem.element.generates == bazi.stems[it].element }
-                val youLi = ssf && (i == 1 || i == 3) && root && !keJi && !xie
+                val youLi = tieGanYinBiYouLi(dayEl, bazi, i)
                 val why = when {
                     !ssf -> "克泄耗"
                     i != 1 && i != 3 -> "不贴日干，不直接生身"
@@ -745,6 +745,21 @@ object YunBoCalculator {
         val root = ganYouGen(p.stem, p.branch)
         val keJi = ganShouShang(bazi, i) || (p.branch.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (p.branch == EarthlyBranch.CHEN || p.branch == EarthlyBranch.CHOU)))
         val xie = listOf(i - 1, i + 1).filter { it in 0..3 }.any { p.stem.element.generates == bazi.stems[it].element }
+        return root && !keJi && !xie
+    }
+
+    /**
+     * 贴日干之印比干（月干、时干）是否有力——坐下有根，不为坐支或邻干所克、所合、所冲、所化泄（与 [geJuNotes] 生扶之干之判同式；
+     * 亦用于令二次受伤后之综合评衡——第十章四节·二例4 河北李某「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」）。
+     */
+    private fun tieGanYinBiYouLi(dayEl: Element, bazi: BaziResult, i: Int): Boolean {
+        if (i != 1 && i != 3) return false
+        val p = bazi.pillars[i]
+        val b = p.branch
+        if (!shengFuOf(dayEl, p.stem.element, null).second) return false
+        val root = ganYouGen(p.stem, b)
+        val keJi = ganShouShang(bazi, i) || (b.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (b == EarthlyBranch.CHEN || b == EarthlyBranch.CHOU)))
+        val xie = listOf(i - 1, i + 1).filter { it in 0..3 && it != 2 }.any { p.stem.element.generates == bazi.stems[it].element }
         return root && !keJi && !xie
     }
 
@@ -1213,9 +1228,22 @@ object YunBoCalculator {
                 // 以弱论（【基线】据二·2「应小于50%」之例推演；已授诸例无此式——例十八之月支寅空亡不克年支辰，代令不受制）
                 "${lingLabel}在局中${shangText}$shouZhi$shangNote——第七章·三：年支一次受制时应小于50%，令之力不足以定旺——以弱论：日主弱" to "身弱"
             }
-            // 第七章例四（癸卯 乙丑 辛巳 丁酉）：「辛金生于丑月应该为旺，但丑被卯乙双克，生辛之力大减……为身弱命（这就是月令两次受伤）」
-            2 -> "${lingLabel}在局中${shangText}$shouZhi$shangNote——月令二次受伤，应小于50%，生身之力大减" +
-                "（第七章例四「这就是月令两次受伤」）$qiJie：日主弱" to "身弱"
+            // 第七章例四（癸卯 乙丑 辛巳 丁酉）：「辛金生于丑月应该为旺，但丑被卯乙双克，生辛之力大减……为身弱命（这就是月令两次受伤）」；
+            // 【基线】令二次受伤（应小于50%）而另有贴日干、坐下有根、无伤之印比干帮身者，以身旺论——第十章四节·二例4 河北李某
+            //   「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」：二次受伤之后仍须综合其余之生扶与克泄耗（例四「辛又被巳丁双克」
+            //   而无贴日干之印比——弱）；四节一例2 绥凌医院张某「综合分析……偏旺」无贴日干之印比，仍不合——待师示
+            2 -> {
+                val bangShen = listOf(1, 3).filter { tieGanYinBiYouLi(dayEl, bazi, it) }
+                    .joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese + bazi.stems[it].element.chinese }
+                if (bangShen.isNotEmpty()) {
+                    "${lingLabel}在局中${shangText}$shouZhi$shangNote——月令二次受伤，应小于50%，生身之力大减（第七章例四「这就是月令两次受伤」）$qiJie；" +
+                        "然${bangShen}贴日干帮身（坐下有根、无伤）——综合评衡，日主仍旺（第十章四节·二例4 河北李某「月令子水虽然二次受伤，" +
+                        "但有年干癸水生甲木帮身，此命局为身旺」——【基线】，待师示）：日主旺" to "身旺"
+                } else {
+                    "${lingLabel}在局中${shangText}$shouZhi$shangNote——月令二次受伤，应小于50%，生身之力大减" +
+                        "（第七章例四「这就是月令两次受伤」）$qiJie：日主弱" to "身弱"
+                }
+            }
             // 第七章例二（辛丑 癸巳 丙子 丁酉）：「月令巳火虽三次受制却不从弱，巳火其根不拨……身弱用比」；
             // 七例2（辛亥 癸巳 己酉 戊辰）：「月令巳火三次受制无力，己土日元从弱」——从与不从之别待授
             else -> {
