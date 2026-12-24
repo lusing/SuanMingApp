@@ -1097,7 +1097,8 @@ class YunBoAnLiTest {
             // 例十七：讲义注「午未空」，而丁巳日在甲寅旬、旬空子丑——与讲义不合，待师示（此处锚定引擎之旬空）
             C("例十七 上集张某", arrayOf("戊", "午", "庚", "申", "丁", "巳", "甲", "辰"), M, 1978, 1978, "身旺格", "身旺", "子丑"),
             C("例十九 冯玉祥", arrayOf("壬", "午", "庚", "戌", "己", "酉", "庚", "午"), M, 1882, 1882, "从旺格", "身旺", "寅卯"),
-            C("例二十 王市长", arrayOf("己", "亥", "丁", "丑", "丁", "未", "壬", "寅"), M, 1959, 1960, "身弱用印比", "身弱", "寅卯"),
+            // 例二十 王市长＝第八章例二＝第十章四节·三 干支学说例1（2026-12-25 重出，讲义附大运「戊寅 己卯 庚辰 辛巳 壬午」顺排）：坤造——前二例初到时讲义未列大运，锚作男，今从讲义改女
+            C("例二十 王市长", arrayOf("己", "亥", "丁", "丑", "丁", "未", "壬", "寅"), F, 1959, 1960, "身弱用印比", "身弱", "寅卯"),
             C("例二十一 梅兰芳", arrayOf("甲", "午", "甲", "戌", "丁", "酉", "癸", "卯"), M, 1894, 1894, "从旺格（偏旺）", "身弱", "辰巳"),
             C("第七章首例", arrayOf("甲", "午", "戊", "辰", "戊", "申", "丁", "巳"), M, 1954, 1954, "身弱格（戊土生于辰月弱）", "身弱", "寅卯"),
             C("第七章例一", arrayOf("庚", "子", "癸", "未", "戊", "寅", "壬", "子"), M, 1900, 2020, "戊土属旺", "身旺", "申酉"),
@@ -1193,6 +1194,11 @@ class YunBoAnLiTest {
             C("第十章四节四例五 上集镇李某", arrayOf("己", "酉", "丁", "丑", "己", "亥", "丁", "卯"), M, 1969, 1970, "身弱用印比", "身弱", "辰巳"),
             // 第十章四节四例七 坤——讲义标「（身旺用印比）」而文曰「克制亥水作用大吉」，从其文（身旺用财官伤）
             C("第十章四节四例七 坤", arrayOf("己", "未", "乙", "亥", "甲", "申", "庚", "午"), F, 1979, 1980, "身旺格", "身旺", "午未"),
+            // 第十章四节二例二 小布什——「此命从弱」而引擎作身弱格（扶抑）（时支辰作印、无伤），与师断不合
+            C("第十章四节二例二 小布什", arrayOf("丙", "戌", "甲", "午", "辛", "巳", "壬", "辰"), M, 1946, 1946, "从弱格", "身弱", "申酉"),
+            C("第十章四节三例二 广东冯某", arrayOf("辛", "卯", "壬", "辰", "甲", "辰", "癸", "酉"), M, 1951, 1951, "身弱用印比", "身弱", "寅卯"),
+            // 第十章四节四例一 坤 乙未 己丑 庚寅 戊寅——「庚金日元从弱格」而引擎作身弱格（扶抑）（月支丑二次受伤而制神皆受伤——仍有力量），与师断不合
+            C("第十章四节四例一 坤", arrayOf("乙", "未", "己", "丑", "庚", "寅", "戊", "寅"), F, 1955, 1956, "从弱格", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2500,6 +2506,158 @@ class YunBoAnLiTest {
         assertTrue("${kun7DingChou.tianShiNotes}", kun7DingChou.tianShiNotes.contains("2001辛巳：流年支巳合命局时支午（三会南方火局）——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
         assertTrue("${kun7DingChou.liuNianNotes}", kun7DingChou.liuNianNotes.contains("2001辛巳：流年干辛冲命局月干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（乙之木力弱，减力大）"))
         assertTrue("${kun7DingChou.liuNianGanNotes}", kun7DingChou.liuNianGanNotes.contains("2001辛巳：流年干辛克月干乙·力大（同性相克力大）"))
+        // ── 第十章四节·三 干支学说 例1 咸宁市王市长 己亥 丁丑 丁未 壬寅——第六章·9 例二十、第八章例二 同盘重出（讲义附大运「伤 食 印 枭 官：戊寅 己卯
+        //   庚辰 辛巳 壬午」顺排——己（阴年）顺排为女，坤造；前二例初到时讲义未列大运，锚作男，今从讲义改女）：「时支寅木空亡，日支未土一次受伤，
+        //   未土又为丁火身库，日元丁火不从为身弱。时干壬水官星生于丑月弱，年支亥水官星生于丑月弱，又被己土盖头克，丁壬相合也为官星受制，
+        //   故为官。辛巳大运，乙亥流年。乙木生日元丁火，巳火冲年支亥水官星大吉此年升官。有的书上说是从弱格，官合身为官命，实则此命为身弱官星弱
+        //   而受制为官。」——核对数不另计（同盘重出）
+        val wangSZ = chartOf(s("己"), b("亥"), s("丁"), b("丑"), s("丁"), b("未"), s("壬"), b("寅"), fromYear = 1959, toYear = 1960)
+        val dwWangSZ = DaYunCalculator.compute(wangSZ, Gender.FEMALE)
+        val yWangSZ = YunBoCalculator.analyze(wangSZ, dwWangSZ, Gender.FEMALE)
+        assertEquals("1960-01-20T03:00", wangSZ.birthDateTime.toString())
+        assertEquals("出生后 5 年 4 个月 2 天起运", dwWangSZ.qiYunText)
+        assertEquals(listOf("戊寅运", "己卯运", "庚辰运", "辛巳运", "壬午运"), yWangSZ.yuns.take(5).map { it.yunName })
+        // 「时支寅木空亡」；「日支未土一次受伤」「未土又为丁火身库」；「日元丁火不从为身弱」
+        assertEquals("日柱丁未属甲辰旬——旬空寅卯（局中时支寅空亡）", yWangSZ.xunKongNote)
+        assertEquals("丙戌、丁未、壬辰、癸丑为天干通根身库——日柱丁未：丁火通根身库（未戌中藏火），其力量大于通根", yWangSZ.genJiNote)
+        assertEquals("身弱", yWangSZ.wangShuai)
+        assertEquals("身弱格（扶抑）", yWangSZ.geJu) // 「有的书上说是从弱格……实则此命为身弱」
+        val wangWei = yWangSZ.zhiLiDu.first { it.label == "日支未" }
+        assertEquals(1, wangWei.zhi)
+        assertEquals(1, wangWei.zeng)
+        // 「年支亥水官星……被己土盖头克」「丁壬相合也为官星受制」
+        assertEquals(listOf("年干己土克年支亥水·力大（同性）——天干作用地支，年支亥减力"), yWangSZ.tongZhuNotes)
+        assertEquals(listOf("丁壬相合·合化木（四九之合）——命局相邻二干不以化论，相合为互绊", "壬克丁·力小（异性相克力小）"), yWangSZ.ganGuanXi[2].actions)
+        // 辛巳大运（1995–2004）乙亥流年（1995）：「巳火冲年支亥水官星大吉」「乙木生日元丁火」
+        val xsWang = yWangSZ.yuns.single { it.yunName.startsWith("辛巳") }
+        assertEquals("1995-2004", xsWang.yearRange) // 乙亥年（1995）为其首年
+        assertTrue("${xsWang.yunZhiNotes}", xsWang.yunZhiNotes.contains("运支巳冲命局年支亥（巳亥相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        assertEquals(1, xsWang.liuNianGanNotes.count { it.startsWith("1995乙亥：") && it.contains("生日干丁") })
+        assertTrue("${xsWang.liuNianGanNotes}", xsWang.liuNianGanNotes.contains("1995乙亥：流年干乙生日干丁·力大（同性相生力大）"))
+        // 流年支亥合空亡之时支寅——填实；「此年升官」之应不判
+        assertTrue("${xsWang.tianShiNotes}", xsWang.tianShiNotes.contains("1995乙亥：流年支亥合命局时支寅（寅亥合绊（六合））——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        // ── 第十章四节·三 干支学说 例2 广东冯某 辛卯 壬辰 甲辰 癸酉——「（寅卯空）（身弱用印比）」；讲义未列大运、未标乾坤（锚作近世 1951 年男命）：
+        //   「甲木日元生于辰月弱，月干壬水及时干癸水逢生可生日干，甲木日元弱。此命局组合中，年干辛金官星生壬水作用大吉，时支酉金生癸水作用非凡，
+        //   此命为官，且官职不小。辛金天干为外，政府官员，酉金地支为内，企业领导。实际此人即为政府官员，又是一大企业领导，很有领导能力。」
+        val fengGd = chartOf(s("辛"), b("卯"), s("壬"), b("辰"), s("甲"), b("辰"), s("癸"), b("酉"), fromYear = 1951, toYear = 1951)
+        val yFengGd = YunBoCalculator.analyze(fengGd, DaYunCalculator.compute(fengGd, Gender.MALE), Gender.MALE)
+        assertEquals("1951-05-04T17:00", fengGd.birthDateTime.toString())
+        // 「（寅卯空）」——年支卯虽在旬空不为空；局中无空亡之支
+        assertEquals("日柱甲辰属甲辰旬——旬空寅卯", yFengGd.xunKongNote)
+        assertEquals(listOf("年支卯虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yFengGd.kongWangNotes)
+        // 「甲木日元生于辰月弱」「甲木日元弱」「（身弱用印比）」
+        assertEquals("身弱", yFengGd.wangShuai)
+        assertEquals("身弱格（扶抑）", yFengGd.geJu)
+        assertTrue("${yFengGd.geJuNotes}", yFengGd.geJuNotes[0].contains("有力之生扶——年支卯（生扶、净受伤1次（犹可用））、月干壬（贴日干、坐下有根、无伤——有力）、时干癸（贴日干、坐下有根、无伤——有力）"))
+        // 「月干壬水及时干癸水……可生日干」；「年干辛金官星生壬水作用大吉」「时支酉金生癸水作用非凡」
+        assertEquals(
+            listOf(
+                "年干辛生月干壬——辛金生壬水，年干辛金被月干壬水化泄",
+                "月干壬生日干甲——壬水生甲木，月干壬水被日干甲木化泄",
+                "时干癸生日干甲——癸水生甲木，时干癸水被日干甲木化泄",
+            ),
+            yFengGd.ganHuaNotes,
+        )
+        assertEquals(listOf("时支酉生时干癸——酉金生癸水，时支酉金被时干癸水化泄"), yFengGd.huaNotes)
+        assertEquals(listOf("辛生壬·力小（异性相生力小）"), yFengGd.ganGuanXi[0].actions)
+        assertTrue("${yFengGd.yongShenNotes}", yFengGd.yongShenNotes[2].contains("年干辛（正官）") && yFengGd.yongShenNotes[2].contains("时支酉（正官）"))
+        // 「辛金天干为外，政府官员，酉金地支为内，企业领导」——干支学说之取象（天干主外、地支主内），引擎不判
+        // ── 第十章四节·四 应事学说 例1 坤 乙未 己丑 庚寅 戊寅——「（午未空）（从弱格）」；大运「比 劫 食 伤 才：庚寅 辛卯 壬辰 癸巳 甲午」顺排，乙（阴年）
+        //   顺排为女，坤造（讲义标「坤、」）：「庚金日元生于丑月弱，月干己土及时干戊土均被克伤无力生身，庚金日元从弱格。甲午大运，辛巳年。巳火刑寅木
+        //   财星不吉，此年丈夫有官灾破财，巳火官星启了坏作用。巳火官星对寅木财星不利，丈夫官灾耗财。甲午大运，壬午年，二午火泄寅木大凶，此命局寅木
+        //   太重要不能伤。寅木为头为财，午火为丈夫。丈夫被车撞伤头部耗财。此命局官星不现，断丈夫应看官星，从大运流年中去断。……决不会随便用别的
+        //   天干地支来代替」
+        val kunYW = chartOf(s("乙"), b("未"), s("己"), b("丑"), s("庚"), b("寅"), s("戊"), b("寅"), fromYear = 1955, toYear = 1956)
+        val dkKunYW = DaYunCalculator.compute(kunYW, Gender.FEMALE)
+        val yKunYW = YunBoCalculator.analyze(kunYW, dkKunYW, Gender.FEMALE)
+        assertEquals("1956-01-24T03:00", kunYW.birthDateTime.toString())
+        assertEquals("出生后 4 年 0 个月 6 天起运", dkKunYW.qiYunText)
+        assertEquals(listOf("庚寅运", "辛卯运", "壬辰运", "癸巳运", "甲午运"), yKunYW.yuns.take(5).map { it.yunName })
+        // 「（午未空）」——年支未虽在旬空不为空；局中无空亡之支
+        assertEquals("日柱庚寅属甲申旬——旬空午未", yKunYW.xunKongNote)
+        assertEquals(listOf("年支未虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yKunYW.kongWangNotes)
+        // 「庚金日元生于丑月弱」；「月干己土及时干戊土均被克伤无力生身」——月干己为年干乙所克（虚浮无根）、时干戊为坐下寅木所克；
+        //   **「庚金日元从弱格」——格局与师断不合**：引擎作身弱格（扶抑）——月支丑（印）二次受伤（丑未冲、日支寅克）而制神皆受伤（年支未、日支寅各受制），
+        //   引擎依第七章·七例1「月令虽三次受制但仍然有力量」之基线仍计为有力之生扶；师不以为帮扶——月令二次受伤而制神皆受伤者何时仍有力量、
+        //   何时从弱，待师示；不另立特判
+        assertEquals("身弱", yKunYW.wangShuai)
+        assertEquals("阳干生于墓月皆以弱论——庚金生丑月（金之墓），月令为墓说明此干的状态为弱：日主弱", yKunYW.wangShuaiNote)
+        assertEquals("身弱格（扶抑）", yKunYW.geJu)
+        assertTrue("${yKunYW.geJuNotes}", yKunYW.geJuNotes[0].contains("有力之生扶——月支丑（生扶、净受伤2次而制神皆受伤——仍然有力量（第七章·七例1））；无力之生扶：月干己（虚浮无根（坐下丑不比不生））、时干戊（受伤（为坐支或邻干所克合冲））"))
+        assertEquals(2, yKunYW.zhiLiDu.first { it.label == "月支丑" }.zhi)
+        assertEquals("乙克己·力大（同性相克力大）", yKunYW.ganGuanXi[0].actions[0])
+        assertEquals("时支寅木克时干戊土·力大（同性）——地支作用天干，时干戊减力", yKunYW.tongZhuNotes[2])
+        // 「此命局官星不现」——局中无官杀（火）
+        assertTrue("${yKunYW.queShiNotes}", yKunYW.queShiNotes.contains("局中无官杀（火）：无火克金（比劫亦不在局中）；无火泄木（财：年干乙、日支寅、时支寅）；无火生土（印枭：年支未、月干己、月支丑、时干戊）"))
+        // 甲午大运（2000–2009）：运支午虽在旬空——大运支不为空；「二午火泄寅木」——运支午合绊日支寅、时支寅（午增力、寅减力）
+        val jwKunYW = yKunYW.yuns.single { it.yunName.startsWith("甲午") }
+        assertEquals("2000-2009", jwKunYW.yearRange) // 辛巳年（2001）、壬午年（2002）在其中
+        assertEquals("运支午虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", jwKunYW.yunKongNote)
+        assertTrue("${jwKunYW.heNote}", jwKunYW.heNote.startsWith("运干甲合命局月干己（甲己合化土）"))
+        assertTrue("${jwKunYW.chongNote}", jwKunYW.chongNote.startsWith("运干甲冲命局日干庚：甲庚相冲"))
+        assertEquals(
+            listOf(
+                "运支午合命局年支未（午未合绊·六合·合化土）——未增力、午减力；然年支未在原局已受制（很弱），亦减力（火多土焦）",
+                "运支午合命局日支寅（寅午合绊·生地半合·合化火）——午增力、寅减力",
+                "运支午合命局时支寅（寅午合绊·生地半合·合化火）——午增力、寅减力",
+            ),
+            jwKunYW.yunZhiNotes,
+        )
+        // 辛巳年（2001）：「巳火刑寅木财星不吉……巳火官星启了坏作用」——流年支巳刑日支寅、时支寅（寅巳——巳火弱，论刑），并与运支午、年支未成三会南方火局
+        assertEquals(
+            listOf(
+                "2001辛巳：流年支巳与命局日支寅（寅巳）——巳火弱，论刑（木多火塞），两方均受伤",
+                "2001辛巳：流年支巳与命局时支寅（寅巳）——巳火弱，论刑（木多火塞），两方均受伤",
+                "2001辛巳：流年支巳与运支午、命局年支未成三会南方火局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论",
+            ),
+            jwKunYW.liuNianZhiNotes.filter { it.startsWith("2001辛巳：") },
+        )
+        assertTrue("${jwKunYW.liuNianDuiYunNotes}", jwKunYW.liuNianDuiYunNotes.contains("2001辛巳：流年支巳帮运支午（同属火）"))
+        // 壬午年（2002）：「二午火泄寅木大凶」——运支午、流年午皆合绊日支寅、时支寅
+        assertEquals(
+            listOf(
+                "2002壬午：流年支午合命局年支未（午未合绊·六合·合化土）——未增力、午减力；然年支未在原局已受制（很弱），亦减力（火多土焦）",
+                "2002壬午：流年支午合命局日支寅（寅午合绊·生地半合·合化火）——午增力、寅减力",
+                "2002壬午：流年支午合命局时支寅（寅午合绊·生地半合·合化火）——午增力、寅减力",
+            ),
+            jwKunYW.liuNianZhiNotes.filter { it.startsWith("2002壬午：") },
+        )
+        assertTrue("${jwKunYW.liuNianDuiYunNotes}", jwKunYW.liuNianDuiYunNotes.contains("2002壬午：流年支午帮运支午（同属火）"))
+        // 「丈夫有官灾破财」「丈夫被车撞伤头部耗财」——应事不判（应事学说之通则待落地）
+        // ── 第十章四节·二 八字的社会性 例2 小布什 丙戌 甲午 辛巳 壬辰——「（申酉空）（从弱格）」；讲义未列大运（乾造顺排：乙未 丙申 丁酉 戊戌 己亥
+        //   庚子 辛丑 壬寅）：「此命从弱，局中官杀旺制身为用，时伤坐下有强根泄身大吉。当今时代的帝王必须是人民拥戴的，伤即代表子民，伤旺官必大。
+        //   庚子大运，庚辰年，子水制住辰土（那种认为辰土不作用子水的说法是不对的），巳火无伤大吉一跃成为总统。其中辰土为选票，子水为选民，
+        //   子制辰选举成为总统。」——（二）只有两例（用户示）
+        val buShi = chartOf(s("丙"), b("戌"), s("甲"), b("午"), s("辛"), b("巳"), s("壬"), b("辰"), fromYear = 1946, toYear = 1946)
+        val dBuShi = DaYunCalculator.compute(buShi, Gender.MALE)
+        val yBuShi = YunBoCalculator.analyze(buShi, dBuShi, Gender.MALE)
+        assertEquals("1946-07-06T07:00", buShi.birthDateTime.toString())
+        assertEquals("出生后 0 年 7 个月 6 天起运", dBuShi.qiYunText)
+        assertEquals(listOf("乙未运", "丙申运", "丁酉运", "戊戌运", "己亥运", "庚子运", "辛丑运", "壬寅运"), yBuShi.yuns.take(8).map { it.yunName })
+        // 「（申酉空）」——局中无空亡之支
+        assertEquals("日柱辛巳属甲戌旬——旬空申酉", yBuShi.xunKongNote)
+        assertTrue("${yBuShi.kongWangNotes}", yBuShi.kongWangNotes.isEmpty())
+        // 「此命从弱」——旺衰：身弱（辛金生午月，令为官杀）；**格局与师断不合**：引擎作身弱格（扶抑）——时支辰（湿土，正印）无伤，为有力之生扶；
+        //   师以时支辰为「时伤坐下之强根」（辰中藏水——伤官之根），不以印论——四土双重属性「视命局而定」（第六章·10）之判法未授，待师示；不另立特判
+        assertEquals("身弱", yBuShi.wangShuai)
+        assertEquals("身弱格（扶抑）", yBuShi.geJu)
+        assertTrue("${yBuShi.geJuNotes}", yBuShi.geJuNotes[0].contains("有力之生扶——时支辰（生扶、无伤）"))
+        assertEquals(0, yBuShi.zhiLiDu.first { it.label == "时支辰" }.zhi)
+        // 「局中官杀旺制身为用」；「时伤坐下有强根泄身」——时干壬（伤官）坐辰，日干辛生时干壬而被化泄
+        assertTrue("${yBuShi.yongShenNotes}", yBuShi.yongShenNotes[2].contains("年干丙（正官）") && yBuShi.yongShenNotes[2].contains("月支午（七杀）") && yBuShi.yongShenNotes[2].contains("日支巳（正官）"))
+        assertEquals("日干辛生时干壬——辛金生壬水，日干辛金被时干壬水化泄", yBuShi.ganHuaNotes[1])
+        assertEquals("时支辰泄日支巳——辰丑土之中藏水，不克水、泄火（晦火），巳火减力", yBuShi.zhiYong.first { it.pair == "日支巳—时支辰" }.text)
+        // 庚子大运（1997–2006）庚辰年（2000）：「子水制住辰土」——运支子合命局时支辰（子辰合绊，两方均减力）——辰土与子水相互作用；
+        //   流年支辰帮时支辰、冲年支戌、泄日支巳（晦火——师曰「巳火无伤」，引擎另列流年之辰泄巳）——「一跃成为总统」之应不判
+        val gengZi = yBuShi.yuns.single { it.yunName.startsWith("庚子") }
+        assertEquals("1997-2006", gengZi.yearRange) // 庚辰年（2000）在其中
+        assertTrue("${gengZi.yunZhiNotes}", gengZi.yunZhiNotes.contains("运支子合命局时支辰（子辰合绊·墓地半合·合化水）——两方均减力"))
+        assertTrue("${gengZi.yunZhiNotes}", gengZi.yunZhiNotes.contains("运支子冲命局月支午（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        assertTrue("${gengZi.liuNianZhiNotes}", gengZi.liuNianZhiNotes.contains("2000庚辰：流年支辰冲命局年支戌（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        assertTrue("${gengZi.liuNianZhiShengKeNotes}", gengZi.liuNianZhiShengKeNotes.contains("2000庚辰：流年支辰泄命局日支巳——辰丑土之中藏水，不克水、泄火（晦火）"))
+        assertTrue("${gengZi.liuNianLaiYunNotes}", gengZi.liuNianLaiYunNotes.contains("2000庚辰：命局之干支来到流年上——流年干庚不在命局、支辰即命局时支辰"))
+        assertTrue("${gengZi.liuNianDuiYunNotes}", gengZi.liuNianDuiYunNotes.contains("2000庚辰：流年支辰合运支子（子辰合绊·墓地半合·合化水）——两方均减力"))
+        // 「辰土为选票，子水为选民，子制辰选举成为总统」「伤即代表子民，伤旺官必大」——取象与社会性，引擎不判
     }
 
     @Test
