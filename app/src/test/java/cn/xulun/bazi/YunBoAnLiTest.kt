@@ -1190,6 +1190,7 @@ class YunBoAnLiTest {
             C("第十章四节二例三 乾", arrayOf("丁", "未", "戊", "申", "辛", "亥", "庚", "寅"), M, 1967, 1967, "身旺用财官伤（身旺格）", "身旺", "寅卯"),
             // 第十章四节二例四 河北李某——「月令子水虽然二次受伤，但有年干癸水生甲木帮身，此命局为身旺」：令二次受伤而月干甲贴日干帮身——以身旺论（自本例落地）
             C("第十章四节二例四 河北李某", arrayOf("癸", "丑", "甲", "子", "乙", "未", "丙", "子"), M, 1973, 1973, "身旺用财官伤", "身旺", "辰巳"),
+            C("第十章四节二例五 上集镇李某", arrayOf("己", "酉", "丁", "丑", "己", "亥", "丁", "卯"), M, 1969, 1970, "身弱用印比", "身弱", "辰巳"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2384,6 +2385,54 @@ class YunBoAnLiTest {
         )
         assertTrue("${liHebeiXinYou.liuNianNotes}", liHebeiXinYou.liuNianNotes.contains("2001辛巳：流年干辛冲命局日干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（乙之木力弱，减力大）"))
         assertTrue("${liHebeiXinYou.liuNianNotes}", liHebeiXinYou.liuNianNotes.contains("2001辛巳：流年干辛合命局时干丙（丙辛合化水）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        // ── 第十章四节·二 八字的社会性 例5 上集镇李某 己酉 丁丑 己亥 丁卯——「（辰巳空）（身弱用印比）」；大运「丙子 乙亥 甲戌 癸酉 壬申」逆排，己（阴年）
+        //   逆排为乾造（讲义未标乾坤）：「此命局身弱格易判。日支亥水偏财为父亲，在局中受卯木化和日元己土克制为吉。乙亥大运，流年癸酉，酉金冲卯木生亥水。
+        //   亥水偏财无制又逢生必丧父。甲戌大运，戌土合绊卯木。遇流年壬午，壬水合绊丁火印星母去世。」
+        val liShangJi = chartOf(s("己"), b("酉"), s("丁"), b("丑"), s("己"), b("亥"), s("丁"), b("卯"), fromYear = 1969, toYear = 1970)
+        val dyLiShangJi = DaYunCalculator.compute(liShangJi, Gender.MALE)
+        val yLiShangJi = YunBoCalculator.analyze(liShangJi, dyLiShangJi, Gender.MALE)
+        assertEquals("1970-01-19T05:00", liShangJi.birthDateTime.toString()) // 己酉年之丑月在 1970 年初（立春前）
+        assertEquals("出生后 4 年 4 个月 15 天起运", dyLiShangJi.qiYunText)
+        assertEquals(listOf("丙子运", "乙亥运", "甲戌运", "癸酉运", "壬申运"), yLiShangJi.yuns.take(5).map { it.yunName })
+        // 「（辰巳空）」——局中无空亡之支
+        assertEquals("日柱己亥属甲午旬——旬空辰巳", yLiShangJi.xunKongNote)
+        assertTrue("${yLiShangJi.kongWangNotes}", yLiShangJi.kongWangNotes.isEmpty())
+        // 「此命局身弱格易判」「（身弱用印比）」——辰丑不帮扶戊己土，令不以比劫论；时干丁（枭）贴日干、坐下有根（卯木生丁火）、无伤——身弱格（扶抑）
+        assertEquals("身弱", yLiShangJi.wangShuai)
+        assertEquals("身弱格（扶抑）", yLiShangJi.geJu)
+        assertTrue("${yLiShangJi.geJuNotes}", yLiShangJi.geJuNotes[0].contains("有力之生扶——时干丁（贴日干、坐下有根、无伤——有力）；无力之生扶：年干己（不贴日干，不直接生身）、月干丁（虚浮无根（坐下丑不比不生））"))
+        // 「日支亥水偏财为父亲，在局中受卯木化和日元己土克制为吉」——日支亥为时支卯所合绊（「化」）、为日干己所克（同柱）——受制二次；
+        //   〔十神之名：师曰「偏财」，引擎以亥中壬水（阳）对己（阴）作「正财」——「偏财为父」乃取象之常，记之〕
+        assertEquals("亥卯合绊（生地半合·合化木）——日支亥减力、时支卯增力〔第十章·二：相合为双方均受伤，时支卯旺受伤力轻、日支亥弱受伤力重〕", yLiShangJi.zhiYong.first { it.pair == "日支亥—时支卯" }.text)
+        assertEquals(listOf("日干己土克日支亥水·力大（同性）——天干作用地支，日支亥减力"), yLiShangJi.tongZhuNotes)
+        assertEquals(2, yLiShangJi.zhiLiDu.first { it.label == "日支亥" }.zhi)
+        assertTrue("${yLiShangJi.yongShenNotes}", yLiShangJi.yongShenNotes[2].contains("日支亥（正财）"))
+        // 乙亥大运（1984–1993）：运支亥即命局日支（命局之干支来到大运上）
+        val liShangJiYiHai = yLiShangJi.yuns.single { it.yunName.startsWith("乙亥") }
+        assertEquals("1984-1993", liShangJiYiHai.yearRange) // 癸酉年（1993）在其中（末年）
+        assertTrue("${liShangJiYiHai.laiYunNote}", liShangJiYiHai.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干乙不在命局、支亥即命局日支亥"))
+        // 癸酉年（1993）：「酉金冲卯木生亥水。亥水偏财无制又逢生必丧父」——流年支酉冲命局时支卯、生命局日支亥；流年干癸冲、克月干丁、时干丁
+        assertEquals(
+            listOf(
+                "1993癸酉：流年支酉合命局月支丑（酉丑合绊·墓地半合·合化金）——酉增力、丑减力",
+                "1993癸酉：流年支酉冲命局时支卯（卯酉相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+            ),
+            liShangJiYiHai.liuNianZhiNotes.filter { it.startsWith("1993癸酉：") },
+        )
+        assertTrue("${liShangJiYiHai.liuNianZhiShengKeNotes}", liShangJiYiHai.liuNianZhiShengKeNotes.contains("1993癸酉：流年支酉生命局日支亥·金生水"))
+        assertTrue("${liShangJiYiHai.liuNianNotes}", liShangJiYiHai.liuNianNotes.contains("1993癸酉：流年干癸冲命局月干丁、时干丁：丁癸相冲——相冲双方均减力，旺者减力小，弱者减力大（丁之火力弱，减力大）"))
+        assertTrue("${liShangJiYiHai.liuNianLaiYunNotes}", liShangJiYiHai.liuNianLaiYunNotes.contains("1993癸酉：命局之干支来到流年上——流年干癸不在命局、支酉即命局年支酉"))
+        assertTrue("${liShangJiYiHai.liuNianDuiYunNotes}", liShangJiYiHai.liuNianDuiYunNotes.contains("1993癸酉：流年支酉生运支亥·金生水"))
+        // 甲戌大运（1994–2003）：「戌土合绊卯木」——运支戌合命局时支卯；运干甲合命局年干己、日干己（甲己合）
+        val liShangJiJiaXu = yLiShangJi.yuns.single { it.yunName.startsWith("甲戌") }
+        assertEquals("1994-2003", liShangJiJiaXu.yearRange) // 壬午年（2002）在其中
+        assertTrue("${liShangJiJiaXu.yunZhiNotes}", liShangJiJiaXu.yunZhiNotes.contains("运支戌合命局时支卯（卯戌合绊·六合·合化火）——两方均减力"))
+        assertTrue("${liShangJiJiaXu.heNote}", liShangJiJiaXu.heNote.startsWith("运干甲合命局年干己、日干己（甲己合化土）"))
+        // 壬午年（2002）：「壬水合绊丁火印星母去世」——流年干壬合命局月干丁、时干丁（丁壬合）
+        assertTrue("${liShangJiJiaXu.liuNianNotes}", liShangJiJiaXu.liuNianNotes.contains("2002壬午：流年干壬合命局月干丁、时干丁（丁壬合化木）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertTrue("${liShangJiJiaXu.liuNianZhiShengKeNotes}", liShangJiJiaXu.liuNianZhiShengKeNotes.contains("2002壬午：流年支午泄命局时支卯（命局时支卯生午）"))
+        assertTrue("${liShangJiJiaXu.liuNianDuiYunNotes}", liShangJiJiaXu.liuNianDuiYunNotes.contains("2002壬午：流年支午合运支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
+        // 「必丧父」「母去世」——应事不判
     }
 
     @Test
