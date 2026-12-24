@@ -4372,4 +4372,28 @@ class JinBiaoAnLiTest {
             old.geJuName.contains("正印格") && old.chengBai == cn.xulun.bazi.model.GeJuChengBai.BAI &&
                 old.xiangShen?.tenGod == cn.xulun.bazi.model.TenGod.JIE_CAI)
     }
+
+    // ── 回归（2026-12-25）：案一百二十一之式而**地支无印之支**——庚寅 癸未 甲寅 庚午（乾，1950-07-18 午时；云博讲义第十章四节·一例四之盘）──
+    // 身旺用官、财当令、食伤之支合财支（午未）、印透干（癸）而地支无水：qingFen121Basis 原径取「印之支」之 first，
+    // 无则抛 NoSuchElementException（界面无兜底即崩）。今改述比劫通根；有印之支者文辞不变（案一百二十一 己亥 丁卯 庚申 庚辰——辰生金仍在）。
+    @Test
+    fun `回归 案一百二十一之式 印透干而无印之支 庚寅癸未甲寅庚午 不崩 改述比劫通根`() {
+        val bazi = chart(1950, 7, 18, 11)
+        assertEquals("庚寅 癸未 甲寅 庚午", bazi.fullBazi)
+        val jb = JinBiaoCalculator.analyze(bazi, null, Gender.MALE)
+        assertTrue("身强——身旺官弱·财滋弱杀：用神杀（金）",
+            jb.strength == DayStrength.STRONG && jb.quYongWay == JinBiaoQuYongWay.PEI_CAI && jb.yongShenElement == Element.METAL)
+        assertTrue("取用依据：案一百二十一之附注仍在；地支无水——改述「木通根寅寅」，不再取印之支",
+            jb.quYongBasis.contains("身旺用官·平衡与情份（案一百二十一）") &&
+                jb.quYongBasis.contains("午生未、未当令——土肯定旺；木通根寅寅——木肯定旺") &&
+                !jb.quYongBasis.contains("水生木——木肯定旺"))
+        assertTrue("癸水可以护卫庚金——闲神护卫之文仍在", jb.quYongBasis.contains("癸水可以护卫庚金") && jb.duanYu.contains("走什么都不怕，一生平安"))
+        // 有印之支者文辞不变：案一百二十一（己亥 丁卯 庚申 庚辰）——亥生卯、辰生金
+        val duiZhao = JinBiaoCalculator.analyze(chart(2019, 3, 24, 8), null, Gender.MALE)
+        // （案一百二十一为庚申日、庚辰时——「一个专旺的、一个是魁罡」之括注在「辰生金」与「金肯定旺」之间）
+        assertTrue(
+            "案一百二十一：亥生卯、卯当令——木肯定旺；辰生金（魁罡括注）——金肯定旺",
+            duiZhao.quYongBasis.contains("亥生卯、卯当令——木肯定旺；辰生金（庚申、庚辰——一个专旺的、一个是魁罡）——金肯定旺"),
+        )
+    }
 }

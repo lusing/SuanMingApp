@@ -3960,10 +3960,19 @@ object JinBiaoCalculator {
         val caiZhi = c.bazi.branches.first { it.element == c.caiEl }
         val yinGan = c.bazi.stems.indices.first { it != 2 && c.bazi.stems[it].element == c.yinEl }
         val guanGan = c.bazi.stems.indices.first { it != 2 && c.bazi.stems[it].element == c.guanEl }
+        // 印透干而地支无印之支者（如 庚寅 癸未 甲寅 庚午——癸水透干、地支无水）：原径取「印之支」之 first，无则抛 NoSuchElementException
+        // （界面无兜底即崩）——改述比劫通根；有印之支者文辞不变
+        val yinZhi = c.bazi.branches.firstOrNull { it.element == c.yinEl }
+        val biZhis = c.bazi.branches.filter { it.element == c.biEl }.joinToString("") { it.chinese }
+        val biWangYou = when {
+            yinZhi != null -> "${yinZhi.chinese}生${c.biEl.chinese}"
+            biZhis.isNotEmpty() -> "${c.biEl.chinese}通根${biZhis}"
+            else -> "${c.biEl.chinese}亦有力"
+        }
         val riZhu = "${c.bazi.dayPillar.stem.chinese}${c.bazi.dayPillar.branch.chinese}"
         val shiZhu = "${c.bazi.hourPillar.stem.chinese}${c.bazi.hourPillar.branch.chinese}"
         val kuiGang = riZhu == "庚申" && shiZhu == "庚辰"
-        return "；**身旺用官·平衡与情份（案一百二十一）**：是身旺还是财官旺？**俩都旺——都有力量，不要纠结到底哪个力量大**（想这个就走偏路、进死胡同了）。先看地支：${shiZhi.chinese}生${caiZhi.chinese}、${caiZhi.chinese}当令——${c.caiEl.chinese}肯定旺；${c.bazi.branches.first { it.element == c.yinEl }.chinese}生${c.biEl.chinese}" +
+        return "；**身旺用官·平衡与情份（案一百二十一）**：是身旺还是财官旺？**俩都旺——都有力量，不要纠结到底哪个力量大**（想这个就走偏路、进死胡同了）。先看地支：${shiZhi.chinese}生${caiZhi.chinese}、${caiZhi.chinese}当令——${c.caiEl.chinese}肯定旺；$biWangYou" +
             (if (kuiGang) "（${riZhu}、${shiZhu}——一个专旺的、一个是魁罡）" else "") + "——${c.biEl.chinese}肯定旺；虽${c.biEl.chinese}旺克${c.caiEl.chinese}，然${c.caiEl.chinese}当令又有源头（${c.shiEl.chinese}生之）——**即使被克了也有平衡**。**只要日主身有力，就可以承载财官——一定要用官用财；官没有问题首先要用官**（当官儿与发财之间一般都选当官——**贵**）。用${c.guanEl.chinese}：${c.guanEl.chinese}有${c.caiEl.chinese}生——虽${c.biEl.chinese}克${c.caiEl.chinese}，然${c.caiEl.chinese}有源头，官的源头没有问题；**${c.bazi.stems[yinGan].chinese}${c.yinEl.chinese}可以护卫${c.bazi.stems[guanGan].chinese}${c.guanEl.chinese}**。" +
             "帮身的是一伙、克耗泄的是一伙——两者平衡就行。**${c.yinEl.chinese}印在这儿没有用——身旺不需要${c.yinEl.chinese}生身——叫「闲神」**：平时不起作用，当${c.shiEl.chinese}来（伤官克官）时，${c.bazi.stems[yinGan].chinese}${c.yinEl.chinese}挡住护卫——**走什么都不怕，一生平安**（反事实：若无${c.bazi.stems[yinGan].chinese}${c.yinEl.chinese}——命局也平衡，然走${c.shiEl.chinese}运命主得犯官灾：肯定打官司有事儿或者犯错误）。" +
             "**平衡之外还有情份**：${c.shiEl.chinese}（${shiZhi.chinese}）本是泄身制官之物（用官不喜欢食伤），在此反而生我官的源头（${shiZhi.chinese}生${caiZhi.chinese}）——成好东西了，**都算友情**（小人都要变成好人、不得不顺着他做事儿）。对勘案九十五（辛亥辛丑己酉丁卯）：彼日元过泄——${c.shiEl.chinese}生${c.caiEl.chinese}却离得太远起不了太大作用、${caiZhi.chinese}又被冲克——不平衡，日主衰必用${c.yinEl.chinese}（戌丁两运十年发财、学历不行）。**只要差不多平衡、身强能承载财官就没问题——记住平衡俩字儿**"
