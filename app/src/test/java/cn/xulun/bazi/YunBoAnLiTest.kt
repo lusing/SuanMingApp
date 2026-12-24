@@ -1184,6 +1184,7 @@ class YunBoAnLiTest {
             C("第十章四节一例二 绥凌医院张某", arrayOf("丙", "午", "丁", "酉", "庚", "寅", "甲", "申"), F, 1966, 1966, "身旺用财官伤（综合分析庚金日元应是偏旺）", "身弱", "午未"),
             C("第十章四节一例四 某书中命例", arrayOf("庚", "寅", "癸", "未", "甲", "寅", "庚", "午"), M, 1950, 1950, "身弱用印比", "身弱", "子丑"),
             C("第十章四节一例五 乾", arrayOf("辛", "亥", "乙", "未", "庚", "子", "癸", "未"), M, 1971, 1971, "从弱格", "身弱", "辰巳"),
+            C("第十章四节二例一 乾隆皇帝", arrayOf("辛", "卯", "丁", "酉", "庚", "午", "丙", "子"), M, 1711, 1711, "从官格", "身弱", "戌亥"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2164,6 +2165,43 @@ class YunBoAnLiTest {
         assertTrue("${wu5NuoRenChen.liuNianZhiNotes}", wu5NuoRenChen.liuNianZhiNotes.contains("1992壬申：流年支申与运支辰、命局日支子成三合水局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「申子辰三合绊」
         assertTrue("${wu5NuoRenChen.liuNianDuiYunNotes}", wu5NuoRenChen.liuNianDuiYunNotes.contains("1992壬申：流年支申泄运支辰（运支辰生流年支申）"))
         // 「不吉」「此年破财二万元」——运断吉凶之法未授，引擎不判
+        // ── 第十章四节·二 八字的社会性 例1 乾隆皇帝 辛卯 丁酉 庚午 丙子——「（戌亥空）（从官格）」；讲义未列大运（乾造逆排：丙申 乙未 甲午
+        //   癸巳 壬辰 辛卯 庚寅 己丑）：「月令酉金羊刃三次受制，庚金日元从官，局中官星为用力大官高无上。子午相冲为伤官见官，却成就了一代
+        //   帝王。子为臣民，午为管制。说明这个朝代的皇帝是至高无上的，皇帝就是天意。大运流年制住子水时就是乾隆皇帝的鼎盛时期，而他的大运
+        //   走向正符合此」——「八字的社会性是指什么时代造就什么样的命局」：通则与「更深一层的涵义」未授，引擎不落
+        val qianLong = chartOf(s("辛"), b("卯"), s("丁"), b("酉"), s("庚"), b("午"), s("丙"), b("子"), fromYear = 1711, toYear = 1711)
+        val dyQianLong = DaYunCalculator.compute(qianLong, Gender.MALE)
+        val yQianLong = YunBoCalculator.analyze(qianLong, dyQianLong, Gender.MALE)
+        assertEquals("1711-09-25T00:00", qianLong.birthDateTime.toString()) // 八月十三子时
+        assertEquals("出生后 5 年 5 个月 1 天起运", dyQianLong.qiYunText)
+        assertEquals(listOf("丙申运", "乙未运", "甲午运", "癸巳运", "壬辰运", "辛卯运", "庚寅运", "己丑运"), yQianLong.yuns.take(8).map { it.yunName })
+        // 「（戌亥空）」——局中无空亡之支
+        assertEquals("日柱庚午属甲子旬——旬空戌亥", yQianLong.xunKongNote)
+        assertTrue("${yQianLong.kongWangNotes}", yQianLong.kongWangNotes.isEmpty())
+        // 「月令酉金羊刃三次受制」——年支卯冲之、日支午克之、月干丁克之（同柱），之数恰合；月令之力小于30%
+        assertEquals(3, yQianLong.zhiLiDu.first { it.label == "月支酉" }.zhi)
+        assertTrue(
+            "${yQianLong.wangShuaiNote}",
+            yQianLong.wangShuaiNote.contains("月支酉在局中三次受制") && yQianLong.wangShuaiNote.contains("月令三次受伤，月令之力小于30%"),
+        )
+        assertEquals("身弱", yQianLong.wangShuai)
+        // 「庚金日元从官」——日元弱而无有力之生扶（年干辛不贴日干、月支酉三次受伤），从其旺者：官杀三字（月干丁、日支午、时干丙）
+        assertEquals("从弱格·从官杀", yQianLong.geJu)
+        assertTrue("${yQianLong.geJuNotes}", yQianLong.geJuNotes[0].contains("克泄耗：从官杀（官杀）3字、从财（财）1字、从食伤（食伤）1字——从其旺者：从弱格·从官杀"))
+        // 「局中官星为用力大」——月干丁克日干庚、时干丙克日干庚、日支午克日干庚（同柱）；「子午相冲为伤官见官」——日支午—时支子相冲；
+        //   「子为臣民，午为管制」「皇帝就是天意」——取象（社会性），未授
+        assertEquals(listOf("丁克庚·力小（异性相克力小）"), yQianLong.ganGuanXi[1].actions)
+        assertEquals(listOf("丙克庚·力大（同性相克力大）"), yQianLong.ganGuanXi[2].actions)
+        assertTrue("${yQianLong.tongZhuNotes}", yQianLong.tongZhuNotes.contains("日支午火克日干庚金·力大（同性）——地支作用天干，日干庚减力"))
+        assertTrue("${yQianLong.zhiYong}", yQianLong.zhiYong.any { it.pair == "日支午—时支子" && it.text.startsWith("子午相冲——受冲两方均减力") })
+        // 「大运流年制住子水时就是乾隆皇帝的鼎盛时期，而他的大运走向正符合此」——乙未运（1727–1736）未克时支子、甲午运（1737–1746）午冲时支子；
+        //   只列事实，鼎盛与否不判
+        val qianLongYiWei = yQianLong.yuns[1]
+        assertEquals("1727-1736", qianLongYiWei.yearRange)
+        assertTrue("${qianLongYiWei.yunZhiShengKeNotes}", qianLongYiWei.yunZhiShengKeNotes.contains("运支未克命局时支子·土克水"))
+        val qianLongJiaWu = yQianLong.yuns[2]
+        assertEquals("1737-1746", qianLongJiaWu.yearRange)
+        assertTrue("${qianLongJiaWu.yunZhiNotes}", qianLongJiaWu.yunZhiNotes.contains("运支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
     }
 
     @Test
