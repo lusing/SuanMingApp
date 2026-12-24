@@ -1416,6 +1416,18 @@ class YunBoAnLiTest {
         )
         val bingChen = ygo.yuns.single { it.yunName.startsWith("丙辰") }
         assertTrue("${bingChen.liuNianDuiYunNotes}", bingChen.liuNianDuiYunNotes.any { it == "1987丁卯：流年支卯克运支辰·木克土" })
+        // 第十章四节·二例6 上集龚某——同盘重出（此为其节文；核对数不另计）：「身弱无官为吉，命主为官。局中无官星，升官必在大运流年官星对命局作用有利时。
+        //   乙卯大运，乙木官星泄癸水合庚金为吉。庚申流年，乙庚正合此年提升为陪审员。丙辰大运，丁卯流年。卯木官星克局中最大的忌神辰土大吉，
+        //   此年提升为法厅厅长（卯木官星启了好作用）」——对前例「升为陪审元」「法庭厅长」；【疑讹】「法厅厅长」疑当作「法庭厅长」。
+        //   前例未补之条：局中无官杀、运干乙泄月干癸、流年支卯克命局年支辰
+        assertEquals("身弱格（扶抑）", ygo.geJu) // 「（身弱用印比）」
+        assertTrue("${ygo.queShiNotes}", ygo.queShiNotes.contains("局中无官杀（木）：无木克土（比劫：年支辰、月支丑）；无木泄水（财：年干壬、月干癸）；无木生火（印枭：日支午）")) // 「局中无官星」
+        assertTrue("${yiMao.yunGanNotes}", yiMao.yunGanNotes.contains("运干乙泄月干癸（月干癸生运干乙）·力大（同性相生力大）")) // 「乙木官星泄癸水」
+        assertTrue("${yiMao.yunZhiShengKeNotes}", yiMao.yunZhiShengKeNotes.contains("运支卯克命局年支辰·木克土"))
+        assertTrue("${bingChen.yunZhiShengKeNotes}", bingChen.yunZhiShengKeNotes.contains("运支辰泄命局日支午——辰丑土之中藏水，不克水、泄火（晦火）")) // 前例「辰土制火为忌」
+        assertTrue("${bingChen.liuNianZhiShengKeNotes}", bingChen.liuNianZhiShengKeNotes.contains("1987丁卯：流年支卯克命局年支辰·木克土")) // 「卯木官星克局中最大的忌神辰土」
+        // 「局中最大的忌神辰土」——引擎之忌神列为财官伤（年干壬、月干癸、时干庚、时支申），年支辰在「另列」组（比肩——辰丑不帮扶戊己土）而泄用神日支午火：
+        //   忌神之序未授，不判
         // 第十章三节五例 岳飞 癸未 乙卯 甲子 己巳（1103）：引擎历法于 1103 年节气不准（1103-03-31 已作丙辰月），四柱不能经真实历法排出，
         //   以直接构造四柱、生辰取 1103-03-31 巳时锚定（此日在引擎历法为甲子日；儒略历 1103-03-24 即史载崇宁二年二月十五日）；
         //   大运「甲寅 癸丑 壬子 辛亥」；「辛亥大运，亥卯未三合绊，从强格制其卯木旺神必出大凶，辛酉流年，酉又冲卯必出大凶，
