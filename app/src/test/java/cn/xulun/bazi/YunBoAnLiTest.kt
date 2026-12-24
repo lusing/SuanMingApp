@@ -1185,6 +1185,7 @@ class YunBoAnLiTest {
             C("第十章四节一例四 某书中命例", arrayOf("庚", "寅", "癸", "未", "甲", "寅", "庚", "午"), M, 1950, 1950, "身弱用印比", "身弱", "子丑"),
             C("第十章四节一例五 乾", arrayOf("辛", "亥", "乙", "未", "庚", "子", "癸", "未"), M, 1971, 1971, "从弱格", "身弱", "辰巳"),
             C("第十章四节二例一 乾隆皇帝", arrayOf("辛", "卯", "丁", "酉", "庚", "午", "丙", "子"), M, 1711, 1711, "从官格", "身弱", "戌亥"),
+            C("第十章四节二例二 绥凌薄某", arrayOf("丁", "卯", "癸", "卯", "壬", "午", "庚", "子"), M, 1987, 1987, "身弱用印比", "身弱", "申酉"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2202,6 +2203,60 @@ class YunBoAnLiTest {
         val qianLongJiaWu = yQianLong.yuns[2]
         assertEquals("1737-1746", qianLongJiaWu.yearRange)
         assertTrue("${qianLongJiaWu.yunZhiNotes}", qianLongJiaWu.yunZhiNotes.contains("运支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        // ── 第十章四节·二 八字的社会性 例2 绥凌薄某 丁卯 癸卯 壬午 庚子——「（申酉空）（身弱用印比）」；大运「壬寅 辛丑 庚子 己亥 戊戌」逆排，丁（阴年）
+        //   生男，乾造（讲义未标乾坤）：「壬水日元生于卯月弱，时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根，壬水弱而不从。
+        //   壬寅大运，壬水离开对午火不吉，流年庚辰，辰土合绊子水，午火偏财无制又逢生，此年父去世。」——「干生支则支得生」自本例落地：
+        //   时支子为午所冲（受制一次）、得时干庚金之生（同柱干生支）——净受伤 0，可作根
+        val baoMou = chartOf(s("丁"), b("卯"), s("癸"), b("卯"), s("壬"), b("午"), s("庚"), b("子"), fromYear = 1987, toYear = 1987)
+        val dyBaoMou = DaYunCalculator.compute(baoMou, Gender.MALE)
+        val yBaoMou = YunBoCalculator.analyze(baoMou, dyBaoMou, Gender.MALE)
+        assertEquals("1987-04-03T00:00", baoMou.birthDateTime.toString())
+        assertEquals("出生后 9 年 2 个月 6 天起运", dyBaoMou.qiYunText)
+        assertEquals(listOf("壬寅运", "辛丑运", "庚子运", "己亥运", "戊戌运"), yBaoMou.yuns.take(5).map { it.yunName })
+        // 「（申酉空）」——局中无空亡之支
+        assertEquals("日柱壬午属甲戌旬——旬空申酉", yBaoMou.xunKongNote)
+        assertTrue("${yBaoMou.kongWangNotes}", yBaoMou.kongWangNotes.isEmpty())
+        // 「壬水日元生于卯月弱」
+        assertEquals("身弱", yBaoMou.wangShuai)
+        // 「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根，壬水弱而不从」——时支子受制一次（子午相冲）、得生一次（同柱干生支）：
+        //   净受伤 0，为有力之生扶——身弱格（扶抑）；「得时干庚金相生」之外，时干庚亦生身（「庚生壬」）
+        assertEquals("身弱格（扶抑）", yBaoMou.geJu)
+        assertTrue("${yBaoMou.geJuNotes}", yBaoMou.geJuNotes[0].contains("有力之生扶——时支子（生扶、无伤）；无力之生扶：月干癸（虚浮无根（坐下卯不比不生））、时干庚（虚浮无根（坐下子不比不生））"))
+        assertEquals(1, yBaoMou.zhiLiDu.first { it.label == "时支子" }.zhi)
+        assertEquals(1, yBaoMou.zhiLiDu.first { it.label == "时支子" }.zeng)
+        assertTrue("${yBaoMou.zhiLiDu}", yBaoMou.zhiLiDu.first { it.label == "时支子" }.events.contains("时干庚金生时支子水（同柱干生支） → 得生"))
+        assertTrue("${yBaoMou.zhiYong}", yBaoMou.zhiYong.any { it.pair == "日支午—时支子" && it.text.startsWith("子午相冲") })
+        assertEquals("时干庚坐时支子——庚金生子水，庚金被坐下子水化泄", yBaoMou.huaNotes.last())
+        assertEquals(listOf("庚生壬·力大（同性相生力大）"), yBaoMou.ganGuanXi[2].actions)
+        // 日支午（正财）：为月支卯所生、为日干壬所克（同柱）、为时支子所冲——二次受制、得生一次
+        val baoWu = yBaoMou.zhiLiDu.first { it.label == "日支午" }
+        assertEquals(2, baoWu.zhi)
+        assertEquals(1, baoWu.zeng)
+        assertEquals(listOf("日干壬水克日支午火·力大（同性）——天干作用地支，日支午减力"), yBaoMou.tongZhuNotes)
+        // 壬寅大运（1996–2005）：「壬水离开对午火不吉」——运干壬即命局日干壬（命局之干支来到大运上）；「午火……逢生」——运支寅合日支午（午增力）
+        val baoMouRenYin = yBaoMou.yuns.single { it.yunName.startsWith("壬寅") }
+        assertEquals("1996-2005", baoMouRenYin.yearRange) // 庚辰年（2000）在其中
+        assertTrue("${baoMouRenYin.laiYunNote}", baoMouRenYin.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干壬即命局日干壬、支寅不在命局"))
+        assertEquals(
+            listOf("运支寅合命局日支午（寅午合绊·生地半合·合化火）——午增力、寅减力；然日支午在原局已受制（很弱），亦减力（木多火塞）"),
+            baoMouRenYin.yunZhiNotes,
+        )
+        assertTrue("${baoMouRenYin.yunZhiShengKeNotes}", baoMouRenYin.yunZhiShengKeNotes.contains("运支寅泄命局时支子（命局时支子生寅）"))
+        // 庚辰年（2000）：「辰土合绊子水」——流年支辰合命局时支子；「午火偏财无制又逢生」——子被合绊则不冲午、运支寅生午；
+        //   师未言者引擎照列——流年支辰泄命局日支午（晦火）、流年支辰与运支寅、命局年支卯成三会东方木局；「此年父去世」之应不下
+        assertTrue("${baoMouRenYin.liuNianZhiNotes}", baoMouRenYin.liuNianZhiNotes.contains("2000庚辰：流年支辰合命局时支子（子辰合绊·墓地半合·合化水）——两方均减力"))
+        assertTrue("${baoMouRenYin.liuNianZhiNotes}", baoMouRenYin.liuNianZhiNotes.contains("2000庚辰：流年支辰与运支寅、命局年支卯成三会东方木局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论"))
+        assertTrue("${baoMouRenYin.liuNianZhiShengKeNotes}", baoMouRenYin.liuNianZhiShengKeNotes.contains("2000庚辰：流年支辰泄命局日支午——辰丑土之中藏水，不克水、泄火（晦火）"))
+        assertEquals(
+            listOf(
+                "2000庚辰：流年干庚生月干癸·力小（异性相生力小）",
+                "2000庚辰：流年干庚生日干壬·力大（同性相生力大）",
+                "2000庚辰：流年干庚帮时干庚（同属金）",
+            ),
+            baoMouRenYin.liuNianGanNotes.filter { it.startsWith("2000庚辰：") },
+        )
+        assertTrue("${baoMouRenYin.liuNianLaiYunNotes}", baoMouRenYin.liuNianLaiYunNotes.contains("2000庚辰：命局之干支来到流年上——流年干庚即命局时干庚、支辰不在命局"))
+        // 「壬水离开」之谓——运干壬即日干壬：吉凶不判（「离开」之法未授）
     }
 
     @Test
