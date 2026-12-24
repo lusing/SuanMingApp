@@ -725,9 +725,11 @@ object YunBoCalculator {
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。"),
             )
         }
+        // 第十章四节·一（一）2、3：空亡之月支、时支等于没有——其名不入「克泄耗」之列（四节·二例7 坤 己未 乙亥 甲申 庚午：时支午空亡）
+        val keXieShi = keXie.filter { !it.kong }
         return "身旺格（扶抑）" to listOf(
             "${head}本局：日元旺而克泄耗犹有力——" +
-                (if (keXie.isEmpty()) "局中无财官伤" else keXie.joinToString("、") { it.label }) +
+                (if (keXieShi.isEmpty()) "局中无财官伤" else keXieShi.joinToString("、") { it.label }) +
                 (if (shengFuN < 3) "；生扶${shengFuN}字，未至重重" else "") +
                 (if (shengFuN >= 3 && chongShen) {
                     "；贴日干之官杀与日干相冲——从旺不成，身旺用官、伤（第十章三节九例3「此命局从旺不成只能身旺用官、伤」【基线】）"
