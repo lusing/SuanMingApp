@@ -1303,7 +1303,8 @@ object YunBoCalculator {
     /**
      * 同柱干支之生克——「天干作用地支」：
      * - 干克支（例二十「年干己土克亥水」；第七章例二「月令巳火虽三次受制」，其一即月干癸水克月支巳火）——其支受制，计入力度簿；
-     * - 支生干（第七章·四例1「时支卯木又被时干丁火化泄」）——其支因生而泄，别计。
+     * - 支生干（第七章·四例1「时支卯木又被时干丁火化泄」）——其支因生而泄，别计；
+     * - 干生支（第十章四节·二例2「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根」）——其支得生（增力），别计。
      */
     private fun withTongZhu(ledger: List<YunBoZhiLiDu>, bazi: BaziResult): List<YunBoZhiLiDu> =
         ledger.mapIndexed { i, zd ->
@@ -1319,6 +1320,14 @@ object YunBoCalculator {
                     xie = zd.xie + 1,
                     events = zd.events + "${zd.label}${p.branch.element.chinese}生${lg}${p.stem.element.chinese}（同柱支生干） → 泄（减力）",
                 )
+                // 干生坐支——坐支得生（第十章四节·二例2 绥凌薄某「时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根」）：
+                // 「支生干则支泄」之反面；火坐辰丑曰晦伤（第六章·5），不计辰丑得生——与邻支「辰丑泄火」之不计得生同
+                p.stem.element.generates == p.branch.element &&
+                    !(p.stem.element == Element.FIRE && (p.branch == EarthlyBranch.CHEN || p.branch == EarthlyBranch.CHOU)) ->
+                    zd.copy(
+                        zeng = zd.zeng + 1,
+                        events = zd.events + "${lg}${p.stem.element.chinese}生${zd.label}${p.branch.element.chinese}（同柱干生支） → 得生",
+                    )
                 else -> zd
             }
         }
