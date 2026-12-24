@@ -1183,6 +1183,7 @@ class YunBoAnLiTest {
             // 第十章四节·一（一）空亡填实法则 例2 绥凌医院张某——「综合分析庚金日元应是偏旺」而引擎以身弱论（令帮扶而二次受伤），与师断不合
             C("第十章四节一例二 绥凌医院张某", arrayOf("丙", "午", "丁", "酉", "庚", "寅", "甲", "申"), F, 1966, 1966, "身旺用财官伤（综合分析庚金日元应是偏旺）", "身弱", "午未"),
             C("第十章四节一例四 某书中命例", arrayOf("庚", "寅", "癸", "未", "甲", "寅", "庚", "午"), M, 1950, 1950, "身弱用印比", "身弱", "子丑"),
+            C("第十章四节一例五 乾", arrayOf("辛", "亥", "乙", "未", "庚", "子", "癸", "未"), M, 1971, 1971, "从弱格", "身弱", "辰巳"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2121,6 +2122,48 @@ class YunBoAnLiTest {
         )
         assertTrue("${shuLi4WuZi.liuNianLaiYunNotes}", shuLi4WuZi.liuNianLaiYunNotes.contains("1998戊寅：命局之干支来到流年上——流年干戊不在命局、支寅即命局年支寅、日支寅"))
         // 「此命为官」「易有官灾」「官灾必因财而起」「此年升官」「此运为官灾运」「此年入狱」——六亲、应期、运断吉凶之法未授，引擎不判
+        // ── 第十章四节·一（一）空亡填实法则 例5 乾 辛亥 乙未 庚子 癸未——「（辰巳空）（从弱格）」；大运「甲午 癸巳 壬辰 辛卯 庚寅」逆排，辛（阴年）
+        //   生男，乾造（讲义标「乾」）：「庚金日元从弱。壬辰大运，辰土不空合绊子水不吉，逢流年壬申，申子辰三合绊，此年破财二万元。」——
+        //   「辰土不空」即四「大运支出现空亡不为空」。【存疑】引擎所排起运「出生后 2 年 1 个月 21 天」（1973-09-04）——壬辰运 1993–2002，
+        //   壬申年（1992）在癸巳运（1983–1992）之末年，不在壬辰运内：师断「壬辰大运……逢流年壬申」与引擎所排运年之界差一年（起运之数与
+        //   运年之界存疑——同阎锡山例、六亲作用论例4）
+        val wu5 = chartOf(s("辛"), b("亥"), s("乙"), b("未"), s("庚"), b("子"), s("癸"), b("未"), fromYear = 1971, toYear = 1971)
+        val dyWu5 = DaYunCalculator.compute(wu5, Gender.MALE)
+        assertEquals("1971-07-14T13:00", wu5.birthDateTime.toString())
+        assertEquals("出生后 2 年 1 个月 21 天起运", dyWu5.qiYunText)
+        val yWu5 = YunBoCalculator.analyze(wu5, dyWu5, Gender.MALE)
+        assertEquals(listOf("甲午运", "癸巳运", "壬辰运", "辛卯运", "庚寅运"), yWu5.yuns.take(5).map { it.yunName })
+        // 「（辰巳空）」——局中无空亡之支
+        assertEquals("日柱庚子属甲午旬——旬空辰巳", yWu5.xunKongNote)
+        assertTrue("${yWu5.kongWangNotes}", yWu5.kongWangNotes.isEmpty())
+        assertTrue("${yWu5.qiYunQianTianShi}", yWu5.qiYunQianTianShi.isEmpty())
+        // 「庚金日元从弱」——未戌不生金，令不以印论；日元弱而无有力之生扶（年干辛不贴日干）——从弱格·从食伤（从儿）
+        assertEquals("身弱", yWu5.wangShuai)
+        assertEquals("从弱格·从食伤（从儿）", yWu5.geJu)
+        assertTrue("${yWu5.geJuNotes}", yWu5.geJuNotes[0].contains("克泄耗：从官杀（官杀）0字、从财（财）1字、从食伤（食伤）3字——从其旺者：从弱格·从食伤（从儿）"))
+        // 「壬辰大运，辰土不空合绊子水不吉」——运支辰虽在旬空：大运支出现空亡不为空（第十章四节·一（一）4），合绊日支子照列、不注「填实之年后方论」
+        val wu5RenChen = yWu5.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1993-2002", wu5RenChen.yearRange)
+        assertEquals("运支辰虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", wu5RenChen.yunKongNote)
+        assertTrue("${wu5RenChen.yunZhiNotes}", wu5RenChen.yunZhiNotes.contains("运支辰合命局日支子（子辰合绊·墓地半合·合化水）——两方均减力")) // 「合绊子水」
+        assertTrue("${wu5RenChen.yunZhiNotes}", wu5RenChen.yunZhiNotes.none { it.contains("填实之年后方论") })
+        assertTrue("${wu5RenChen.tianShiNotes}", wu5RenChen.tianShiNotes.isEmpty())
+        // 【存疑】壬申年（1992）在引擎所排癸巳运之末年，不在壬辰运内——无「申子辰三合水局」之条；癸巳运之运支巳亦在旬空而不空
+        val wu5Notes = yWu5.yuns.flatMap { it.liuNianNotes + it.liuNianGanNotes + it.liuNianZhiNotes + it.liuNianZhiShengKeNotes + it.liuNianLaiYunNotes + it.liuNianDuiYunNotes }
+        assertTrue("${wu5Notes}", wu5Notes.none { it.startsWith("1992壬申：") && it.contains("三合水局") })
+        val wu5GuiSi = yWu5.yuns.single { it.yunName.startsWith("癸巳") }
+        assertEquals("1983-1992", wu5GuiSi.yearRange)
+        assertEquals("运支巳虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", wu5GuiSi.yunKongNote)
+        assertTrue("${wu5GuiSi.liuNianZhiNotes}", wu5GuiSi.liuNianZhiNotes.contains("1992壬申：流年支申合命局日支子（申子合绊·生地半合·合化水）——子增力、申减力；然日支子在原局已受制（很弱），亦减力（金多水浊）"))
+        // 师断之运年（壬申年在壬辰运）下引擎所列之条——同四柱而挪占位生辰三日，使起运不满一年一月（壬辰运 1992–2001）：申子辰三合水局。
+        //   只为验引擎之条目，非此盘之真生辰
+        val wu5Nuo = BaziResult(wu5.yearPillar, wu5.monthPillar, wu5.dayPillar, wu5.hourPillar, LocalDateTime.of(1971, 7, 11, 13, 0))
+        val yWu5Nuo = YunBoCalculator.analyze(wu5Nuo, DaYunCalculator.compute(wu5Nuo, Gender.MALE), Gender.MALE)
+        val wu5NuoRenChen = yWu5Nuo.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1992-2001", wu5NuoRenChen.yearRange)
+        assertTrue("${wu5NuoRenChen.liuNianZhiNotes}", wu5NuoRenChen.liuNianZhiNotes.contains("1992壬申：流年支申与运支辰、命局日支子成三合水局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「申子辰三合绊」
+        assertTrue("${wu5NuoRenChen.liuNianDuiYunNotes}", wu5NuoRenChen.liuNianDuiYunNotes.contains("1992壬申：流年支申泄运支辰（运支辰生流年支申）"))
+        // 「不吉」「此年破财二万元」——运断吉凶之法未授，引擎不判
     }
 
     @Test
