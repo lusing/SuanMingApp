@@ -1186,6 +1186,8 @@ class YunBoAnLiTest {
             C("第十章四节一例五 乾", arrayOf("辛", "亥", "乙", "未", "庚", "子", "癸", "未"), M, 1971, 1971, "从弱格", "身弱", "辰巳"),
             C("第十章四节二例一 乾隆皇帝", arrayOf("辛", "卯", "丁", "酉", "庚", "午", "丙", "子"), M, 1711, 1711, "从官格", "身弱", "戌亥"),
             C("第十章四节二例二 绥凌薄某", arrayOf("丁", "卯", "癸", "卯", "壬", "午", "庚", "子"), M, 1987, 1987, "身弱用印比", "身弱", "申酉"),
+            // 第十章四节二例三 乾——「此命局为身旺格」而引擎作从强格·从比（财官皆无力、伤官有力），与师断不合
+            C("第十章四节二例三 乾", arrayOf("丁", "未", "戊", "申", "辛", "亥", "庚", "寅"), M, 1967, 1967, "身旺用财官伤（身旺格）", "身旺", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -2257,6 +2259,62 @@ class YunBoAnLiTest {
         )
         assertTrue("${baoMouRenYin.liuNianLaiYunNotes}", baoMouRenYin.liuNianLaiYunNotes.contains("2000庚辰：命局之干支来到流年上——流年干庚即命局时干庚、支辰不在命局"))
         // 「壬水离开」之谓——运干壬即日干壬：吉凶不判（「离开」之法未授）
+        // ── 第十章四节·二 八字的社会性 例3 乾 丁未 戊申 辛亥 庚寅——「（寅卯空）（身旺用财官伤）」；大运「丁未 丙午 乙巳 甲辰 癸卯」逆排，丁（阴年）
+        //   逆排为乾造（讲义标「乾」）：「月令申金看似二次被制，但被丁火生戊土戊土生申金，申金应然占50%，时干庚金帮身，此命局为身旺格。取财、官、伤为用。
+        //   局中戊土正印为母，局中寅木财星为父亲。丙午大运，丙火合绊辛金虽然为吉，但是日元辛金受伤不泄戊土印星对戊土印星来说却为凶，此运克母。
+        //   那种日元为静的被动作用是极端错误的。庚申流年，午火直接克申金不吉。申金受伤不泄戊土，制戊土唯一的用神也受伤。戊土正印无制此年丧母。
+        //   丙午大运，午火泄寅木财星父亦不吉。丁卯年，卯木合绊亥水大凶，寅木无生，此年丧父。」
+        val gan3 = chartOf(s("丁"), b("未"), s("戊"), b("申"), s("辛"), b("亥"), s("庚"), b("寅"), fromYear = 1967, toYear = 1967)
+        val dyGan3 = DaYunCalculator.compute(gan3, Gender.MALE)
+        val yGan3 = YunBoCalculator.analyze(gan3, dyGan3, Gender.MALE)
+        assertEquals("1967-08-15T03:00", gan3.birthDateTime.toString())
+        assertEquals("出生后 2 年 2 个月 7 天起运", dyGan3.qiYunText)
+        assertEquals(listOf("丁未运", "丙午运", "乙巳运", "甲辰运", "癸卯运"), yGan3.yuns.take(5).map { it.yunName })
+        // 「（寅卯空）」——时支寅空亡（3）；师于此例未言空亡
+        assertEquals("日柱辛亥属甲辰旬——旬空寅卯（局中时支寅空亡）", yGan3.xunKongNote)
+        assertEquals("时支寅空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）", yGan3.kongWangNotes[0])
+        // 「月令申金看似二次被制，但被丁火生戊土戊土生申金，申金应然占50%」——年支未克月支申（未戌藏火克金）、申生亥而泄；月干戊生同柱之月支申
+        //   （干生支则支得生——四节·二例2）——力度簿：受制一次、得生一次、泄一次；引擎以净受伤 0 论旺，师以「应然占50%」论旺——途异而结论同
+        val gan3Shen = yGan3.zhiLiDu.first { it.label == "月支申" }
+        assertEquals(1, gan3Shen.zhi)
+        assertEquals(1, gan3Shen.zeng)
+        assertEquals(1, gan3Shen.xie)
+        assertTrue("${gan3Shen.events}", gan3Shen.events.contains("月干戊土生月支申金（同柱干生支） → 得生"))
+        assertEquals("年支未土克月支申金·力小（异性相克力小）——未戌土之中藏火，克金", yGan3.zhiYong.first { it.pair == "年支未—月支申" }.text)
+        assertEquals("月干戊坐月支申——戊土生申金，申金当令旺，戊土被申金旺化", yGan3.huaNotes[1])
+        assertEquals("年干丁生月干戊——丁火生戊土，年干丁火被月干戊土化泄", yGan3.ganHuaNotes[0]) // 「丁火生戊土」
+        assertEquals("身旺", yGan3.wangShuai) // 「此命局为身旺格」
+        // 「时干庚金帮身」——时干庚（劫）与日干辛比和
+        assertEquals(listOf("辛庚比和（同属金，无生克合）"), yGan3.ganGuanXi[2].actions)
+        // 「取财、官、伤为用」——**格局与师断不合**：师断身旺格（扶抑），引擎作从强格·从比——生扶 3 字（月干戊、月支申、时干庚），财官皆无力
+        //   （年干丁生月干戊而被泄；时支寅空亡），食伤日支亥有力（得生二次：申生亥、辛生亥）——「食伤有力不碍从强」之基线与师断不合
+        //   （与「从强与伤食」旧问同：海伦例从强用伤食、七章例八同式断身旺格）；不另立特判
+        assertEquals("从强格·从比", yGan3.geJu)
+        // 「局中戊土正印为母，局中寅木财星为父亲」——月干戊（正印）、时支寅（正财）
+        assertTrue("${yGan3.yongShenNotes}", yGan3.yongShenNotes[2].contains("月干戊（正印）") && yGan3.yongShenNotes[1].contains("时支寅（正财）"))
+        // 「那种日元为静的被动作用是极端错误的」——第十章·一·三「日元也和其它干支一样作用」；本局日元辛金泄印星戊土（月干戊生日干辛，戊土被化泄）
+        assertEquals("月干戊生日干辛——戊土生辛金，月干戊土被日干辛金化泄", yGan3.ganHuaNotes[1])
+        // 丙午大运（1979–1988）：「丙火合绊辛金」——运干丙合命局日干辛；「午火直接克申金」——运支午克命局月支申；「午火泄寅木财星」——运支午合绊时支寅
+        val gan3BingWu = yGan3.yuns.single { it.yunName.startsWith("丙午") }
+        assertEquals("1979-1988", gan3BingWu.yearRange) // 庚申年（1980）、丁卯年（1987）皆在其中
+        assertTrue("${gan3BingWu.heNote}", gan3BingWu.heNote.startsWith("运干丙合命局日干辛（丙辛合化水）"))
+        assertTrue("${gan3BingWu.yunZhiShengKeNotes}", gan3BingWu.yunZhiShengKeNotes.contains("运支午克命局月支申·火克金"))
+        assertTrue("${gan3BingWu.yunZhiNotes}", gan3BingWu.yunZhiNotes.contains("运支午合命局时支寅（寅午合绊·生地半合·合化火）——午增力、寅减力"))
+        assertTrue("${gan3BingWu.yunGanNotes}", gan3BingWu.yunGanNotes.contains("运干丙生月干戊·力大（同性相生力大）"))
+        // 庚申年（1980）：「午火直接克申金不吉。申金受伤不泄戊土，制戊土唯一的用神也受伤。戊土正印无制此年丧母」——流年支申被运支午所克、
+        //   流年支申帮命局月支申、流年干庚泄月干戊；流年支申冲空亡之时支寅——填实
+        assertTrue("${gan3BingWu.liuNianDuiYunNotes}", gan3BingWu.liuNianDuiYunNotes.contains("1980庚申：流年支申被运支午所克·火克金"))
+        assertTrue("${gan3BingWu.liuNianZhiShengKeNotes}", gan3BingWu.liuNianZhiShengKeNotes.contains("1980庚申：流年支申帮命局月支申（同属金）"))
+        assertTrue("${gan3BingWu.liuNianGanNotes}", gan3BingWu.liuNianGanNotes.contains("1980庚申：流年干庚泄月干戊（月干戊生流年干庚）·力大（同性相生力大）"))
+        assertTrue("${gan3BingWu.liuNianLaiYunNotes}", gan3BingWu.liuNianLaiYunNotes.contains("1980庚申：命局之干支来到流年上——流年干庚即命局时干庚、支申即命局月支申"))
+        assertTrue("${gan3BingWu.tianShiNotes}", gan3BingWu.tianShiNotes.contains("1980庚申：流年支申冲命局时支寅（寅申相冲）——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        // 丁卯年（1987）：「卯木合绊亥水大凶，寅木无生，此年丧父」——流年支卯合命局日支亥（并成三合木局）、帮时支寅；其前一年丙寅（1986）流年支寅即
+        //   空亡之时支寅——填实
+        assertTrue("${gan3BingWu.liuNianZhiNotes}", gan3BingWu.liuNianZhiNotes.contains("1987丁卯：流年支卯合命局日支亥（亥卯合绊·生地半合·合化木）——卯增力、亥减力"))
+        assertTrue("${gan3BingWu.liuNianZhiNotes}", gan3BingWu.liuNianZhiNotes.contains("1987丁卯：流年支卯与命局年支未、日支亥成三合木局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）"))
+        assertTrue("${gan3BingWu.liuNianZhiShengKeNotes}", gan3BingWu.liuNianZhiShengKeNotes.contains("1987丁卯：流年支卯帮命局时支寅（同属木）"))
+        assertTrue("${gan3BingWu.tianShiNotes}", gan3BingWu.tianShiNotes.contains("1986丙寅：流年支寅即命局时支寅——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        // 「此运克母」「此年丧母」「此年丧父」——应事不判
     }
 
     @Test
