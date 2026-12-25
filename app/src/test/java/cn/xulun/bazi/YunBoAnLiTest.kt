@@ -1981,6 +1981,28 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 〔第十章四节·（十一）论格局高低 5「局中有忌神被制格局才高」之又例 民族英雄岳飞——同盘重出（2026-12-26 到）：「此命从强格。局中未土、己土为大忌，
+        //   卯木制未、甲制己大吉，己、未被制格局方成从强。从强用劫力大，局中无官必为官命。如果没有此未土、己土格局不会如此之高。」——较前出增「己土」于「大忌」、
+        //   「甲制己」「己、未被制格局方成从强」，「但是若无未、己二土格局不会如此之高」改作「如果没有此未土、己土格局不会如此之高」，不载大运吉凶诸句；
+        //   名作「民族英雄岳飞」，十神、四柱、大运同；身旺、从强格·从比同前——判法无改，核对数不另计〕
+        // 「局中未土、己土为大忌」——年支未、时干己皆正财；从强格之忌神为财、官（引擎以格局定用忌——此例与师合）
+        assertEquals("正财", tenGodOfBranch(yue.dayPillar.stem, yue.yearPillar.branch).chinese)
+        assertEquals("正财", tenGodOfStem(yue.dayPillar.stem, yue.hourPillar.stem).chinese)
+        assertEquals("用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）", yy.geJuNotes[1].substringBefore("；"))
+        assertEquals("财·官·伤（抑制日元）：年支未（正财）、时干己（正财）、时支巳（食神）", yy.yongShenNotes.first { it.startsWith("财·官·伤（抑制日元）") })
+        // 「卯木制未」——引擎曰合绊：卯未墓地半合、两方均减力，月支卯旺受伤力轻、年支未弱受伤力重（卯月土处死之地）；年支未受制一次
+        assertEquals("SI", yy.zhiLiDu.first { it.label == "年支未" }.state.name)
+        assertEquals(1, yy.zhiLiDu.first { it.label == "年支未" }.zhi)
+        assertEquals(listOf("年支未 减力", "月支卯 减力"), yy.zhiYong.first { it.pair == "年支未—月支卯" }.effects)
+        // 「甲制己」——日干—时干：甲己相合互绊，并列其克
+        assertEquals(listOf("甲己相合·合化土（一六之合）——命局相邻二干不以化论，相合为互绊", "甲克己·力小（异性相克力小）"), yy.ganGuanXi[2].actions)
+        // 「己、未被制格局方成从强」——财官皆无力——年支未、时干己 → 从强格·从比（「此命从强格」✓；「从强用劫力大」——引擎所从曰从比，另注时支巳「从强用伤食」）
+        assertTrue("${yy.geJuNotes}", yy.geJuNotes[0].contains("生扶4字（年干癸、月干乙、月支卯、日支子），财官皆无力——年支未、时干己；食伤时支巳泄身为用——从强用伤食——从强格·从比"))
+        // 「局中无官」
+        assertTrue("${yy.queShiNotes}", yy.queShiNotes.contains("局中无官杀（金）：无金克木（比劫：月干乙、月支卯）；无金泄土（财：年支未、时干己）；无金生水（印枭：年干癸、日支子）"))
+        // 大运十神「比 印 枭 官」
+        assertEquals(listOf("比肩", "正印", "偏印", "正官"), listOf("甲", "癸", "壬", "辛").map { c -> tenGodOfStem(yue.dayPillar.stem, s(c)).chinese })
+        // 「必为官命」「格局不会如此之高」——格局高低、应事之法，细则未授，不判
         // 第十章三节六例 绥凌孙某 己酉 庚午 甲子 丁卯（乾造，1969；第七章·四例1 重出）：大运「己巳 戊辰 丁卯 丙寅 乙丑」；
         //   「局中印比皆伤甲木日元只能顺其自然从弱。……戊辰大运，辰土生酉，酉增力泄己力大此运克父。辛未年，未土财星合绊
         //   月令午火不吉，午火受伤庚旺泄己有力丧父」
