@@ -807,7 +807,7 @@ object YunBoCalculator {
         val zhiLiDu = withTongZhu(YunBoDiZhi.ledger(bazi, zhiYong), bazi)
         val wuXing = wuXingPart(bazi, items, zhiLiDu)
         val ganGuanXi = ganGuanXiPart(bazi, byEl)
-        val yuns = daYun?.yuns?.map { yunPing(bazi, yinYang, it, byEl, zhiLiDu) } ?: emptyList()
+        val yuns = daYun?.yuns?.map { yunPing(bazi, yinYang, it, byEl, zhiLiDu, zhiYong, ganGuanXi) } ?: emptyList()
         val ws = wangShuaiOf(bazi, zhiYong, zhiLiDu)
         val gj = geJuNotes(bazi, zhiYong, zhiLiDu, ws.verdict, ws.riZhiJinShi)
         val genJiNote = genJiNoteOf(bazi)
@@ -1811,6 +1811,8 @@ object YunBoCalculator {
         yun: DaYun,
         byEl: Map<Element, YunBoWuXingItem>,
         zhiLiDu: List<YunBoZhiLiDu>,
+        zhiYong: List<YunBoZhiYong>,
+        ganGuanXi: List<YunBoGanGuanXi>,
     ): YunBoYun {
         val gan = yun.pillar.stem
         val zhi = yun.pillar.branch
@@ -1844,6 +1846,11 @@ object YunBoCalculator {
             val pre = "${ln.year}${ln.pillar.fullName}："
             suiZhiNotes(ln.pillar.branch, "流年支", bazi, liuNianZhiNotes.filter { it.startsWith(pre) && it.contains("命局") }, pre)
         }
+        // 第十章四节·五例3「力量的转换规律」：运岁之干支有为命局之干支者，其与命局他字之相互作用变为单向作用、力量加强
+        val zhuanHuan = zhuanHuanNotes(bazi, zhiYong, ganGuanXi, gan, zhi, "运干", "运支", "大运", "")
+        val liuNianZhuanHuan = yun.liuNian.flatMap { ln ->
+            zhuanHuanNotes(bazi, zhiYong, ganGuanXi, ln.pillar.stem, ln.pillar.branch, "流年干", "流年支", "流年", "${ln.year}${ln.pillar.fullName}：")
+        }
         return YunBoYun(
             yunName = "${yun.pillar.fullName}运",
             ageRange = "${yun.startAge}-${yun.endAge}岁",
@@ -1870,6 +1877,8 @@ object YunBoCalculator {
             yunZhiShengKeNotes = yunZhiShengKe.map { it + kongTail },
             yunKongNote = yunKongNote,
             tianShiNotes = tianShiNotes(bazi, if (yunKong) zhi else null, yun.liuNian),
+            zhuanHuanNotes = zhuanHuan,
+            liuNianZhuanHuanNotes = liuNianZhuanHuan,
             liuNianZhiShengKeNotes = liuNianZhiShengKe,
             yunGanNotes = suiGanNotes(gan, "运干", bazi),
             liuNianGanNotes = yun.liuNian.flatMap { ln ->
@@ -1894,6 +1903,56 @@ object YunBoCalculator {
                 zNotes + (ganDuiText(ln.pillar.stem, gan, "流年干", "运干")?.let { listOf(pre + it) } ?: emptyList())
             },
         )
+    }
+
+    /**
+     * 力量的转换规律（第十章四节·五例3 绥凌管某「申巳作用与庚乙作用都是从命局中的相互作用变成单向作用时力量会加强。我把这种方法叫
+     * 力量的转换规律」）：运岁之干、支有为命局之干支者（命局之干支来到大运流年上——第十章三节四），其与命局他字之**相互作用**
+     * （干之相合互绊、相冲；支之合绊、相冲、互刑——两方俱损）变为**单向作用**（命局不回头作用大运流年——第十章二节·三）：来到者单向
+     * 作用于对方，力量加强。例：戊申大运「申金离开吉，与巳火的相互作用变成申金只能制约巳火的作用关系」、庚辰年「庚金合绊乙木」。
+     * 只列事实与师语，吉凶不判。
+     */
+    private fun zhuanHuanNotes(
+        bazi: BaziResult,
+        zhiYong: List<YunBoZhiYong>,
+        ganGuanXi: List<YunBoGanGuanXi>,
+        gan: HeavenlyStem,
+        zhi: EarthlyBranch,
+        ganWhat: String,
+        zhiWhat: String,
+        where: String,
+        prefix: String = "",
+    ): List<String> {
+        val out = mutableListOf<String>()
+        val tail = "——由相互作用变单向作用，力量加强（力量的转换规律——第十章四节·五例3）"
+        // 干：命局中与来到者同字之干，及其与邻干之相合（互绊）、相冲
+        bazi.stems.indices.filter { bazi.stems[it] == gan }.forEach { j ->
+            ganGuanXi.forEach { g ->
+                val ab = g.label.split("—")
+                if (ab.size != 2 || ab.none { it == PillarStemLabels[j] }) return@forEach
+                val k = PillarStemLabels.indexOf(ab.first { it != PillarStemLabels[j] })
+                val self = PillarStemLabels[j] + gan.chinese
+                val other = PillarStemLabels[k] + bazi.stems[k].chinese
+                g.actions.filter { it.contains("相合") || it.contains("相冲") }.forEach { act ->
+                    out += "$prefix${ganWhat}${gan.chinese}即命局${self}：命局中${self}与${other}${act.substringBefore("——")}（相互）——${ganWhat}${gan.chinese}来到${where}上，" +
+                        "命局不回头作用${where}（第十章·二·三）：${ganWhat}${gan.chinese}单向作用于${other}$tail"
+                }
+            }
+        }
+        // 支：命局中与来到者同字之支，及其与他支之合绊、相冲、互刑（两方俱损）
+        bazi.branches.indices.filter { bazi.branches[it] == zhi }.forEach { j ->
+            val me = PillarBranchLabels[j] + zhi.chinese
+            zhiYong.forEach { z ->
+                if (!(z.text.contains("合绊") || z.text.contains("相冲") || z.text.contains("互刑"))) return@forEach
+                val ab = z.pair.split("—")
+                if (ab.size != 2 || ab.none { it == me }) return@forEach
+                val k = PillarBranchLabels.indexOf(ab.first { it != me }.let { l -> l.substring(0, 2) })
+                val other = PillarBranchLabels[k] + bazi.branches[k].chinese
+                out += "$prefix${zhiWhat}${zhi.chinese}即命局${me}：命局中${me}与${other}${z.text.substringBefore("——")}（相互）——${zhiWhat}${zhi.chinese}来到${where}上，" +
+                    "命局不回头作用${where}（第十章·二·三）：${zhiWhat}${zhi.chinese}单向作用于${other}$tail"
+            }
+        }
+        return out
     }
 
     /** 「命局中的天干地支来到这个大运流年上」——运岁之干支有与命局相同者，述其所同之位（第十章三节四）；皆不同则 null */

@@ -2436,4 +2436,46 @@ class YunBoCalculatorTest {
         // 第十章四节一例2 绥凌医院张某（丙午 丁酉 庚寅 甲申）：令酉二次受伤，无贴日干之印比（月干丁官、时干甲财）——仍以弱论（与师断「偏旺」不合，待师示）
         assertEquals("身弱", YunBoCalculator.analyze(chart("丙午", "丁酉", "庚寅", "甲申"), null).wangShuai)
     }
+
+    @Test
+    fun `第十章四节五例3 力量的转换规律 命局中相互作用之干支其一来到大运流年上 则由相互变单向 力量加强`() {
+        // 绥凌管某 壬子 乙巳 庚申 甲申（第十章三节二例 同盘重出）：「戊申大运，申金离开吉，与巳火的相互作用变成申金只能制约巳火的作用关系
+        //   （命局不回头作用大运流年）」「庚辰年，庚金合绊乙木……其中申巳作用与庚乙作用都是从命局中的相互作用变成单向作用时力量会加强。
+        //   我把这种方法叫力量的转换规律」——运岁之干、支有为命局之干支者（来到大运流年上），其与命局他字之相互作用（干之相合互绊、相冲；
+        //   支之合绊、相冲、互刑——两方俱损）变为单向作用，力量加强；只列事实，吉凶不判
+        val y = YunBoCalculator.analyze(chart("壬子", "乙巳", "庚申", "甲申"), daYunAt("戊申", 1994)).yuns.single()
+        val tail = "——由相互作用变单向作用，力量加强（力量的转换规律——第十章四节·五例3）"
+        assertEquals(
+            listOf(
+                "运支申即命局日支申：命局中日支申与月支巳巳申合绊（六合·合化水）（相互）——运支申来到大运上，命局不回头作用大运（第十章·二·三）：" +
+                    "运支申单向作用于月支巳$tail",
+            ),
+            y.zhuanHuanNotes,
+        )
+        assertEquals(
+            listOf(
+                "2000庚辰：流年干庚即命局日干庚：命局中日干庚与月干乙乙庚相合·合化金（二七之合）（相互）——流年干庚来到流年上，命局不回头作用流年（第十章·二·三）：" +
+                    "流年干庚单向作用于月干乙$tail",
+                "2000庚辰：流年干庚即命局日干庚：命局中日干庚与时干甲甲庚相冲（相互）——流年干庚来到流年上，命局不回头作用流年（第十章·二·三）：" +
+                    "流年干庚单向作用于时干甲$tail",
+            ),
+            y.liuNianZhuanHuanNotes.filter { it.startsWith("2000庚辰：") },
+        )
+        // 同运馀年亦有之：1994甲戌——流年干甲即时干甲（甲庚相冲）；1995乙亥——流年干乙即月干乙（乙庚相合）
+        assertTrue("${y.liuNianZhuanHuanNotes}", y.liuNianZhuanHuanNotes.any { it.startsWith("1994甲戌：流年干甲即命局时干甲：命局中时干甲与日干庚甲庚相冲（相互）") })
+        assertTrue("${y.liuNianZhuanHuanNotes}", y.liuNianZhuanHuanNotes.any { it.startsWith("1995乙亥：流年干乙即命局月干乙：命局中月干乙与日干庚乙庚相合·合化金（二七之合）（相互）") })
+        // 支之相冲：乙卯 乙酉 庚辰 戊寅，己卯运——运支卯即命局年支卯，命局中年支卯与月支酉卯酉相冲（相互）
+        assertEquals(
+            listOf(
+                "运支卯即命局年支卯：命局中年支卯与月支酉卯酉相冲（相互）——运支卯来到大运上，命局不回头作用大运（第十章·二·三）：" +
+                    "运支卯单向作用于月支酉$tail",
+            ),
+            YunBoCalculator.analyze(chart("乙卯", "乙酉", "庚辰", "戊寅"), daYunAt("己卯", 1986)).yuns.single().zhuanHuanNotes,
+        )
+        // 不列者：运干、运支皆不为命局之干支（丙午运）；来者与他字在命局中但为相生、相克而非相互作用者——
+        //   己卯 癸酉 甲寅 戊辰，戊辰运（运干戊即时干戊、运支辰即时支辰）：时干戊与日干甲但相克，时支辰与日支寅但相克
+        assertTrue(YunBoCalculator.analyze(chart("壬子", "乙巳", "庚申", "甲申"), daYunAt("丙午", 1984)).yuns.single().zhuanHuanNotes.isEmpty())
+        val y2 = YunBoCalculator.analyze(chart("己卯", "癸酉", "甲寅", "戊辰"), daYunAt("戊辰", 1981)).yuns.single()
+        assertTrue("${y2.zhuanHuanNotes}", y2.zhuanHuanNotes.isEmpty())
+    }
 }

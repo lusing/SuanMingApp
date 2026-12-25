@@ -429,6 +429,13 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         y.liuNianLaiYunNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = YunBoLilac, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                         }
+                        // 力量的转换规律（第十章四节·五例3：命局中相互作用之干支，其一来到大运流年上——由相互变单向、力量加强；吉凶不判）
+                        y.zhuanHuanNotes.forEach { note ->
+                            Text(text = "力量的转换：$note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(top = 3.dp))
+                        }
+                        y.liuNianZhuanHuanNotes.forEach { note ->
+                            Text(text = "力量的转换：$note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                        }
                         // 流年干支与大运干支之间之作用（运与年之间——第十章三节七）
                         y.liuNianDuiYunNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
