@@ -1219,6 +1219,8 @@ class YunBoAnLiTest {
             C("第十章四节九例1 书中命例", arrayOf("辛", "亥", "庚", "寅", "丙", "戌", "辛", "卯"), F, 1971, 1971, "身旺格（文曰：丙火日元从旺格）", "身旺", "午未"),
             // 第十章四节九例2 书中例坤 丙戌 丁酉 庚戌 壬午——「此命从弱」：月令酉三次受制（年支戌克、日支戌克、月干丁克），戌不生金——从弱格·从官杀（合）
             C("第十章四节九例2 书中例坤", arrayOf("丙", "戌", "丁", "酉", "庚", "戌", "壬", "午"), F, 1946, 1946, "此命从弱", "身弱", "寅卯"),
+            // 第十章四节九例3 周某 癸卯 甲子 丁酉 辛丑——「此命身弱用印」：月干甲贴日干、坐下有根、无伤——身弱格（扶抑）（合；讲义未标乾坤，暂以乾造锚之）
+            C("第十章四节九例3 周某", arrayOf("癸", "卯", "甲", "子", "丁", "酉", "辛", "丑"), M, 1963, 1964, "身弱格（身弱用印）", "身弱", "辰巳"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1465,6 +1467,17 @@ class YunBoAnLiTest {
         ) // 「卯合绊戌」
         assertEquals("2006丙戌：流年干丙冲命局时干壬：丙壬相冲——相冲双方均减力，旺者减力小，弱者减力大（壬之水力弱，减力大）", xinMao92.liuNianNotes.single { it.startsWith("2006丙戌：") })
         // 「子有官灾」「夫亡」「戌土为胃卯为肝」「死于丙戌年巳月」——变通规律之取象、应事与流月，不判
+        // 第十章四节·九例3 周某 癸卯 甲子 丁酉 辛丑（1963-12-20 丑时；讲义未标乾坤、未列大运，暂以乾造锚之）：「此命身弱用印。局中酉金偏财为父，子水泄酉金
+        //   起了好作用，父有些能力，子水为酉金的伤官，伤官代表口才有关的职业。实际上父为教师。从酉金的角度去分析六亲即为变通之法」——旺衰、格局皆合；取象不判
+        val zhou93 = chartOf(s("癸"), b("卯"), s("甲"), b("子"), s("丁"), b("酉"), s("辛"), b("丑"), fromYear = 1963, toYear = 1964)
+        val yZhou93 = YunBoCalculator.analyze(zhou93, DaYunCalculator.compute(zhou93, Gender.MALE), Gender.MALE)
+        assertEquals("1963-12-20T01:00", zhou93.birthDateTime.toString())
+        assertEquals("日柱丁酉属甲午旬——旬空辰巳", yZhou93.xunKongNote) // 「（辰巳空）」
+        assertEquals("身弱", yZhou93.wangShuai) // 「此命身弱用印」
+        assertEquals("身弱格（扶抑）", yZhou93.geJu)
+        assertTrue(yZhou93.geJuNotes[0], yZhou93.geJuNotes[0].contains("年支卯（生扶、无伤）、月干甲（贴日干、坐下有根、无伤——有力）")) // 「用印」
+        assertEquals("日支酉金生月支子水·力小（异性相生力小）", yZhou93.zhiYong.first { it.pair == "月支子—日支酉" }.text) // 「子水泄酉金」
+        // 「酉金偏财为父」「子水为酉金的伤官，伤官代表口才有关的职业……父为教师」——变通规律之取象，不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
