@@ -1223,6 +1223,8 @@ class YunBoAnLiTest {
             C("第十章四节九例3 周某", arrayOf("癸", "卯", "甲", "子", "丁", "酉", "辛", "丑"), M, 1963, 1964, "身弱格（身弱用印）", "身弱", "辰巳"),
             // 第十章四节九例4 风尘女子 庚午 戊子 戊辰 乙卯——「此命从弱格易判」而引擎以身旺论（月令子三次受制——不足以制身、日元反旺之基线），旺衰、格局皆与师断不合
             C("第十章四节九例4 风尘女子", arrayOf("庚", "午", "戊", "子", "戊", "辰", "乙", "卯"), F, 1990, 1991, "从弱格", "身旺", "戌亥"),
+            // 第十章四节十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳——「此命从官格」：局中无有力之生扶（年干己不贴日干），官杀二字、食伤二字并称——从弱格（合）
+            C("第十章四节十一例 泰字市冷藏厂张某", arrayOf("己", "亥", "甲", "戌", "辛", "巳", "癸", "巳"), M, 1959, 1959, "从官格", "身弱", "申酉"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1535,6 +1537,37 @@ class YunBoAnLiTest {
         assertTrue("${renZi10.liuNianZhiNotes}", renZi10.liuNianZhiNotes.contains("2002壬午：流年支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤")) // 「又被午冲」
         assertEquals(listOf("2002壬午：流年干壬帮年干壬（同属水）", "2002壬午：流年干壬生时干甲·力大（同性相生力大）"), renZi10.liuNianGanNotes.filter { it.startsWith("2002壬午：") }) // 「二壬水用神到位」
         // 「用神到位有时应吉有时应凶」「出官灾」——运断吉凶，不判；总说（「大运流年根本就不分虚实」「流年与命局作用必须以大运为前提」）——通则，不落
+        // 第十章四节·十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳（1959-10-26 巳时；逆排，己阴年生男；《八字预测真踪》90 页从官格例）：「此命从官格，书中讲：
+        //   本命为从官格，日干越弱越好。时上癸水在局中泄日干，为大吉，癸水在局中不克官星，辛未大运癸酉年时，命局中癸水泄日干的大吉组合，在年运出现，应必大吉，
+        //   为官者升官自为吉事。……局中巳火官星为用，在局中受癸水克制不吉，……只有癸水变弱时巳火才能发挥作用而升官。辛未大运，辛金离开命局生癸力减，……
+        //   遇癸酉流年，癸离开巳变旺升迁。（升官必须与官有关。）」——旺衰、格局皆合；运岁之条皆有；社会规律 2～4 自本节落地
+        val zhangBS = chartOf(s("己"), b("亥"), s("甲"), b("戌"), s("辛"), b("巳"), s("癸"), b("巳"), fromYear = 1959, toYear = 1959)
+        val yZhangBS = YunBoCalculator.analyze(zhangBS, DaYunCalculator.compute(zhangBS, Gender.MALE), Gender.MALE)
+        assertEquals("1959-10-26T09:00", zhangBS.birthDateTime.toString())
+        assertEquals(listOf("癸酉运", "壬申运", "辛未运", "庚午运", "己巳运"), yZhangBS.yuns.take(5).map { it.yunName })
+        assertEquals("日柱辛巳属甲戌旬——旬空申酉", yZhangBS.xunKongNote)
+        assertEquals("身弱", yZhangBS.wangShuai) // 「从官格」
+        assertEquals("从弱格·从官杀、从食伤（从儿）", yZhangBS.geJu) // 师「从官格」——官杀二字、食伤二字并称
+        assertEquals("日干辛生时干癸——辛金生癸水，日干辛金被时干癸水化泄", yZhangBS.ganHuaNotes[0]) // 「时上癸水在局中泄日干」
+        assertTrue("${yZhangBS.tongZhuNotes}", yZhangBS.tongZhuNotes.contains("时干癸水克时支巳火·力大（同性）——天干作用地支，时支巳减力")) // 「巳火官星……在局中受癸水克制」
+        assertEquals(1, yZhangBS.zhiLiDu.first { it.label == "时支巳" }.zhi)
+        val xinWeiBS = yZhangBS.yuns.single { it.yunName.startsWith("辛未") }
+        assertEquals("1985-1994", xinWeiBS.yearRange) // 癸酉年（1993）在其中
+        assertTrue(xinWeiBS.laiYunNote, xinWeiBS.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干辛即命局日干辛、支未不在命局")) // 「辛金离开命局」
+        assertTrue("${xinWeiBS.yunGanNotes}", xinWeiBS.yunGanNotes.contains("运干辛生时干癸·力大（同性相生力大）")) // 「生癸」——师曰「力减」（社会规律 3）
+        val sheHuiTail = "——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"
+        assertEquals(listOf("运干辛即命局日干辛：局中为坐下日支巳所克、克月干甲、泄于时干癸、季令处相之地$sheHuiTail"), xinWeiBS.sheHuiNotes)
+        assertTrue("${xinWeiBS.liuNianLaiYunNotes}", xinWeiBS.liuNianLaiYunNotes.contains("1993癸酉：命局之干支来到流年上——流年干癸即命局时干癸、支酉不在命局")) // 「癸离开巳」
+        assertTrue("${xinWeiBS.liuNianSheHuiNotes}", xinWeiBS.liuNianSheHuiNotes.contains("1993癸酉：流年干癸即命局时干癸：局中克坐下时支巳、得日干辛之生、季令处死之地$sheHuiTail"))
+        assertTrue("${xinWeiBS.liuNianGanNotes}", xinWeiBS.liuNianGanNotes.contains("1993癸酉：流年干癸泄日干辛（日干辛生流年干癸）·力大（同性相生力大）")) // 「癸水泄日干的大吉组合，在年运出现」
+        assertEquals(
+            listOf(
+                "1993癸酉：流年支酉合命局日支巳（巳酉合绊·生地半合·合化金）——两方均减力",
+                "1993癸酉：流年支酉合命局时支巳（巳酉合绊·生地半合·合化金）——两方均减力",
+            ),
+            xinWeiBS.liuNianZhiNotes.filter { it.startsWith("1993癸酉：") },
+        )
+        // 「升官」「升迁」——运断吉凶（社会规律 5：大运把命局中用忌神变旺变弱而应事），不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
