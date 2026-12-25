@@ -1247,6 +1247,10 @@ class YunBoAnLiTest {
             // 第十章四节十一·论格局高低 8 之又例二 坤 癸亥 甲子 丙寅 己丑——「此命局身弱」「（身弱格）」：印旺化官为用；癸亥年子月之丙寅日见于 1864、1923——
             //   据「高中毕业为人打工」取 1923（生年待师核）：月干甲、日支寅为有力之印——身弱格（扶抑）（合）
             C("第十章四节十一·论格局高低 8 之又例二 坤", arrayOf("癸", "亥", "甲", "子", "丙", "寅", "己", "丑"), F, 1923, 1924, "身弱格", "身弱", "戌亥"),
+            // 第十章四节十一·论格局高低 9 之例 李嘉诚先生命造 戊辰 戊午 甲申 甲子——「甲木日元生于辰年弱，幸好时支子水化日支申金生甲木为用，
+            //   属身弱用印比」「（身弱格）」：月令午空亡以年支辰为令；时干甲、时支子为有力之生扶——身弱格（扶抑）（合；讲义未附生辰，戊辰年午月之甲申日
+            //   见于 1868-06-27、1928-06-13，据「造就一代富翁」取 1928——生年待师核）
+            C("第十章四节十一·论格局高低 9 之例 李嘉诚", arrayOf("戊", "辰", "戊", "午", "甲", "申", "甲", "子"), M, 1928, 1928, "身弱格", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3601,6 +3605,55 @@ class YunBoAnLiTest {
             println("[云博第十章四节十一·论格局高低 8 之又例二 坤] ${yinWang.birthDateTime} ${yinWang.fullBazi}｜云博：${yYinWang.wangShuai}｜${yYinWang.geJu}｜${yYinWang.xunKongNote}")
             println(
                 "[云博第十章四节十一·论格局高低 8 之又例二 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十一）论格局高低 9「忌神贴身受制，格局未必低。」之例 李嘉诚先生命造 戊辰 戊午 甲申 甲子——**新盘**（选自《算命一百法》；讲义未附生辰；戊辰年午月之甲申日
+        //   见于 1868-06-27、1928-06-13，据「造就一代富翁」取 1928——生年待师核；顺排，戊阳年生男）：「月令午空以年支辰土为令，甲木日元生于辰年弱，幸好时支子水化日支申金
+        //   生甲木为用，属身弱用印比。局中偏财旺被制必富，杀旺被化事业必大。运行一路生助旺水之运造就一代富翁，闻名天下。」——「格局高低还有更高的层次，
+        //   云博将保留在弟子班及弟子函授班中，聪明的易友在实践中一定能悟出。」
+        val liJiaCheng = chartOf(s("戊"), b("辰"), s("戊"), b("午"), s("甲"), b("申"), s("甲"), b("子"), fromYear = 1928, toYear = 1928)
+        val yLiJiaCheng = YunBoCalculator.analyze(liJiaCheng, DaYunCalculator.compute(liJiaCheng, Gender.MALE), Gender.MALE)
+        assertEquals("1928-06-13T00:00", liJiaCheng.birthDateTime.toString()) // 子时
+        assertEquals(listOf("己未运", "庚申运", "辛酉运", "壬戌运", "癸亥运", "甲子运", "乙丑运", "丙寅运"), yLiJiaCheng.yuns.take(8).map { it.yunName }) // 顺排——戊（阳年）生男
+        assertEquals("日柱甲申属甲申旬——旬空午未（局中月支午空亡）——月令午空亡，以年支辰为令", yLiJiaCheng.xunKongNote) // 「（午未空）」「月令午空以年支辰土为令」
+        assertEquals("身弱", yLiJiaCheng.wangShuai) // 「甲木日元生于辰年弱」
+        assertEquals("身弱格（扶抑）", yLiJiaCheng.geJu) // 「（身弱格）」「属身弱用印比」
+        assertEquals("偏财", tenGodOfStem(liJiaCheng.dayPillar.stem, liJiaCheng.yearPillar.stem).chinese) // 「才」
+        assertEquals("偏财", tenGodOfStem(liJiaCheng.dayPillar.stem, liJiaCheng.monthPillar.stem).chinese) // 「才」
+        assertEquals("比肩", tenGodOfStem(liJiaCheng.dayPillar.stem, liJiaCheng.hourPillar.stem).chinese) // 「比」
+        assertEquals("七杀", tenGodOfBranch(liJiaCheng.dayPillar.stem, liJiaCheng.dayPillar.branch).chinese) // 「杀旺被化」之日支申
+        assertEquals("正印", tenGodOfBranch(liJiaCheng.dayPillar.stem, liJiaCheng.hourPillar.branch).chinese) // 「时支子水」
+        // 「幸好时支子水化日支申金生甲木为用」——申子合绊（申减力、子增力）；时支子生时干甲；用神之列时干甲、时支子
+        assertTrue(
+            "${yLiJiaCheng.zhiYong}",
+            yLiJiaCheng.zhiYong.any { it.pair == "日支申—时支子" && it.text.startsWith("申子合绊（生地半合·合化水）——日支申减力、时支子增力") },
+        )
+        assertEquals(listOf("月支午生月干戊——午火生戊土，月支午火被月干戊土化泄", "时支子生时干甲——子水生甲木，时支子水被时干甲木化泄"), yLiJiaCheng.huaNotes)
+        assertTrue("${yLiJiaCheng.yongShenNotes}", yLiJiaCheng.yongShenNotes.contains("印枭·比劫（扶持日元）：时干甲（比肩）、时支子（正印）"))
+        assertTrue(
+            "${yLiJiaCheng.geJuNotes}",
+            yLiJiaCheng.geJuNotes[0].endsWith("日元弱而犹有力之生扶——时干甲（贴日干、坐下有根、无伤——有力）、时支子（生扶、无伤）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        // 「局中偏财旺被制」——偏财三字（年干戊、年支辰、月干戊）；月干戊贴日干，为日干甲所克（同性力大）——忌神（财）贴身受制
+        assertTrue("${yLiJiaCheng.bingYaoNote}", yLiJiaCheng.bingYaoNote.contains("财3字（年干戊、年支辰、月干戊）"))
+        assertTrue("${yLiJiaCheng.ganGuanXi}", yLiJiaCheng.ganGuanXi.any { it.pair == "戊（月干）—甲（日干）" && "甲克戊·力大（同性相克力大）" in it.actions })
+        assertEquals(WangXiang.WANG, yLiJiaCheng.zhiLiDu.first().state) // 年支辰为令
+        assertEquals(0, yLiJiaCheng.zhiLiDu.first().zhi) // 年支辰不受制
+        // 「杀旺被化」——日支申七杀坐下，与时支子申子合绊（受制一次）；日支申季令处相之地
+        assertEquals(1, yLiJiaCheng.zhiLiDu.first { it.label == "日支申" }.zhi)
+        assertEquals(WangXiang.XIANG, yLiJiaCheng.zhiLiDu.first { it.label == "日支申" }.state)
+        // 「运行一路生助旺水之运」——庚申、辛酉（金生水）、壬戌、癸亥、甲子（水）之运干（运断吉凶不判）
+        assertEquals(listOf("运干庚", "运干辛", "运干壬", "运干癸", "运干甲"), yLiJiaCheng.yuns.drop(1).take(5).map { it.ganZhiNote.take(3) })
+        // 「忌神贴身受制，格局未必低」「必富」「事业必大」「一代富翁，闻名天下」「更高的层次」——格局高低、应事与运断之法，细则未授，不判
+        run {
+            val old = YongShenCalculator.analyze(liJiaCheng)
+            val strength = StrengthEngine.analyze(liJiaCheng)
+            val teShu = TeShuGeJuCalculator.analyze(liJiaCheng)
+            val jb = JinBiaoCalculator.analyze(liJiaCheng, null, Gender.MALE)
+            println("[云博第十章四节十一·论格局高低 9 之例 李嘉诚] ${liJiaCheng.birthDateTime} ${liJiaCheng.fullBazi}｜云博：${yLiJiaCheng.wangShuai}｜${yLiJiaCheng.geJu}｜${yLiJiaCheng.xunKongNote}")
+            println(
+                "[云博第十章四节十一·论格局高低 9 之例 李嘉诚·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
