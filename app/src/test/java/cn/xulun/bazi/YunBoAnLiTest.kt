@@ -3457,6 +3457,38 @@ class YunBoAnLiTest {
         // 「寅启作用大为官必大」「此命为高官」「相当于现代的总理」——格局高低之应事，不判；毛泽东八字讲义未附
         // 〔讲义重出本条（2026-12-25）：题去「，如毛泽东八字」，末句作「（这是《滴天髓》上记载的刘中堂的命造）」——括号已闭、
         //   去「相当于现代的总理」；四柱、括注、断语馀文同——判法无改〕
+        // （十一）论格局高低 6「局中伤、食为用力大或为忌旺被制重的格局高，如蒋介石，康熙，冯玉祥等」之例 冯玉祥命造 壬午 庚戌 己酉 庚午——
+        //   **第六章·8 之例 同盘重出**（核对数不另计）：「局中伤食被制已经担不起命局用神之力，己土日元必从旺。从旺用印比，伤被制，局中无官必为官命，
+        //   局中伤旺被制吉格局必高。有的书中认为冯玉祥的命局为身旺用伤是不对的。」——较前出：名去「例：」，首段同，次段「旺伤被制」作「伤被制」、
+        //   增「局中伤旺被制吉格局必高」，「为身旺用伤是不对的」后「如果是身旺用伤……有边缘性」诸句不载；身旺、从强格·从比同前；
+        //   **注修一处**：原注「食伤日支酉泄身为用——从强用伤食」与师「从旺用印比，伤被制」相抵，改注「食伤日支酉（二次受制）——已担不起用神之力，
+        //   不以伤食为用」（规则测试见 YunBoCalculatorTest「第十章四节十一之六」）
+        val fengYuXiang = chartOf(s("壬"), b("午"), s("庚"), b("戌"), s("己"), b("酉"), s("庚"), b("午"), fromYear = 1882, toYear = 1882)
+        val yFengYuXiang = YunBoCalculator.analyze(fengYuXiang, null, Gender.MALE)
+        assertEquals("1882-11-06T11:00", fengYuXiang.birthDateTime.toString()) // 午时——与史实（1882 年 11 月 6 日）合
+        assertEquals("日柱己酉属甲辰旬——旬空寅卯", yFengYuXiang.xunKongNote) // 「（寅卯空）」——局中无空亡之支
+        assertTrue("${yFengYuXiang.kongWangNotes}", yFengYuXiang.kongWangNotes.isEmpty())
+        assertEquals("身旺", yFengYuXiang.wangShuai) // 「己土日元必从旺」
+        assertEquals("从强格·从比", yFengYuXiang.geJu) // 「（从旺格）」
+        assertEquals("正财", tenGodOfStem(fengYuXiang.dayPillar.stem, fengYuXiang.yearPillar.stem).chinese) // 「才」
+        assertEquals("伤官", tenGodOfStem(fengYuXiang.dayPillar.stem, fengYuXiang.monthPillar.stem).chinese) // 「伤」
+        assertEquals("伤官", tenGodOfStem(fengYuXiang.dayPillar.stem, fengYuXiang.hourPillar.stem).chinese) // 「伤」
+        assertEquals("食神", tenGodOfBranch(fengYuXiang.dayPillar.stem, fengYuXiang.dayPillar.branch).chinese)
+        // 「局中伤食被制」——伤食三字皆受制：月干庚（月支戌克之，同柱）、日支酉（月支戌克、时支午克——二次受制）、时干庚（时支午克之，同柱）
+        assertTrue("${yFengYuXiang.tongZhuNotes}", yFengYuXiang.tongZhuNotes.contains("月支戌克月干庚——未戌土之中藏火，克金·力大（同性）"))
+        assertTrue("${yFengYuXiang.tongZhuNotes}", yFengYuXiang.tongZhuNotes.contains("时支午火克时干庚金·力大（同性）——地支作用天干，时干庚减力"))
+        assertEquals("月支戌土克日支酉金·力小（异性相克力小）——未戌土之中藏火，克金", yFengYuXiang.zhiYong.first { it.pair == "月支戌—日支酉" }.text)
+        assertEquals("时支午火克日支酉金·力小（异性相克力小）", yFengYuXiang.zhiYong.first { it.pair == "时支午—日支酉" }.text)
+        assertEquals("二次受制", yFengYuXiang.zhiLiDu.first { it.label == "日支酉" }.zhiZhi)
+        // 「从旺用印比」——生扶三字（年支午、月支戌、时支午）；注不曰「从强用伤食」
+        assertTrue("${yFengYuXiang.geJuNotes}", yFengYuXiang.geJuNotes[0].contains("生扶3字（年支午、月支戌、时支午），财官皆无力——年干壬；食伤日支酉（二次受制）——已担不起用神之力，不以伤食为用"))
+        assertTrue("${yFengYuXiang.geJuNotes}", !yFengYuXiang.geJuNotes[0].contains("从强用伤食"))
+        assertEquals("用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）", yFengYuXiang.geJuNotes[1].substringBefore("；"))
+        // 「局中伤旺被制吉」——从旺格伤食泄身为忌：用忌之列
+        assertEquals("财·官·伤（抑制日元）：年干壬（正财）、月干庚（伤官）、日支酉（食神）、时干庚（伤官）", yFengYuXiang.yongShenNotes.first { it.startsWith("财·官·伤（抑制日元）") })
+        // 「局中无官」
+        assertTrue("${yFengYuXiang.queShiNotes}", yFengYuXiang.queShiNotes.contains("局中无官杀（木）：无木克土（比劫：月支戌）；无木泄水（财：年干壬）；无木生火（印枭：年支午、时支午）"))
+        // 「必为官命」「格局必高」——格局高低、应事之法，细则未授，不判；蒋介石（第二节例二之盘已录）、康熙（讲义未附）——本条未重出其断
     }
 
     @Test
