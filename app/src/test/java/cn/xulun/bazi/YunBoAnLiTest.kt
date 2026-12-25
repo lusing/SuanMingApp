@@ -3415,6 +3415,8 @@ class YunBoAnLiTest {
         assertEquals(0, yLiuZT.zhiLiDu.first { it.label == "月支寅" }.zhi)
         assertEquals("WANG", yLiuZT.zhiLiDu.first { it.label == "月支寅" }.state.name)
         // 「寅启作用大为官必大」「此命为高官」「相当于现代的总理」——格局高低之应事，不判；毛泽东八字讲义未附
+        // 〔讲义重出本条（2026-12-25）：题去「，如毛泽东八字」，末句作「（这是《滴天髓》上记载的刘中堂的命造）」——括号已闭、
+        //   去「相当于现代的总理」；四柱、括注、断语馀文同——判法无改〕
     }
 
     @Test
