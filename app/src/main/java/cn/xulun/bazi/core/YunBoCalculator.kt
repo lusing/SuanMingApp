@@ -633,11 +633,24 @@ object YunBoCalculator {
                     "从官格主贵，尤其局中官杀逢生时主大贵；最喜财星生官杀，必主富贵双全；食伤制官杀而支中再现，必为凶。"
                 else -> "从食伤者主智；食伤在局中具有两重以上功能时，主名声远大；官杀为喜用神，无财为美。"
             }
+            // 【明文】用神之旺有其度（二）——第十章四节·（十一）论格局高低 8 之例 坤 丁巳 乙巳 庚午 丙戌「此命从官格……局中官过旺反而无官（物极必反），
+            // 局中无印泄官反而不吉」：从官杀而官杀之五行当令、满亢乘之数（KANG_CHENG_MIN_COUNT）、局中无印来泄（空亡者不计）者，缀一条——
+            // 只列事实，格局高低不判；从财、从儿未有其例，不缀
+            val guanEl = Element.entries.first { it.controls == dayEl }
+            val guanN = bazi.pillars.sumOf { p -> (if (p.stem.element == guanEl) 1 else 0) + (if (p.branch.element == guanEl) 1 else 0) }
+            val guanWangJi = top.size == 1 && top[0].first == YunBoShiShenLei.GUAN_SHA && lingBranch.element == guanEl &&
+                guanN >= KANG_CHENG_MIN_COUNT && zi.none { it.lei == YunBoShiShenLei.YIN_XIAO && !it.kong }
             return "从弱格·$sub" to listOf(
                 "${head}本局：日元弱而无有力之生扶" + (if (wuLi.isNotEmpty()) "——$wuLi" else "——局中无印比之字") +
                     "；克泄耗：$desc——从其旺者：从弱格·$sub。",
                 "用神为财、官、伤，忌神为印枭、比劫（上方扶抑之读反之，以从格为准）；无论从官、从财、从儿皆以身弱为佳，以身旺运为忌——" +
-                    "凡行身旺运不吉或应凶。" + quXiang,
+                    "凡行身旺运不吉或应凶。" + quXiang +
+                    (if (guanWangJi) {
+                        "惟官杀之${guanEl.chinese}当令而${guanN}字、局中无印来泄——用神（官杀）旺极，物极必反（第十章四节·（十一）8「用神旺有一定限度，" +
+                            "过旺者为物极必反，格局反而不高」；同节之例 坤 丁巳 乙巳 庚午 丙戌「局中官过旺反而无官（物极必反），局中无印泄官反而不吉」）——格局高低不判。"
+                    } else {
+                        ""
+                    }),
             )
         }
         // 身旺（空亡之月支、时支等于没有——不计其字，不以力论）
