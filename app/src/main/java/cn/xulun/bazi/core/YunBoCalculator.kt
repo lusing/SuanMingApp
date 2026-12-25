@@ -666,11 +666,13 @@ object YunBoCalculator {
         val isLing = { g: GeZi -> g.label == lingLabel }
         val caiGuan = keXie.filter { !isLing(it) && it.lei != YunBoShiShenLei.SHI_SHANG }
         // 「启了好作用」（【基线】第十章二节六例2 王庆提供「亥水官星泄酉金财星启了好作用」）：有力之财官支，其在局中之力唯用以减
-        // 克泄耗之支之力者，不碍从强（年支亥泄月令酉；八章五例之年支酉合绊月令辰——师曰「反旺必从」）；减生扶之支之力、克日元或生扶之干、
-        // 或无减克泄耗之力者（八章二例二之年支申生月支亥）则碍；有力之财官干恒碍（第十章二例3「身旺不从取官伤为用」——年干戊）
+        // 克泄耗之支之力者，不碍从强（年支亥泄月令酉；八章五例之年支酉合绊月令辰——师曰「反旺必从」）；**与生扶之支六合合绊而令其增力者亦不碍**
+        // （第十章四节·九例1 辛亥 庚寅 丙戌 辛卯「年支亥水生月令寅木不克身，丙火日元从旺格」——寅亥合绊、月支寅增力）；减生扶之支之力、克日元或
+        // 生扶之干、或无减克泄耗之力者（八章二例二之年支申生月支亥——生而不合，师曰「为用神启了忌神作用」）则碍；有力之财官干恒碍（第十章二例3
+        // 「身旺不从取官伤为用」——年干戊）
         val shengFuZhi = zi.filter { it.shengFu && it.branch != null }.map { it.label }.toSet()
         fun aiCongQiang(g: GeZi): Boolean {
-            if (g.branch == null) return true
+            val gz = g.branch?.chinese ?: return true
             val i = PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }
             val p = bazi.pillars[i]
             if ((i == 2 || p.stem.element == dayEl || p.stem.element.generates == dayEl) && p.branch.element.controls == p.stem.element) return true
@@ -679,6 +681,9 @@ object YunBoCalculator {
                 val parts = z.pair.split("—")
                 if (parts.getOrNull(0) != g.label && parts.getOrNull(1) != g.label) continue
                 val other = if (parts[0] == g.label) parts[1] else parts[0]
+                // 六合合绊而令生扶之支增力——其力用以生扶而不克身（化官生印），不碍
+                val heBan = z.text.contains("合绊") && z.text.take(2).contains(gz) && z.text.take(2).contains(other.last())
+                if (heBan && other in shengFuZhi && z.effects.any { it.startsWith(other) && it.contains("增力") }) return false
                 if (!z.effects.any { it.startsWith(other) && (it.contains("减力") || it.contains("受伤")) }) continue
                 if (other in shengFuZhi) return true
                 jianKeXie = true
@@ -712,9 +717,24 @@ object YunBoCalculator {
                 qiHao.isEmpty() -> "财官皆无力——" + caiGuan.joinToString("、") { it.label }
                 else -> {
                     val wu = caiGuan.filter { !qiHao.contains(it) }
+                    // 启好之由：减克泄耗之支之力（六例2），或与生扶之支六合合绊而令其增力（四节·九例1）
+                    val hao = qiHao.joinToString("；") { g ->
+                        val gz = g.branch?.chinese ?: ""
+                        val he = zhiYong.mapNotNull { z ->
+                            val parts = z.pair.split("—")
+                            val other = if (parts.getOrNull(0) == g.label) parts.getOrNull(1) else if (parts.getOrNull(1) == g.label) parts.getOrNull(0) else null
+                            if (other != null && other in shengFuZhi && z.text.contains("合绊") && z.text.take(2).contains(gz) &&
+                                z.effects.any { it.startsWith(other) && it.contains("增力") }
+                            ) {
+                                other
+                            } else {
+                                null
+                            }
+                        }.firstOrNull()
+                        if (he != null) "${g.label}与${he}合绊而令其增力" else "${g.label}所减者唯克泄耗之支之力"
+                    }
                     (if (wu.isEmpty()) "财官" else "财官${wu.joinToString("、") { it.label }}无力；") +
-                        "${qiHao.joinToString("、") { it.label }}虽有力，而所减者唯克泄耗之支之力——启了好作用" +
-                        "（第十章二节六例2「亥水官星泄酉金财星启了好作用」【基线】）"
+                        "${hao}——启了好作用（第十章二节六例2「亥水官星泄酉金财星启了好作用」、第十章四节·九例1「年支亥水生月令寅木不克身」【基线】）"
                 }
             }
             val shangShiText = if (shangShiYouLi.isEmpty()) "" else "；食伤${shangShiYouLi.joinToString("、") { it.label }}泄身为用——从强用伤食"
