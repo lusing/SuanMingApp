@@ -1506,6 +1506,35 @@ class YunBoAnLiTest {
         )
         assertEquals("月干戊生年干庚——戊土生庚金，月干戊土被年干庚金化泄", yFeng94.ganHuaNotes[0]) // 「庚金泄戊为用」
         // 「因官而得财」「官星通过女性器官而使此女子发财……风尘女子」「客人不少」「口齿伶俐」「只是阶段性的」——取象、应事，不判
+        // 第十章四节·十例1 上集政府某干部 壬寅 戊申 己丑 甲子——同盘重出（第十章二节二例一 绥凌高某；此为其节文——「大运流年自然运行规律」之例；核对数不另计）：
+        //   「此命为官，但易有官灾。首先断出那步大运为利官运。辛亥大运，亥水泄申金合寅木官星大吉，此运为升官运。乙亥流年，亥水合寅木官星提升。辛亥大运之前的
+        //   庚戌运也为利官运，但不会象辛亥运一样。此运亥年只不过是工作顺利升小官。戊寅流年又是寅亥正合大吉升官。有些易友认为是用神到位，而实际上用神到位有时应吉
+        //   有时应凶。壬子大运，壬午流年，二壬水用神到位却出官灾……出官灾的原因是子水离开又被午冲甲木无生」——格局不合同前（师从弱格、引擎身弱格（扶抑）：月干戊得申中藏戊为根）；
+        //   运岁之条皆合——前例未锚
+        val ganBu10 = chartOf(s("壬"), b("寅"), s("戊"), b("申"), s("己"), b("丑"), s("甲"), b("子"), fromYear = 1962, toYear = 1962)
+        val yGanBu10 = YunBoCalculator.analyze(ganBu10, DaYunCalculator.compute(ganBu10, Gender.MALE), Gender.MALE)
+        assertEquals("1962-08-19T00:00", ganBu10.birthDateTime.toString())
+        assertEquals(listOf("己酉运", "庚戌运", "辛亥运", "壬子运", "癸丑运"), yGanBu10.yuns.take(5).map { it.yunName })
+        assertEquals("日柱己丑属甲申旬——旬空午未", yGanBu10.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yGanBu10.wangShuai)
+        assertEquals("身弱格（扶抑）", yGanBu10.geJu) // 师「（从弱格）」——不合（同二节二例一）
+        assertTrue("${yGanBu10.ganGuanXi[2].actions}", yGanBu10.ganGuanXi[2].actions.contains("甲己相合·合化土（一六之合）——命局相邻二干不以化论，相合为互绊")) // 「此命为官」（二节二例一「时干甲木官星合身」）
+        assertEquals("寅申相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（年支寅弱，受伤）", yGanBu10.zhiYong.first { it.pair == "年支寅—月支申" }.text)
+        val xinHai10 = yGanBu10.yuns.single { it.yunName.startsWith("辛亥") }
+        assertEquals("1989-1998", xinHai10.yearRange) // 乙亥年（1995）、戊寅年（1998）在其中
+        assertTrue("${xinHai10.yunZhiNotes}", xinHai10.yunZhiNotes.contains("运支亥合命局年支寅（寅亥合绊·六合·合化木）——寅增力、亥减力；然年支寅在原局已受制（很弱），亦减力（水多木漂）")) // 「亥水合寅木官星」
+        assertTrue("${xinHai10.yunZhiShengKeNotes}", xinHai10.yunZhiShengKeNotes.contains("运支亥泄命局月支申（命局月支申生亥）")) // 「亥水泄申金」
+        assertTrue("${xinHai10.liuNianZhiNotes}", xinHai10.liuNianZhiNotes.contains("1995乙亥：流年支亥合命局年支寅（寅亥合绊·六合·合化木）——寅增力、亥减力；然年支寅在原局已受制（很弱），亦减力（水多木漂）")) // 「乙亥流年，亥水合寅木官星提升」
+        assertTrue("${xinHai10.liuNianDuiYunNotes}", xinHai10.liuNianDuiYunNotes.contains("1998戊寅：流年支寅合运支亥（寅亥合绊·六合·合化木）——寅增力、亥减力")) // 「戊寅流年又是寅亥正合」
+        val gengXu10 = yGanBu10.yuns.single { it.yunName.startsWith("庚戌") }
+        assertEquals("1979-1988", gengXu10.yearRange) // 亥年（癸亥 1983）在其中
+        assertTrue("${gengXu10.liuNianZhiNotes}", gengXu10.liuNianZhiNotes.contains("1983癸亥：流年支亥合命局年支寅（寅亥合绊·六合·合化木）——寅增力、亥减力；然年支寅在原局已受制（很弱），亦减力（水多木漂）")) // 「此运亥年……升小官」
+        val renZi10 = yGanBu10.yuns.single { it.yunName.startsWith("壬子") }
+        assertEquals("1999-2008", renZi10.yearRange) // 壬午年（2002）在其中
+        assertTrue("${renZi10.laiYunNote}", renZi10.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干壬即命局年干壬、支子即命局时支子——运岁干支与大运流年直接作用时，以命局之干支被作用论；干支同时离开此运必不吉（师断，引擎不判吉凶）")) // 「子水离开」
+        assertTrue("${renZi10.liuNianZhiNotes}", renZi10.liuNianZhiNotes.contains("2002壬午：流年支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤")) // 「又被午冲」
+        assertEquals(listOf("2002壬午：流年干壬帮年干壬（同属水）", "2002壬午：流年干壬生时干甲·力大（同性相生力大）"), renZi10.liuNianGanNotes.filter { it.startsWith("2002壬午：") }) // 「二壬水用神到位」
+        // 「用神到位有时应吉有时应凶」「出官灾」——运断吉凶，不判；总说（「大运流年根本就不分虚实」「流年与命局作用必须以大运为前提」）——通则，不落
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
