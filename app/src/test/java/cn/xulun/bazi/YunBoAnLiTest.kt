@@ -1210,6 +1210,8 @@ class YunBoAnLiTest {
             C("第十章四节六例1 上集江某", arrayOf("癸", "丑", "壬", "戌", "甲", "辰", "戊", "辰"), F, 1973, 1973, "从弱格", "身弱", "寅卯"),
             // 第十章四节七例1 黑龙江王某 乙巳 庚辰 戊午 甲寅——「戊土日元顺其自然从弱」而引擎作身弱格（扶抑）（年支巳、日支午各受制一次——辰晦火——犹计有力），格局与师断不合
             C("第十章四节七例1 黑龙江王某", arrayOf("乙", "巳", "庚", "辰", "戊", "午", "甲", "寅"), M, 1965, 1965, "从弱格", "身弱", "子丑"),
+            // 第十章四节七例2 伟人邓某 甲辰 壬申 戊子 庚申——「此命从弱格」：局中无印比之字（年支辰——辰丑不帮扶戊己土），从弱格·从食伤（从儿）（合）
+            C("第十章四节七例2 伟人邓某", arrayOf("甲", "辰", "壬", "申", "戊", "子", "庚", "申"), M, 1904, 1904, "从弱格", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1335,6 +1337,28 @@ class YunBoAnLiTest {
         assertEquals("2004-2013", yWangHL.yuns.single { it.yunName.startsWith("丙子") }.yearRange) // 「丙子大运，亦为佳运」
         // 「此运必发财，出名」「故此命大富」「此人名气必大」——运断吉凶，不判；「辰土财星」——戊土日主辰为比肩（辰丑不帮扶），师曰财星——待问；
         // 社会现实性之总说（「什么时期创造什么样的八字」）——通则，不落
+        // 第十章四节·七例2 伟人邓某 甲辰 壬申 戊子 庚申（1904-08-22 申时；逆排，甲阳年生男）：大运「癸酉 甲戌 乙亥 丙子 丁丑 戊寅 己卯 庚辰 辛巳」；「此命从弱格，
+        //   年干甲木克制辰土作用非凡，故为高官。子水财星旺所以此人当权时人民富足，食神旺生财代表着富裕的原因为科技兴国。此人当权之时人民富余，重视科教兴国。
+        //   壬水旺被甲木泄亦说明此阶段富裕的同时难免有个别贪官出现」——旺衰、格局皆合；取象（社会现实性）不判
+        val deng7 = chartOf(s("甲"), b("辰"), s("壬"), b("申"), s("戊"), b("子"), s("庚"), b("申"), fromYear = 1904, toYear = 1904)
+        val yDeng7 = YunBoCalculator.analyze(deng7, DaYunCalculator.compute(deng7, Gender.MALE), Gender.MALE)
+        assertEquals("1904-08-22T15:00", deng7.birthDateTime.toString())
+        assertEquals(listOf("癸酉运", "甲戌运", "乙亥运", "丙子运", "丁丑运", "戊寅运", "己卯运", "庚辰运"), yDeng7.yuns.take(8).map { it.yunName }) // 讲义列九步，引擎排八步
+        assertEquals("日柱戊子属甲申旬——旬空午未", yDeng7.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yDeng7.wangShuai) // 「此命从弱格」
+        assertEquals("从弱格·从食伤（从儿）", yDeng7.geJu) // 师「从弱格」
+        assertEquals(
+            listOf(
+                "年干甲木克年支辰土·力大（同性）——天干作用地支，年支辰减力",
+                "日干戊土克日支子水·力大（同性）——天干作用地支，日支子减力",
+            ),
+            yDeng7.tongZhuNotes,
+        ) // 「年干甲木克制辰土作用非凡」
+        assertEquals("月干壬生年干甲——壬水生甲木，月干壬水被年干甲木化泄", yDeng7.ganHuaNotes[0]) // 「壬水旺被甲木泄」
+        assertEquals("月支申生月干壬——申金生壬水，月支申金被月干壬水化泄", yDeng7.huaNotes[0]) // 「食神旺生财」
+        assertEquals(2, yDeng7.zhiLiDu.first { it.label == "日支子" }.zeng) // 「子水财星旺」——申子合绊者二
+        assertEquals(2, yDeng7.zhiYong.count { it.text.startsWith("申子合绊（生地半合·合化水）——") })
+        // 「故为高官」「人民富足」「富裕的原因为科技兴国」「难免有个别贪官出现」——社会现实性之取象，不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
