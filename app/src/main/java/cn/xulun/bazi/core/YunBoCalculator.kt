@@ -740,13 +740,19 @@ object YunBoCalculator {
         )
     }
 
-    /** 干之有力（从强之判：克泄耗之干见而有力者不为从）：坐下有根而不为坐支或邻干所克合冲泄 */
+    /**
+     * 干之有力（从强之判：克泄耗之干见而有力者不为从）：坐下有根而不为坐支或邻干所克合冲泄——
+     * 泄者，干生邻干；**亦干生坐支而坐支当令者（干被旺化）**：第十章四节·五例5 乾 戊申 壬戌 壬申 庚戌「年干戊土被年支申金化泄已无力，
+     * 壬水日元从强」（月令戌空亡以年支申为令——戊生申而申当令，戊被旺化；例三「乙木在局中被巳火旺化不吉」同之）；
+     * 坐支非令之化泄不在此例（第十章一节例2 河北董某 甲辰 己巳 庚申 丙戌「局中只有时柱制身」——时干丙生戌、戌非令，丙犹有力）【基线·据此二例】。
+     */
     private fun youLiOfGan(bazi: BaziResult, g: GeZi): Boolean {
         val i = PillarStemLabels.indexOfFirst { g.label.startsWith(it) }
         val p = bazi.pillars[i]
         val root = ganYouGen(p.stem, p.branch)
         val keJi = ganShouShang(bazi, i) || (p.branch.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (p.branch == EarthlyBranch.CHEN || p.branch == EarthlyBranch.CHOU)))
-        val xie = listOf(i - 1, i + 1).filter { it in 0..3 }.any { p.stem.element.generates == bazi.stems[it].element }
+        val xie = listOf(i - 1, i + 1).filter { it in 0..3 }.any { p.stem.element.generates == bazi.stems[it].element } ||
+            (p.stem.element.generates == p.branch.element && p.branch.element == lingOf(bazi)) // 干生坐支而坐支当令——被旺化
         return root && !keJi && !xie
     }
 
