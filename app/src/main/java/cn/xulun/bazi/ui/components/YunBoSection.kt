@@ -436,6 +436,14 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                         y.liuNianZhuanHuanNotes.forEach { note ->
                             Text(text = "力量的转换：$note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
                         }
+                        // 社会规律（第十章四节·十一：命局为自身环境，大运流年为社会环境；命局之干支来到大运流年上即人离开家——
+                        // 在局中所受之制、所得之生皆减轻而非全无；旺者可变弱、弱者可变旺；吉凶不判）
+                        y.sheHuiNotes.forEach { note ->
+                            Text(text = "社会规律：$note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(top = 3.dp))
+                        }
+                        y.liuNianSheHuiNotes.forEach { note ->
+                            Text(text = "社会规律：$note", fontSize = 11.sp, color = InkPrimary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))
+                        }
                         // 流年干支与大运干支之间之作用（运与年之间——第十章三节七）
                         y.liuNianDuiYunNotes.forEach { note ->
                             Text(text = "· $note", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 8.dp, top = 2.dp))

@@ -1905,6 +1905,10 @@ object YunBoCalculator {
             tianShiNotes = tianShiNotes(bazi, if (yunKong) zhi else null, yun.liuNian),
             zhuanHuanNotes = zhuanHuan,
             liuNianZhuanHuanNotes = liuNianZhuanHuan,
+            sheHuiNotes = sheHuiNotes(bazi, zhiLiDu, gan, zhi, "运干", "运支"),
+            liuNianSheHuiNotes = yun.liuNian.flatMap { ln ->
+                sheHuiNotes(bazi, zhiLiDu, ln.pillar.stem, ln.pillar.branch, "流年干", "流年支", "${ln.year}${ln.pillar.fullName}：")
+            },
             liuNianZhiShengKeNotes = liuNianZhiShengKe,
             yunGanNotes = suiGanNotes(gan, "运干", bazi),
             liuNianGanNotes = yun.liuNian.flatMap { ln ->
@@ -1977,6 +1981,59 @@ object YunBoCalculator {
                 out += "$prefix${zhiWhat}${zhi.chinese}即命局${me}：命局中${me}与${other}${z.text.substringBefore("——")}（相互）——${zhiWhat}${zhi.chinese}来到${where}上，" +
                     "命局不回头作用${where}（第十章·二·三）：${zhiWhat}${zhi.chinese}单向作用于${other}$tail"
             }
+        }
+        return out
+    }
+
+    /**
+     * 社会规律（第十章四节·十一 断大运高级技巧）：1「命局为自身环境，大运流年为社会环境」；2「命局中的干支来到大运流年上即为人离开家
+     * 来到社会上」；3「在命局中受制的干支来到大运流年上时，被制力减轻，但是并非一点不被制的；在命局中受生的干支来到大运流年上时，
+     * 被生力减轻，但是并非一点不生的……千万不能理解成家里人不管了，可以理解成远水解不了近火」；4「命局中旺的干支来到大运上可变弱，
+     * 命局中弱的干支来到大运上可变旺，旺衰是由命局决定的」。运岁之干、支有为命局之干支者，记其在局中之所受（克、生、泄、受制之数、
+     * 季令之地）——只列事实；5「断大运即大运对命局的作用——大运把命局中用忌神变旺变弱而应事」之吉凶不判。
+     */
+    private fun sheHuiNotes(
+        bazi: BaziResult,
+        zhiLiDu: List<YunBoZhiLiDu>,
+        gan: HeavenlyStem,
+        zhi: EarthlyBranch,
+        ganWhat: String,
+        zhiWhat: String,
+        prefix: String = "",
+    ): List<String> {
+        val out = mutableListOf<String>()
+        val tail = "——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"
+        val ling = lingOf(bazi)
+        val kong = kongZhiOf(bazi)
+        bazi.stems.indices.filter { bazi.stems[it] == gan }.forEach { i ->
+            val s = bazi.stems[i]
+            val b = bazi.branches[i]
+            val facts = mutableListOf<String>()
+            if (b.element.controls == s.element) facts += "为坐下${PillarBranchLabels[i]}${b.chinese}所克"
+            if (b.element.generates == s.element) facts += "得坐下${PillarBranchLabels[i]}${b.chinese}之生"
+            if (s.element.generates == b.element) facts += "泄于坐下${PillarBranchLabels[i]}${b.chinese}"
+            if (s.element.controls == b.element) facts += "克坐下${PillarBranchLabels[i]}${b.chinese}"
+            for (j in listOf(i - 1, i + 1).filter { it in bazi.stems.indices }) {
+                val o = bazi.stems[j]
+                val on = PillarStemLabels[j] + o.chinese
+                when {
+                    o.element.controls == s.element -> facts += "为${on}所克"
+                    o.element.generates == s.element -> facts += "得${on}之生"
+                    s.element.generates == o.element -> facts += "泄于${on}"
+                    s.element.controls == o.element -> facts += "克${on}"
+                    WU_HE[s]?.first == o -> facts += "与${on}相合（互绊）"
+                }
+            }
+            out += "$prefix${ganWhat}${s.chinese}即命局${PillarStemLabels[i]}${s.chinese}：局中${facts.joinToString("、").ifEmpty { "无克、无生" }}、季令处${stateOf(s.element, ling).chinese}之地$tail"
+        }
+        bazi.branches.indices.filter { bazi.branches[it] == zhi }.forEach { j ->
+            val zd = zhiLiDu[j]
+            val facts = mutableListOf<String>()
+            if (j in kong) facts += "空亡（等于没有，分析旺衰时不予考虑）"
+            if (zd.zhi > 0) facts += "受制${zd.zhi}次"
+            if (zd.zeng > 0) facts += "得生${zd.zeng}次"
+            out += "$prefix${zhiWhat}${zhi.chinese}即命局${PillarBranchLabels[j]}${zhi.chinese}：局中${facts.joinToString("、").ifEmpty { "不受制、不得生" }}、" +
+                "季令处${stateOf(zhi.element, ling).chinese}之地$tail"
         }
         return out
     }

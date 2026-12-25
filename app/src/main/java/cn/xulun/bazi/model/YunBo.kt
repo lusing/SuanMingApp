@@ -262,6 +262,14 @@ data class YunBoYun(
     val zhuanHuanNotes: List<String> = emptyList(),
     /** 本运十年中，流年之干、支有为命局之干支者之同上诸条（前缀「年干支：」）；无则空 */
     val liuNianZhuanHuanNotes: List<String> = emptyList(),
+    /**
+     * 社会规律（第十章四节·十一 2～4）：命局为自身环境，大运流年为社会环境；命局之干支来到大运流年上即人离开家来到社会上——
+     * 在局中受制者被制力减轻、受生者被生力减轻（「千万不能理解成家里人不管了……远水解不了近火」）；局中旺者可变弱、弱者可变旺
+     * （「旺衰是由命局决定的」）。本运之运干、运支有为命局之干支者，记其在局中所受之制、所得之生与季令之地；无则空。
+     */
+    val sheHuiNotes: List<String> = emptyList(),
+    /** 本运十年中，流年之干、支有为命局之干支者之同上诸条（前缀「年干支：」）；无则空 */
+    val liuNianSheHuiNotes: List<String> = emptyList(),
 )
 
 /** 地支作用之类型（第二章·地支作用 1～9） */
