@@ -338,6 +338,8 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                     }
                 }
             }
+            // 作用之力无定序、合绊仍有作用力（第十章四节·（十三）论生、克、冲、合、刑、泄）——师语照录，不排其序
+            Text(text = "作用之力：${result.zuoYongLiNote}", fontSize = 11.sp, color = InkSecondary, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
             // 四支力度簿
             YunBoLabel("四支力度（得生则增、受制则减、生者泄——「受伤一次」「二次受制」；月令、日支之受伤关旺衰与格局）", Modifier.padding(top = 10.dp))
             result.zhiLiDu.forEach { zd ->
