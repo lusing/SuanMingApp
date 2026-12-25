@@ -1239,6 +1239,8 @@ class YunBoAnLiTest {
             // 第十章四节十一·论格局高低 2 之又例二 伊通周先生 乙酉 己卯 庚辰 丁丑（与张作霖同年月日时、唯年支异——张亥、周酉）——讲义未注格局，
             //   文曰「丁火为忌神官星」：身弱·身弱格（扶抑）（合；讲义未标乾坤，以「周先生」锚男命）
             C("第十章四节十一·论格局高低 2 之又例二 伊通周先生", arrayOf("乙", "酉", "己", "卯", "庚", "辰", "丁", "丑"), M, 1945, 1945, "（未注格局——丁火为忌神官星，身弱用印）", "身弱", "申酉"),
+            // 第十章四节十一·论格局高低 3 之例 光绪皇帝 辛未 丙申 丁亥 壬寅——「（身弱用印比）」「身弱不从」：时支寅为有力之印——身弱格（扶抑）（合）
+            C("第十章四节十一·论格局高低 3 之例 光绪皇帝", arrayOf("辛", "未", "丙", "申", "丁", "亥", "壬", "寅"), M, 1871, 1871, "身弱用印比", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1714,6 +1716,26 @@ class YunBoAnLiTest {
         assertTrue("${yFuHao.ganGuanXi[0].actions}", yFuHao.ganGuanXi[0].actions.contains("戊癸相合·合化火（五十之合）——命局相邻二干不以化论，相合为互绊")) // 月干七杀为年干所合绊
         assertTrue("${yFuHao.ganGuanXi[2].actions}", yFuHao.ganGuanXi[2].actions.contains("丁壬相合·合化木（四九之合）——命局相邻二干不以化论，相合为互绊")) // 时干官星与日干合绊
         // 「局中官杀为忌旺被制大吉」「亿万富豪」「地产界的精英」——格局高低之应事，不判
+        // （十一）论格局高低 3「被制住的忌神部分当用神论，即制住多大的忌神当多大的官」（「比如一只猛虎被制被我用，又如一只猫被制又能有多大力量」）之例
+        //   光绪皇帝 辛未 丙申 丁亥 壬寅（1871-08-14 寅时；逆排，辛阴年生男）：大运「乙未 甲午 癸巳 壬辰」；「丁火日元生于申月弱，年支未土、月干丙火、
+        //   时支寅木帮身为用，身弱不从。局中壬水、亥水官星为忌生于申月旺但被时支寅木泄大吉，旺官被印化必为至高无上。如果没有旺官被化不会成为无上至尊。
+        //   所以忌神弱而受制格局高在很大程度上误导了很多易学爱好者」——旺衰、格局合（「年支未土……帮身」——引擎以年支未为食神、不入生扶（未戌之于丙丁
+        //   唯日支入生扶之基线），月干丙虚浮无根——一节之异，不碍局）；「至高无上」「无上至尊」——格局高低之应事，不判
+        val guangXu = chartOf(s("辛"), b("未"), s("丙"), b("申"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1871, toYear = 1871)
+        val yGuangXu = YunBoCalculator.analyze(guangXu, DaYunCalculator.compute(guangXu, Gender.MALE), Gender.MALE)
+        assertEquals("1871-08-14T03:00", guangXu.birthDateTime.toString())
+        assertEquals(listOf("乙未运", "甲午运", "癸巳运", "壬辰运"), yGuangXu.yuns.take(4).map { it.yunName })
+        assertEquals("日柱丁亥属甲申旬——旬空午未", yGuangXu.xunKongNote) // 「（午未空）」
+        assertEquals(listOf("年支未虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yGuangXu.kongWangNotes)
+        assertEquals("身弱", yGuangXu.wangShuai) // 「丁火日元生于申月弱」
+        assertEquals("身弱格（扶抑）", yGuangXu.geJu) // 「身弱不从」「（身弱用印比）」
+        assertTrue(yGuangXu.geJuNotes[0], yGuangXu.geJuNotes[0].contains("日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：月干丙（虚浮无根（坐下申不比不生））"))
+        assertEquals("月支申金生日支亥水·力小（异性相生力小）", yGuangXu.zhiYong.first { it.pair == "月支申—日支亥" }.text) // 「亥水官星……生于申月旺」
+        assertEquals("XIANG", yGuangXu.zhiLiDu.first { it.label == "日支亥" }.state.name)
+        assertEquals("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄", yGuangXu.huaNotes[0]) // 「壬水……被时支寅木泄」
+        assertTrue("${yGuangXu.zhiYong}", yGuangXu.zhiYong.first { it.pair == "日支亥—时支寅" }.text.startsWith("寅亥合绊（六合·合化木）——日支亥减力、时支寅增力")) // 「亥水……被时支寅木泄」
+        assertEquals(2, yGuangXu.zhiLiDu.first { it.label == "时支寅" }.zeng) // 印星得官星之生（寅亥合绊增力、时干壬生之）——「旺官被印化」
+        // 「年支未土……帮身为用」——引擎以年支未为食神（未戌之于丙丁唯日支入生扶之基线），一节之异；「至高无上」「无上至尊」——格局高低之应事，不判
         // 第十章四节·十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳（1959-10-26 巳时；逆排，己阴年生男；《八字预测真踪》90 页从官格例）：「此命从官格，书中讲：
         //   本命为从官格，日干越弱越好。时上癸水在局中泄日干，为大吉，癸水在局中不克官星，辛未大运癸酉年时，命局中癸水泄日干的大吉组合，在年运出现，应必大吉，
         //   为官者升官自为吉事。……局中巳火官星为用，在局中受癸水克制不吉，……只有癸水变弱时巳火才能发挥作用而升官。辛未大运，辛金离开命局生癸力减，……
