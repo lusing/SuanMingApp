@@ -3791,6 +3791,32 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // （十三）论生、克、冲、合、刑、泄 所举 毛某 癸巳 甲子 丁酉 甲辰——**第八章例一、四节·一（一）例3 同盘重出（第三见；不另计核对数）**：「局中甲木为用神，
+        //   为何在丙运去世而不在己运，己运己年合绊甲木却应了大吉。我认为合绊只是暂时被制不能发挥原有的作用，但应有作用力，况且甲木在此局中甚旺，丙泄则不同，
+        //   正所谓木旺火更旺。生、克、冲、合、刑、泄在相同的命局中力量是不一样的，它们与命局的作用无法去衡量谁的力量大，谁的力量小，力量大小是由命局本身决定的。」
+        val maoSY = chartOf(s("癸"), b("巳"), s("甲"), b("子"), s("丁"), b("酉"), s("甲"), b("辰"), fromYear = 1893, toYear = 1893)
+        val yMaoSY = YunBoCalculator.analyze(maoSY, DaYunCalculator.compute(maoSY, Gender.MALE), Gender.MALE)
+        assertEquals("1893-12-26T07:00", maoSY.birthDateTime.toString()) // 同八章例一、四节一例三
+        // 「局中甲木为用神」「甲木在此局中甚旺」——用神之列有月干甲、时干甲；月干甲得坐下月支子之生、得年干癸之生，季令处相之地（水旺木相）
+        assertTrue("${yMaoSY.yongShenNotes}", yMaoSY.yongShenNotes.contains("印枭·比劫（扶持日元）：年支巳（劫财）、月干甲（正印）、时干甲（正印）"))
+        assertTrue("${yMaoSY.wangDuNotes}", yMaoSY.wangDuNotes.any { it.contains("月干甲木·令为之印比·最旺") })
+        assertEquals(WangXiang.XIANG, yMaoSY.wuXing.items.first { it.element == Element.WOOD }.state)
+        // 「己运己年合绊甲木却应了大吉」——己未运（1940–1949）：运干己合命局月干甲、时干甲；己丑年（1949）：流年干己合命局月干甲、时干甲
+        //   （「合绊只是暂时被制不能发挥原有的作用，但应有作用力」——引擎于相合唯记合绊，不以全失其力论；吉凶不判）
+        val jiWeiSY = yMaoSY.yuns.first { it.yunName == "己未运" }
+        assertEquals("1940-1949", jiWeiSY.yearRange)
+        assertEquals("运干己合命局月干甲、时干甲（甲己合化土）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", jiWeiSY.heNote)
+        assertTrue(
+            "${jiWeiSY.liuNianNotes}",
+            jiWeiSY.liuNianNotes.contains("1949己丑：流年干己合命局月干甲、时干甲（甲己合化土）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        // 「为何在丙运去世」「丙泄则不同，正所谓木旺火更旺」——丙辰运（1970–1979）：运干丙泄月干甲、时干甲；丙辰年（1976）：流年干丙泄月干甲、时干甲
+        //   （丙辰年之二辰绊子水、空亡填实已锚于四节·一（一）例3）
+        val bingChenSY = yMaoSY.yuns.first { it.yunName == "丙辰运" }
+        assertTrue("${bingChenSY.yunGanNotes}", bingChenSY.yunGanNotes.contains("运干丙泄月干甲（月干甲生运干丙）·力大（同性相生力大）"))
+        assertTrue("${bingChenSY.liuNianGanNotes}", bingChenSY.liuNianGanNotes.contains("1976丙辰：流年干丙泄月干甲（月干甲生流年干丙）·力大（同性相生力大）"))
+        // 「力量大小是由命局本身决定的」——新落 YunBoResult.zuoYongLiNote（只列师语、不排其序）；「应了大吉」「去世」——运断吉凶与应期不判
+        assertEquals(YunBoCalculator.ZUO_YONG_LI_NOTE, yMaoSY.zuoYongLiNote)
     }
 
     @Test

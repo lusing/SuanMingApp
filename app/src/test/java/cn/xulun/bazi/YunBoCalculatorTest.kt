@@ -2672,4 +2672,31 @@ class YunBoCalculatorTest {
         assertEquals("从弱格·从官杀", q.geJu)
         assertTrue(q.geJuNotes[1], q.geJuNotes[1].endsWith("食伤制官杀而支中再现，必为凶。") && !q.geJuNotes[1].contains("物极必反"))
     }
+
+    @Test
+    fun `第十章四节十三 生克冲合刑泄之力无定序 合绊只是暂时被制仍应有作用力 注列师语不排其序`() {
+        // 四节·（十三）论生、克、冲、合、刑、泄：「有人说合的力量最大，云博认为此说法不够正确。……合绊只是暂时被制不能发挥原有的作用，但应有作用力……
+        //   生、克、冲、合、刑、泄在相同的命局中力量是不一样的，它们与命局的作用无法去衡量谁的力量大，谁的力量小，力量大小是由命局本身决定的」——
+        //   新落 YunBoResult.zuoYongLiNote（界面「作用之力：…」）：只列师语、不排其序、吉凶不判；其例 毛某 癸巳 甲子 丁酉 甲辰（甲木为用神而甚旺——
+        //   己运己年合绊甲木而应大吉、丙运丙年泄之则去世）之命局与运岁之锚见 YunBoAnLiTest
+        val r = YunBoCalculator.analyze(chart("甲子", "丁卯", "壬寅", "癸卯"), null)
+        assertEquals(
+            "第十章四节·（十三）论生、克、冲、合、刑、泄：「有人说合的力量最大，云博认为此说法不够正确」「合绊只是暂时被制不能发挥原有的作用，" +
+                "但应有作用力」「生、克、冲、合、刑、泄在相同的命局中力量是不一样的，它们与命局的作用无法去衡量谁的力量大，谁的力量小，力量大小是由命局本身决定的」——" +
+                "上列诸条之力大、力小唯别同性、异性（第二章），孰重孰轻视命局本身而定；一对支兼具数种关系时唯取其一列之（合先于冲、冲先于刑、刑先生克），" +
+                "是列条之序、非力量之序；只列师语，不排其序，吉凶不判",
+            r.zuoYongLiNote,
+        )
+        assertEquals(YunBoCalculator.ZUO_YONG_LI_NOTE, r.zuoYongLiNote)
+        // 其例 毛某 癸巳 甲子 丁酉 甲辰（第八章例一、四节一例三 同盘）：「局中甲木为用神」「甲木在此局中甚旺」——用神之列有月干甲、时干甲；
+        //   月干甲得坐下月支子之生、得年干癸之生，季令处相之地（水旺木相），衰旺之度「令为之印比·最旺」
+        val m = YunBoCalculator.analyze(chart("癸巳", "甲子", "丁酉", "甲辰"), null)
+        assertTrue(m.yongShenNotes.toString(), m.yongShenNotes.contains("印枭·比劫（扶持日元）：年支巳（劫财）、月干甲（正印）、时干甲（正印）"))
+        assertTrue(m.wangDuNotes.toString(), m.wangDuNotes.any { it.contains("月干甲木·令为之印比·最旺") })
+        assertEquals(WangXiang.XIANG, m.wuXing.items.first { it.element == Element.WOOD }.state)
+        assertTrue(m.huaNotes.toString(), m.huaNotes.contains("月支子生月干甲——子水生甲木，月支子水被月干甲木化泄"))
+        assertTrue(m.ganHuaNotes.toString(), m.ganHuaNotes.contains("年干癸生月干甲——癸水生甲木，年干癸水被月干甲木化泄"))
+        // 合绊仍有作用力——命局相合之条唯记互绊、两方均受伤而旺者受伤力轻（第十章·二），不以为全失其力：时支辰（空亡）与日支酉辰酉合绊
+        assertTrue(m.zhiYong.toString(), m.zhiYong.any { it.pair == "日支酉—时支辰" && it.text.startsWith("辰酉合绊（六合·合化金）——日支酉增力、时支辰减力〔第十章·二：相合为双方均受伤，时支辰旺受伤力轻、日支酉弱受伤力重〕") })
+    }
 }
