@@ -1241,6 +1241,9 @@ class YunBoAnLiTest {
             C("第十章四节十一·论格局高低 2 之又例二 伊通周先生", arrayOf("乙", "酉", "己", "卯", "庚", "辰", "丁", "丑"), M, 1945, 1945, "（未注格局——丁火为忌神官星，身弱用印）", "身弱", "申酉"),
             // 第十章四节十一·论格局高低 3 之例 光绪皇帝 辛未 丙申 丁亥 壬寅——「（身弱用印比）」「身弱不从」：时支寅为有力之印——身弱格（扶抑）（合）
             C("第十章四节十一·论格局高低 3 之例 光绪皇帝", arrayOf("辛", "未", "丙", "申", "丁", "亥", "壬", "寅"), M, 1871, 1871, "身弱用印比", "身弱", "午未"),
+            // 第十章四节十一·论格局高低 8 之又例 坤 丁巳 乙巳 庚午 丙戌——「此命从官格……局中官过旺反而无官（物极必反），局中无印泄官反而不吉」：
+            //   时支戌（偏印）空亡——局中无印比之字；官杀五字当令——从弱格·从官杀（合）
+            C("第十章四节十一·论格局高低 8 之又例 坤", arrayOf("丁", "巳", "乙", "巳", "庚", "午", "丙", "戌"), F, 1977, 1977, "从官格", "身弱", "戌亥"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3510,6 +3513,54 @@ class YunBoAnLiTest {
         assertTrue("${yYaZi.queShiNotes}", yYaZi.queShiNotes.contains("局中无食伤（水）：无水克火（官杀亦不在局中）；无水泄金（比劫：年支申、月干庚、月支申、日支申、时支申）；无水生木（财：时干甲）"))
         assertTrue("${yYaZi.geJuNotes}", yYaZi.geJuNotes[1].endsWith("从比主富，主人富甲一方。惟金当令而6字、局中无食伤来泄——用神旺极，物极必反（第七章·九「局中庚金用神旺极，无伤食来泄反而不吉」、第十章四节·（十一）8「用神旺有一定限度，过旺者为物极必反，格局反而不高」）——格局高低不判。"))
         // 「反而不吉」「格局反而不高」「故为哑子」——格局高低、应事与取象（伤食为口才、金主肺），不判
+        // （十一）论格局高低 8「用神旺有一定限度，过旺者为物极必反，格局反而不高」之又例 坤 丁巳 乙巳 庚午 丙戌——**新盘**（讲义未附生辰；丁巳年唯 1977，
+        //   同柱之时 1977-05-13 戌时；顺排，丁阴年生女）：「此命从官格，按常理局中无印应该有文凭，局中官杀旺应该有好工作为官。但此人无文凭小学毕业，
+        //   12 岁就开始打工，现在经商，开两个店铺，财运好。局中官过旺反而无官（物极必反），局中无印泄官反而不吉，所以无文凭。局中官旺财弱，财弱不生官财上反吉为富。」
+        val kunCongGuan = chartOf(s("丁"), b("巳"), s("乙"), b("巳"), s("庚"), b("午"), s("丙"), b("戌"), fromYear = 1977, toYear = 1977)
+        val yKunCongGuan = YunBoCalculator.analyze(kunCongGuan, DaYunCalculator.compute(kunCongGuan, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1977-05-13T19:00", kunCongGuan.birthDateTime.toString()) // 戌时
+        assertEquals(listOf("丙午运", "丁未运", "戊申运", "己酉运", "庚戌运"), yKunCongGuan.yuns.take(5).map { it.yunName }) // 顺排——丁（阴年）生女
+        assertEquals("日柱庚午属甲子旬——旬空戌亥（局中时支戌空亡）", yKunCongGuan.xunKongNote) // 「（戌亥空）」
+        assertEquals("时支戌空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）", yKunCongGuan.kongWangNotes[0]) // 「局中无印」——时支戌（偏印）空亡
+        assertEquals("身弱", yKunCongGuan.wangShuai)
+        assertEquals("从弱格·从官杀", yKunCongGuan.geJu) // 「此命从官格」「（从官格）」
+        assertEquals("正官", tenGodOfStem(kunCongGuan.dayPillar.stem, kunCongGuan.yearPillar.stem).chinese) // 「官」
+        assertEquals("正财", tenGodOfStem(kunCongGuan.dayPillar.stem, kunCongGuan.monthPillar.stem).chinese) // 「财」
+        assertEquals("七杀", tenGodOfStem(kunCongGuan.dayPillar.stem, kunCongGuan.hourPillar.stem).chinese) // 「杀」
+        assertEquals("偏印", tenGodOfBranch(kunCongGuan.dayPillar.stem, kunCongGuan.hourPillar.branch).chinese) // 时支戌——空亡
+        // 「局中官杀旺」「局中官过旺」——官杀五字当令（年干丁、年支巳、月支巳、日支午、时干丙）：火五字——亢乘·火旺无水·亢极易折
+        assertTrue(
+            "${yKunCongGuan.geJuNotes}",
+            yKunCongGuan.geJuNotes[0].endsWith("局中无印比之字；克泄耗：从官杀（官杀）5字、从财（财）1字、从食伤（食伤）0字——从其旺者：从弱格·从官杀。"),
+        )
+        assertEquals(5, yKunCongGuan.wuXing.items.first { it.element == Element.FIRE }.count)
+        assertTrue("${yKunCongGuan.wuXing.shiHeng}", yKunCongGuan.wuXing.shiHeng.any { it.phrase == "火旺无水·亢极易折" })
+        // 「局中无印泄官」——印枭之列空（时支戌另列：空亡、未戌不生金）
+        assertEquals("印枭·比劫（扶持日元）：局中无", yKunCongGuan.yongShenNotes.first { it.startsWith("印枭·比劫") })
+        // 从弱格注自此缀「物极必反」之条（规则测试见 YunBoCalculatorTest「第十章四节十一之八」）
+        assertTrue(
+            "${yKunCongGuan.geJuNotes}",
+            yKunCongGuan.geJuNotes[1].endsWith(
+                "食伤制官杀而支中再现，必为凶。惟官杀之火当令而5字、局中无印来泄——用神（官杀）旺极，物极必反（第十章四节·（十一）8「用神旺有一定限度，" +
+                    "过旺者为物极必反，格局反而不高」；同节之例 坤 丁巳 乙巳 庚午 丙戌「局中官过旺反而无官（物极必反），局中无印泄官反而不吉」）——格局高低不判。",
+            ),
+        )
+        // 「局中官旺财弱」——月干乙（正财）被坐下巳火旺化、生年干丁而泄、与日干庚相合互绊（「财弱不生官」）
+        assertEquals("月干乙坐月支巳——乙木生巳火，巳火当令旺，乙木被巳火旺化", yKunCongGuan.huaNotes[0])
+        assertEquals("月干乙生年干丁——乙木生丁火，月干乙木被年干丁火化泄", yKunCongGuan.ganHuaNotes[0])
+        assertEquals(listOf("乙庚相合·合化金（二七之合）——命局相邻二干不以化论，相合为互绊", "庚克乙·力小（异性相克力小）"), yKunCongGuan.ganGuanXi[1].actions)
+        // 「反而无官」「反而不吉」「无文凭」「财上反吉为富」「12 岁打工」「开两个店铺」——格局高低、应事与应期之法，不判
+        run {
+            val old = YongShenCalculator.analyze(kunCongGuan)
+            val strength = StrengthEngine.analyze(kunCongGuan)
+            val teShu = TeShuGeJuCalculator.analyze(kunCongGuan)
+            val jb = JinBiaoCalculator.analyze(kunCongGuan, null, Gender.FEMALE)
+            println("[云博第十章四节十一·论格局高低 8 之又例 坤] ${kunCongGuan.birthDateTime} ${kunCongGuan.fullBazi}｜云博：${yKunCongGuan.wangShuai}｜${yKunCongGuan.geJu}｜${yKunCongGuan.xunKongNote}")
+            println(
+                "[云博第十章四节十一·论格局高低 8 之又例 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 
     @Test
