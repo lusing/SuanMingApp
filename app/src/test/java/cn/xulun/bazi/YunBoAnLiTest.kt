@@ -3399,6 +3399,22 @@ class YunBoAnLiTest {
         assertEquals("运支酉虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", yiYouRong.yunKongNote)
         assertEquals(listOf("2003癸未：流年支未合命局日支卯（卯未合绊·墓地半合·合化木）——两方均减力"), yiYouRong.liuNianZhiNotes.filter { it.startsWith("2003癸未：") && it.contains("日支卯") }) // 「未土合绊卯木官星大吉」
         // 「卯木官星不回头合绊未土」——命局不作用大运流年（第二节·三）：引擎唯列流年支未合命局日支卯，不列其反向；「命主有官」「为官不大」「提升小主任」「提升卫生院副院长」——应事，不判
+        // （十一）论格局高低 4「忌神（用神）起多大用神作用就应吉多大，如毛泽东八字」之例 刘中堂命造 甲子 丙寅 己丑 甲子（1504-02-22 子时——古命，唯取同柱；
+        //   **第八章四例三 同盘重出**；讲义此标「（身弱格）」——前出标「从弱格」；核对数不另计）：「此命身弱，局中官旺有印化而生身，此命为高官，
+        //   局中寅旺生丙火有力，寅启作用大为官必大。（这是《滴天髓》上记载的刘中堂的命造。相当于现代的总理。」——旺衰、格局合；「寅启作用大」——寅当令、得年支子之生
+        val liuZT = chartOf(s("甲"), b("子"), s("丙"), b("寅"), s("己"), b("丑"), s("甲"), b("子"), fromYear = 1504, toYear = 1504)
+        val yLiuZT = YunBoCalculator.analyze(liuZT, null, Gender.MALE)
+        assertEquals("1504-02-22T00:00", liuZT.birthDateTime.toString())
+        assertEquals("日柱己丑属甲申旬——旬空午未", yLiuZT.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yLiuZT.wangShuai) // 「此命身弱」
+        assertEquals("身弱格（扶抑）", yLiuZT.geJu) // 「（身弱格）」
+        assertTrue(yLiuZT.geJuNotes[0], yLiuZT.geJuNotes[0].contains("日元弱而犹有力之生扶——月干丙（贴日干、坐下有根、无伤——有力）")) // 「局中官旺有印化而生身」
+        assertEquals("月干丙生日干己——丙火生己土，月干丙火被日干己土化泄", yLiuZT.ganHuaNotes[1]) // 印生身
+        assertEquals("月支寅生月干丙——寅木生丙火，月支寅木被月干丙火化泄", yLiuZT.huaNotes[1]) // 「局中寅旺生丙火有力」
+        assertEquals(1, yLiuZT.zhiLiDu.first { it.label == "月支寅" }.zeng) // 「寅旺」——当令、得年支子之生
+        assertEquals(0, yLiuZT.zhiLiDu.first { it.label == "月支寅" }.zhi)
+        assertEquals("WANG", yLiuZT.zhiLiDu.first { it.label == "月支寅" }.state.name)
+        // 「寅启作用大为官必大」「此命为高官」「相当于现代的总理」——格局高低之应事，不判；毛泽东八字讲义未附
     }
 
     @Test
