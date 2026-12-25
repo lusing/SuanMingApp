@@ -1712,6 +1712,21 @@ class YunBoAnLiTest {
         assertTrue("${wuChen4.laiYunNote}", wuChen4.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干戊即命局时干戊、支辰即命局时支辰")) // 戊辰运即时柱
         assertTrue("${wuChen4.liuNianNotes}", wuChen4.liuNianNotes.any { it.startsWith("1988戊辰：流年干戊合命局月干癸（戊癸合化火）") })
         assertEquals(listOf("1988戊辰：命局之干支来到流年上——流年干戊即命局时干戊、支辰即命局时支辰"), wuChen4.liuNianLaiYunNotes.filter { it.startsWith("1988戊辰：") })
+        // 第十章四节·五例2 乾——同盘重出（此为其节文——「中心规律与固定规律」之例；核对数不另计）：「甲木生于酉月弱，坐下寅木一次受伤可帮日元。月干癸水
+        //   酉月旺可生甲木。甲木日元弱取印比为用。分析：本局中月令酉金克日支寅木为本局之大忌，但酉金被年支卯木冲月干癸水泄为有制。年干己土克月干
+        //   癸水不吉。己土又被坐下卯木克制。……围绕酉克寅为中心来断。戊辰大运，戊土合绊癸水，癸水受伤不泄坐下酉金。辰土合绊寅卯木，进一步使寅木
+        //   变弱。戊辰流年增加了这种作用。……其中甲木泄癸水自己开车出车祸。此伤必在头部与四肢」——前例未补之条：酉克寅、卯冲酉、酉生癸、己克癸、卯克己、甲泄癸
+        assertEquals("身弱", y104.wangShuai) // 「甲木生于酉月弱」
+        assertEquals("月支酉金克日支寅木·力小（异性相克力小）", y104.zhiYong.first { it.pair == "月支酉—日支寅" }.text) // 「月令酉金克日支寅木为本局之大忌」
+        assertEquals(1, y104.zhiLiDu.first { it.label == "日支寅" }.zhi) // 「坐下寅木一次受伤可帮日元」
+        assertTrue("${y104.zhiYong}", y104.zhiYong.any { it.pair == "年支卯—月支酉" && it.text.startsWith("卯酉相冲") }) // 「酉金被年支卯木冲」
+        assertEquals("月支酉生月干癸——酉金生癸水，月支酉金被月干癸水化泄", y104.huaNotes[0]) // 「（月干）癸水泄（酉金）」「癸水受伤不泄坐下酉金」
+        assertEquals(listOf("己克癸·力大（同性相克力大）"), y104.ganGuanXi[0].actions) // 「年干己土克月干癸水不吉」
+        assertEquals(listOf("年支卯木克年干己土·力大（同性）——地支作用天干，年干己减力"), y104.tongZhuNotes) // 「己土又被坐下卯木克制」
+        assertEquals("月干癸生日干甲——癸水生甲木，月干癸水被日干甲木化泄", y104.ganHuaNotes[0]) // 「甲木泄癸水自己开车出车祸」
+        assertTrue("${wuChen4.yunGanNotes}", wuChen4.yunGanNotes.contains("运干戊克月干癸·力小（异性相克力小）"))
+        assertTrue("${wuChen4.liuNianZhiNotes}", wuChen4.liuNianZhiNotes.contains("1988戊辰：流年支辰与命局年支卯、日支寅成三会东方木局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论")) // 「辰土合绊寅卯木」
+        // 「围绕酉克寅为中心来断」——固定规律：酉克寅有制（卯冲、癸泄）；戊合绊癸、辰会寅卯则规律破——应伤灾；「寅木代表四肢和头部」——取象；引擎不判
         // 第十章三节十例5 盲派命理专版中的命例 乾 辛卯 庚子 辛亥 辛卯（辛卯年取 1951——乙亥年 1995 在丙申大运中）：大运「己亥 戊戌 丁酉
         //   丙申 乙未」；「此命身弱格，局中庚、辛在局中均受伤但也为用神。丙申大运，丙火合住辛金，遇乙亥流年，乙木合住庚金，用神伤尽
         //   命主车祸身亡。……亥水逢申金生泄身大凶」——格局与师断不合（师身弱格；引擎从弱格），运岁之条皆合
