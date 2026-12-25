@@ -1234,6 +1234,8 @@ class YunBoAnLiTest {
             // 第十章四节十一续题「论格局高低」1 之例2 上集镇张某 壬子 壬子 庚寅 己卯（与八章四例一「上集镇张某」癸未 戊午 丙辰 庚寅 同名异盘）——「此命亦是从弱格」：
             //   时干己虚浮无根，食伤四字、财二字——从弱格·从食伤（从儿）（合；讲义未标乾坤，据「妻子」以男命锚之）
             C("第十章四节十一续题「论格局高低」例2 上集镇张某", arrayOf("壬", "子", "壬", "子", "庚", "寅", "己", "卯"), M, 1972, 1973, "从弱格", "身弱", "午未"),
+            // 第十章四节十一续题「论格局高低」2 之例 乾 戊申 癸亥 丁亥 壬寅——「时支寅木旺化官为用，身弱用印」：时支寅为有力之印——身弱格（扶抑）（合）
+            C("第十章四节十一续题「论格局高低」2 之例 乾", arrayOf("戊", "申", "癸", "亥", "丁", "亥", "壬", "寅"), M, 1968, 1968, "身弱用印", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1653,6 +1655,23 @@ class YunBoAnLiTest {
         assertEquals("XIANG", yZhangSJ.zhiLiDu.first { it.label == "日支寅" }.state.name) // 「寅木财星旺」——季令处相之地
         assertEquals("日干庚金克日支寅木·力大（同性）——天干作用地支，日支寅减力", yZhangSJ.tongZhuNotes[0]) // 日干庚克坐下寅——财星受克一次
         // 「此人不为富，收入一般」「婚姻美满，妻子漂亮能力一般」「开出租车为生」——格局高低、六亲、职业之应事，不判
+        // 讲义续题「论格局高低」2「实际上忌神旺而受制重的格局高，用神弱受制重的格局底」之例（乾 戊申 癸亥 丁亥 壬寅——1968-11-13 寅时；顺排，戊阳年生男；
+        //   讲义未注格局；出自《新伯乐资讯》2007 年第 20 期）：「丁火生于亥月弱，时支寅木旺化官为用，身弱用印。局中官杀为忌旺被制大吉。此人为亿万富豪，
+        //   地产界的精英，名车别墅应有尽有」——旺衰、格局合；「亿万富豪」——格局高低之应事，不判
+        val fuHao = chartOf(s("戊"), b("申"), s("癸"), b("亥"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1968, toYear = 1968)
+        val yFuHao = YunBoCalculator.analyze(fuHao, DaYunCalculator.compute(fuHao, Gender.MALE), Gender.MALE)
+        assertEquals("1968-11-13T03:00", fuHao.birthDateTime.toString())
+        assertEquals("日柱丁亥属甲申旬——旬空午未", yFuHao.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yFuHao.wangShuai) // 「丁火生于亥月弱」
+        assertEquals("身弱格（扶抑）", yFuHao.geJu) // 「身弱用印」
+        assertTrue(yFuHao.geJuNotes[0], yFuHao.geJuNotes[0].contains("日元弱而犹有力之生扶——时支寅（生扶、无伤）；弱而扶得起——身弱格（扶抑格）"))
+        assertEquals(2, yFuHao.zhiLiDu.first { it.label == "时支寅" }.zeng) // 「时支寅木旺」——寅亥合绊增力、时干壬生之
+        assertTrue("${yFuHao.zhiYong}", yFuHao.zhiYong.first { it.pair == "日支亥—时支寅" }.text.startsWith("寅亥合绊（六合·合化木）——日支亥减力、时支寅增力")) // 「化官」
+        assertEquals("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄", yFuHao.huaNotes[1]) // 时干官星泄于坐下之印
+        assertEquals("年支申金生月支亥水·力小（异性相生力小）", yFuHao.zhiYong.first { it.pair == "年支申—月支亥" }.text) // 「官杀……旺」——月支亥得生
+        assertTrue("${yFuHao.ganGuanXi[0].actions}", yFuHao.ganGuanXi[0].actions.contains("戊癸相合·合化火（五十之合）——命局相邻二干不以化论，相合为互绊")) // 月干七杀为年干所合绊
+        assertTrue("${yFuHao.ganGuanXi[2].actions}", yFuHao.ganGuanXi[2].actions.contains("丁壬相合·合化木（四九之合）——命局相邻二干不以化论，相合为互绊")) // 时干官星与日干合绊
+        // 「局中官杀为忌旺被制大吉」「亿万富豪」「地产界的精英」——格局高低之应事，不判
         // 第十章四节·十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳（1959-10-26 巳时；逆排，己阴年生男；《八字预测真踪》90 页从官格例）：「此命从官格，书中讲：
         //   本命为从官格，日干越弱越好。时上癸水在局中泄日干，为大吉，癸水在局中不克官星，辛未大运癸酉年时，命局中癸水泄日干的大吉组合，在年运出现，应必大吉，
         //   为官者升官自为吉事。……局中巳火官星为用，在局中受癸水克制不吉，……只有癸水变弱时巳火才能发挥作用而升官。辛未大运，辛金离开命局生癸力减，……
