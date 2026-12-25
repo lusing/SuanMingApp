@@ -1227,6 +1227,8 @@ class YunBoAnLiTest {
             C("第十章四节十一例 泰字市冷藏厂张某", arrayOf("己", "亥", "甲", "戌", "辛", "巳", "癸", "巳"), M, 1959, 1959, "从官格", "身弱", "申酉"),
             // 第十章四节十一例2 某书中命例 丙戌 庚寅 丙子 癸巳——「时干癸水不受制可为用神」：月令寅帮扶不受制——身旺·身旺格（扶抑）（合）
             C("第十章四节十一例2 某书中命例", arrayOf("丙", "戌", "庚", "寅", "丙", "子", "癸", "巳"), M, 1946, 1946, "身旺用财官伤（时干癸水可为用神）", "身旺", "申酉"),
+            // 第十章四节十一例4 张作霖 乙亥 己卯 庚辰 丁丑——「（身弱用印比）」：日支辰、时支丑为有力之印——身弱格（扶抑）（合）
+            C("第十章四节十一例4 张作霖", arrayOf("乙", "亥", "己", "卯", "庚", "辰", "丁", "丑"), M, 1875, 1875, "身弱用印比", "身弱", "申酉"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1557,6 +1559,39 @@ class YunBoAnLiTest {
         assertTrue("${renZi10.liuNianZhiNotes}", renZi10.liuNianZhiNotes.contains("2002壬午：流年支午合命局年支寅（寅午合绊·生地半合·合化火）——午增力、寅减力")) // 「午火又泄年支寅木官星」
         assertTrue("${renZi10.liuNianSheHuiNotes}", renZi10.liuNianSheHuiNotes.contains("2002壬午：流年干壬即命局年干壬：局中泄于坐下年支寅、为月干戊所克、季令处相之地$sheHuiTailX")) // 「二壬水」
         // 「即升官又易出官灾」「被免职入狱」「午为忌被下属告发」——应事，不判；「虚实之论并非可取」——师驳之，引擎本无虚实之说
+        // 第十章四节·十一例4 张作霖 乙亥 己卯 庚辰 丁丑（1875-03-19 丑时；逆排，乙阴年生男）：大运「戊寅 丁丑 丙子 乙亥 甲戌」；「庚金日元生于卯月弱，坐下辰土可生庚金为用，
+        //   时支丑土为根，庚金日元弱，取局中辰土、丑土、己土为用。时干丁火被制贵为官命。乙亥大运。乙木离开己土变旺，亥水离开卯木变弱大吉，此运必是张作霖的鼎盛时期。
+        //   亥水来到运上并不是一些书中所说破财运，反而亥水被制时发财。丙辰年，辰旺统一奉天。己未年，未制亥卯大吉统一东北」——旺衰、格局合（「己土为用」——引擎以月干己
+        //   虚浮无根、为坐下卯所克而无力，一节之异）；运岁之条皆有；运年之界：引擎乙亥运 1909–1918（整年计），己未年 1919 列于甲戌运——按起运月日（出生后 34 年 2 个月 30 天，
+        //   1909 年中起）则己未年上半年尚在乙亥运，存疑
+        val zhangZL = chartOf(s("乙"), b("亥"), s("己"), b("卯"), s("庚"), b("辰"), s("丁"), b("丑"), fromYear = 1875, toYear = 1875)
+        val yZhangZL = YunBoCalculator.analyze(zhangZL, DaYunCalculator.compute(zhangZL, Gender.MALE), Gender.MALE)
+        assertEquals("1875-03-19T01:00", zhangZL.birthDateTime.toString())
+        assertEquals(listOf("戊寅运", "丁丑运", "丙子运", "乙亥运", "甲戌运"), yZhangZL.yuns.take(5).map { it.yunName })
+        assertEquals("日柱庚辰属甲戌旬——旬空申酉", yZhangZL.xunKongNote) // 「（申酉空）」
+        assertEquals("身弱", yZhangZL.wangShuai) // 「庚金日元生于卯月弱」
+        assertEquals("身弱格（扶抑）", yZhangZL.geJu) // 「（身弱用印比）」
+        assertTrue(yZhangZL.geJuNotes[0], yZhangZL.geJuNotes[0].contains("日支辰（生扶、净受伤1次（犹可用））、时支丑（生扶、无伤）")) // 「坐下辰土可生庚金为用，时支丑土为根」
+        assertTrue("${yZhangZL.huaNotes}", yZhangZL.huaNotes.contains("日支辰生日干庚——辰土生庚金，日支辰土被日干庚金化泄"))
+        assertTrue("${yZhangZL.huaNotes}", yZhangZL.huaNotes.contains("时干丁坐时支丑——丁火生丑土，辰丑土之中藏水、泄火（晦火），丁火被坐下丑土晦伤")) // 「时干丁火被制」
+        val yiHaiZL = yZhangZL.yuns.single { it.yunName.startsWith("乙亥") }
+        assertEquals("1909-1918", yiHaiZL.yearRange) // 丙辰年（1916）在其中
+        assertTrue(yiHaiZL.laiYunNote, yiHaiZL.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干乙即命局年干乙、支亥即命局年支亥——")) // 「乙木离开」「亥水离开」
+        val sheHuiTailZL = "——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"
+        assertEquals(
+            listOf(
+                "运干乙即命局年干乙：局中得坐下年支亥之生、克月干己、季令处旺之地$sheHuiTailZL", // 「乙木离开己土变旺」
+                "运支亥即命局年支亥：局中受制1次、季令处休之地$sheHuiTailZL", // 「亥水离开卯木变弱」
+            ),
+            yiHaiZL.sheHuiNotes,
+        )
+        assertEquals(listOf("1916丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局日支辰"), yiHaiZL.liuNianLaiYunNotes.filter { it.startsWith("1916丙辰：") }) // 「丙辰年，辰旺」
+        assertEquals(listOf("1916丙辰：流年支辰即命局日支辰：局中受制1次、季令处死之地$sheHuiTailZL"), yiHaiZL.liuNianSheHuiNotes.filter { it.startsWith("1916丙辰：") })
+        val jiaXuZL = yZhangZL.yuns.single { it.yunName.startsWith("甲戌") }
+        assertEquals("1919-1928", jiaXuZL.yearRange) // 己未年（1919）——引擎以整年计，列于此运
+        assertTrue("${jiaXuZL.liuNianZhiNotes}", jiaXuZL.liuNianZhiNotes.contains("1919己未：流年支未与命局年支亥、月支卯成三合木局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「未制亥卯」
+        assertTrue("${jiaXuZL.liuNianZhiNotes}", jiaXuZL.liuNianZhiNotes.contains("1919己未：流年支未合命局月支卯（卯未合绊·墓地半合·合化木）——两方均减力"))
+        // 「鼎盛时期」「破财运」「发财」「统一奉天」「统一东北」——运断吉凶与史事，不判
         // 第十章四节·十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳（1959-10-26 巳时；逆排，己阴年生男；《八字预测真踪》90 页从官格例）：「此命从官格，书中讲：
         //   本命为从官格，日干越弱越好。时上癸水在局中泄日干，为大吉，癸水在局中不克官星，辛未大运癸酉年时，命局中癸水泄日干的大吉组合，在年运出现，应必大吉，
         //   为官者升官自为吉事。……局中巳火官星为用，在局中受癸水克制不吉，……只有癸水变弱时巳火才能发挥作用而升官。辛未大运，辛金离开命局生癸力减，……
