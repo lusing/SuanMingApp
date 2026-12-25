@@ -1251,6 +1251,9 @@ class YunBoAnLiTest {
             //   属身弱用印比」「（身弱格）」：月令午空亡以年支辰为令；时干甲、时支子为有力之生扶——身弱格（扶抑）（合；讲义未附生辰，戊辰年午月之甲申日
             //   见于 1868-06-27、1928-06-13，据「造就一代富翁」取 1928——生年待师核）
             C("第十章四节十一·论格局高低 9 之例 李嘉诚", arrayOf("戊", "辰", "戊", "午", "甲", "申", "甲", "子"), M, 1928, 1928, "身弱格", "身弱", "午未"),
+            // 第十章四节十二·论大运流年的作用的序延性 例1 坤 壬辰 辛亥 己未 丙寅——「此命身弱用印比，时干丙火正印为母，丙火坐下逢生吉」：时干丙贴日干、坐下有根、
+            //   无伤，日支未净受伤一次犹可用——身弱格（扶抑）（合；讲义未附生辰，壬辰年亥月之己未日见于 1892-11-23、1952-11-09，据「此丙午大运从93年5 月——03 年5 月」取 1952）
+            C("第十章四节十二·序延性 例1 坤", arrayOf("壬", "辰", "辛", "亥", "己", "未", "丙", "寅"), F, 1952, 1953, "身弱用印比", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3654,6 +3657,53 @@ class YunBoAnLiTest {
             println("[云博第十章四节十一·论格局高低 9 之例 李嘉诚] ${liJiaCheng.birthDateTime} ${liJiaCheng.fullBazi}｜云博：${yLiJiaCheng.wangShuai}｜${yLiJiaCheng.geJu}｜${yLiJiaCheng.xunKongNote}")
             println(
                 "[云博第十章四节十一·论格局高低 9 之例 李嘉诚·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十二）论大运流年的作用的序延性 例1 坤 壬辰 辛亥 己未 丙寅——**新盘**（讲义标「例1：坤、」；未附生辰——壬辰年亥月之己未日见于 1892-11-23、1952-11-09（皆寅时），
+        //   据「此丙午大运从93年5 月——03 年5 月」取 1952；逆排，壬阳年生女）：「此命身弱用印比，时干丙火正印为母，丙火坐下逢生吉，母寿长。丙午大运，癸酉流年，
+        //   酉金克寅木，癸水克丙火大凶，此年母亲因病去世。我当时断丙运壬年必丧母，因为壬克丙为同性力大。但是对方告诉我为癸酉年，回来我反复思考才明白，
+        //   癸年为此大运的第一年，也就是说没有等到壬年母已去世了。（此丙午大运从93年5 月——03 年5 月）丙火在此年已经被制其力已无。」
+        val xuYan = chartOf(s("壬"), b("辰"), s("辛"), b("亥"), s("己"), b("未"), s("丙"), b("寅"), fromYear = 1952, toYear = 1953)
+        val dyXuYan = DaYunCalculator.compute(xuYan, Gender.FEMALE)
+        val yXuYan = YunBoCalculator.analyze(xuYan, dyXuYan, Gender.FEMALE)
+        assertEquals("1952-11-09T03:00", xuYan.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 0 年 5 个月 8 天起运", dyXuYan.qiYunText)
+        assertEquals(listOf("庚戌运", "己酉运", "戊申运", "丁未运", "丙午运", "乙巳运", "甲辰运", "癸卯运"), yXuYan.yuns.take(8).map { it.yunName }) // 逆排——壬（阳年）生女
+        assertEquals("日柱己未属甲寅旬——旬空子丑", yXuYan.xunKongNote) // 「（子丑空）」
+        assertEquals(emptyList<String>(), yXuYan.kongWangNotes) // 子丑不在局中——无空亡之支
+        assertEquals("身弱", yXuYan.wangShuai) // 「此命身弱用印比」
+        assertEquals("身弱格（扶抑）", yXuYan.geJu) // 「（身弱用印比）」
+        assertEquals("正财", tenGodOfStem(xuYan.dayPillar.stem, xuYan.yearPillar.stem).chinese) // 「财」
+        assertEquals("食神", tenGodOfStem(xuYan.dayPillar.stem, xuYan.monthPillar.stem).chinese) // 「食」
+        assertEquals("正印", tenGodOfStem(xuYan.dayPillar.stem, xuYan.hourPillar.stem).chinese) // 「印」
+        // 「时干丙火正印为母，丙火坐下逢生吉」——时支寅生时干丙；时支寅不受制；用神之列日支未、时干丙
+        assertTrue("${yXuYan.huaNotes}", yXuYan.huaNotes.contains("时支寅生时干丙——寅木生丙火，时支寅木被时干丙火化泄"))
+        assertEquals(0, yXuYan.zhiLiDu.first { it.label == "时支寅" }.zhi)
+        assertTrue("${yXuYan.yongShenNotes}", yXuYan.yongShenNotes.contains("印枭·比劫（扶持日元）：日支未（比肩）、时干丙（正印）"))
+        assertTrue(
+            "${yXuYan.geJuNotes}",
+            yXuYan.geJuNotes[0].endsWith("日元弱而犹有力之生扶——日支未（生扶、净受伤1次（犹可用））、时干丙（贴日干、坐下有根、无伤——有力）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        // 「此丙午大运从93年5 月——03 年5 月」——起运「出生后 0 年 5 个月 8 天」（1953-05），丙午运第五步：1993-05 至 2003-05（引擎以整年计 1993–2002）
+        val bingWu = yXuYan.yuns.first { it.yunName == "丙午运" }
+        assertEquals("1993-2002", bingWu.yearRange)
+        assertTrue("${bingWu.laiYunNote}", bingWu.laiYunNote.contains("运干丙即命局时干丙")) // 「丙午大运」——运干丙即命局时干丙
+        // 「丙午大运，癸酉流年，酉金克寅木，癸水克丙火」「癸年为此大运的第一年」——1993 癸酉为丙午运之首年
+        assertTrue("${bingWu.liuNianGanNotes}", bingWu.liuNianGanNotes.any { it == "1993癸酉：流年干癸克时干丙·力小（异性相克力小）" })
+        assertTrue("${bingWu.liuNianZhiShengKeNotes}", bingWu.liuNianZhiShengKeNotes.any { it == "1993癸酉：流年支酉克命局时支寅·金克木" })
+        assertTrue("${bingWu.liuNianDuiYunNotes}", bingWu.liuNianDuiYunNotes.any { it == "1993癸酉：流年干癸克运干丙·力小（异性相克力小）" })
+        // 「我当时断丙运壬年必丧母，因为壬克丙为同性力大」——本运之壬年为壬午 2002（运之末年）：壬、癸同属水，癸先至而力小、壬后至而力大
+        assertTrue("${bingWu.liuNianGanNotes}", bingWu.liuNianGanNotes.any { it == "2002壬午：流年干壬克时干丙·力大（同性相克力大）" })
+        // 「大凶」「母亲因病去世」「母寿长」「丙火在此年已经被制其力已无」——运断吉凶、应期与六亲应事，不判；序延性（「没有等到壬年母已去世了」）为应期之通则，不落
+        run {
+            val old = YongShenCalculator.analyze(xuYan)
+            val strength = StrengthEngine.analyze(xuYan)
+            val teShu = TeShuGeJuCalculator.analyze(xuYan)
+            val jb = JinBiaoCalculator.analyze(xuYan, null, Gender.FEMALE)
+            println("[云博第十章四节十二·序延性 例1 坤] ${xuYan.birthDateTime} ${xuYan.fullBazi}｜云博：${yXuYan.wangShuai}｜${yXuYan.geJu}｜${yXuYan.xunKongNote}")
+            println(
+                "[云博第十章四节十二·序延性 例1 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
