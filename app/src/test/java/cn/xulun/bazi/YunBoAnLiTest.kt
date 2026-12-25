@@ -3489,6 +3489,27 @@ class YunBoAnLiTest {
         // 「局中无官」
         assertTrue("${yFengYuXiang.queShiNotes}", yFengYuXiang.queShiNotes.contains("局中无官杀（木）：无木克土（比劫：月支戌）；无木泄水（财：年干壬）；无木生火（印枭：年支午、时支午）"))
         // 「必为官命」「格局必高」——格局高低、应事之法，细则未授，不判；蒋介石（第二节例二之盘已录）、康熙（讲义未附）——本条未重出其断
+        // （十一）论格局高低 8「用神旺有一定限度，过旺者为物极必反，格局反而不高」之例 天生哑子 戊申 庚申 庚申 甲申——**第七章九例 同盘重出**（核对数不另计）：
+        //   「此命局为从旺，局中庚金旺极，无伤食来泄反而不吉，伤食为口才，金主肺故为哑子。」——较前出摘其要、去时干甲木诸句；十神、四柱、括注同；
+        //   通则重出：「人与万事万物一样，弱可扶，强可抑，弱极或旺极必从，但是凡事有度。」（去「否则为以卵击石」）；
+        //   **注增一条**：从强格而日主之五行当令满亢乘之数、局中无食伤来泄者，记「用神旺极，物极必反」（规则测试见 YunBoCalculatorTest「第七章九」）
+        val yaZi = chartOf(s("戊"), b("申"), s("庚"), b("申"), s("庚"), b("申"), s("甲"), b("申"), fromYear = 1968, toYear = 1968)
+        val yYaZi = YunBoCalculator.analyze(yaZi, null, Gender.MALE)
+        assertEquals("1968-08-18T15:00", yaZi.birthDateTime.toString()) // 申时（反推同柱之时）
+        assertEquals("日柱庚申属甲寅旬——旬空子丑", yYaZi.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        assertTrue("${yYaZi.kongWangNotes}", yYaZi.kongWangNotes.isEmpty())
+        assertEquals("身旺", yYaZi.wangShuai)
+        assertEquals("从强格·从比", yYaZi.geJu) // 「此命局为从旺」「（从旺格）」
+        assertEquals("偏印", tenGodOfStem(yaZi.dayPillar.stem, yaZi.yearPillar.stem).chinese) // 「枭」
+        assertEquals("比肩", tenGodOfStem(yaZi.dayPillar.stem, yaZi.monthPillar.stem).chinese) // 「比」
+        assertEquals("偏财", tenGodOfStem(yaZi.dayPillar.stem, yaZi.hourPillar.stem).chinese) // 「才」
+        // 「局中庚金旺极」——金六字当令：亢乘·金旺无火·亢极易折
+        assertEquals(6, yYaZi.wuXing.items.first { it.element == Element.METAL }.count)
+        assertEquals(listOf("亢乘·金旺无火·亢极易折"), yYaZi.wuXing.shiHeng.map { "${it.type.chinese}·${it.phrase}" })
+        // 「无伤食来泄」——局中无食伤（水）
+        assertTrue("${yYaZi.queShiNotes}", yYaZi.queShiNotes.contains("局中无食伤（水）：无水克火（官杀亦不在局中）；无水泄金（比劫：年支申、月干庚、月支申、日支申、时支申）；无水生木（财：时干甲）"))
+        assertTrue("${yYaZi.geJuNotes}", yYaZi.geJuNotes[1].endsWith("从比主富，主人富甲一方。惟金当令而6字、局中无食伤来泄——用神旺极，物极必反（第七章·九「局中庚金用神旺极，无伤食来泄反而不吉」、第十章四节·（十一）8「用神旺有一定限度，过旺者为物极必反，格局反而不高」）——格局高低不判。"))
+        // 「反而不吉」「格局反而不高」「故为哑子」——格局高低、应事与取象（伤食为口才、金主肺），不判
     }
 
     @Test
