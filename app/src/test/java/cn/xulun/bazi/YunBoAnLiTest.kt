@@ -1208,6 +1208,8 @@ class YunBoAnLiTest {
             // 第十章四节六例1 上集江某 癸丑 壬戌 甲辰 戊辰——「甲木日元从弱，取财官伤为用」：月干壬被坐下戌土克、年干癸不贴日干——无有力之生扶，从弱格·从财（合）；
             //   讲义列大运「癸亥 甲子 乙丑 丙寅 丁卯」顺排——锚为坤造（师断「己未大运」与所列不合，存疑）
             C("第十章四节六例1 上集江某", arrayOf("癸", "丑", "壬", "戌", "甲", "辰", "戊", "辰"), F, 1973, 1973, "从弱格", "身弱", "寅卯"),
+            // 第十章四节七例1 黑龙江王某 乙巳 庚辰 戊午 甲寅——「戊土日元顺其自然从弱」而引擎作身弱格（扶抑）（年支巳、日支午各受制一次——辰晦火——犹计有力），格局与师断不合
+            C("第十章四节七例1 黑龙江王某", arrayOf("乙", "巳", "庚", "辰", "戊", "午", "甲", "寅"), M, 1965, 1965, "从弱格", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1296,6 +1298,43 @@ class YunBoAnLiTest {
             ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：") && it.contains("合命局") },
         ) // 「合戊土」
         // 「局中癸水虽弱又受制，但在从强格中必有不吉之处」——相对论（通则未授细则，不落）；「因肠套叠而手术」「在水旺之亥月」——应事、流月（未授），不判
+        // 第十章四节·七例1 黑龙江王某 乙巳 庚辰 戊午 甲寅（1965-05-04 寅时；逆排，乙阴年生男）：大运「己卯 戊寅 丁丑 丙子 乙亥」；「戊土日元生于辰月弱，坐下午火
+        //   生于辰月弱逢寅木生而不起，午火担不起命局用神之力，戊土日元顺其自然从弱。辰土财星在局中晦火作用非凡，故此命大富。午火，巳火印星弱又受制，
+        //   此人名气必大。丁丑大运，丁火泄年干乙木大吉。此运为吉运，此运必发财，出名，名气很大。乙木被制庚金泄身有力，此运发财必与庚金食神有关。
+        //   食神代表口才与技术，现在的社会重视文化科技与言论自由，命主才会有如此高的格局。丙子大运，亦为佳运」——旺衰合；格局不合（师从弱格；引擎身弱格（扶抑）：
+        //   年支巳、日支午各受制一次——辰晦火——犹计有力；寅午合绊引擎记日支午增力，师曰「逢寅木生而不起」）；运之条皆合
+        val wangHL = chartOf(s("乙"), b("巳"), s("庚"), b("辰"), s("戊"), b("午"), s("甲"), b("寅"), fromYear = 1965, toYear = 1965)
+        val yWangHL = YunBoCalculator.analyze(wangHL, DaYunCalculator.compute(wangHL, Gender.MALE), Gender.MALE)
+        assertEquals("1965-05-04T03:00", wangHL.birthDateTime.toString())
+        assertEquals(listOf("己卯运", "戊寅运", "丁丑运", "丙子运", "乙亥运"), yWangHL.yuns.take(5).map { it.yunName })
+        assertEquals("日柱戊午属甲寅旬——旬空子丑", yWangHL.xunKongNote) // 「（子丑空）」
+        assertEquals("身弱", yWangHL.wangShuai) // 「戊土日元生于辰月弱」
+        assertEquals("身弱格（扶抑）", yWangHL.geJu) // 师「戊土日元顺其自然从弱」——不合
+        assertEquals(1, yWangHL.zhiLiDu.first { it.label == "年支巳" }.zhi) // 「巳火印星弱又受制」
+        assertEquals(1, yWangHL.zhiLiDu.first { it.label == "日支午" }.zhi) // 「午火……弱」
+        assertEquals("月支辰泄年支巳——辰丑土之中藏水，不克水、泄火（晦火），巳火减力", yWangHL.zhiYong.first { it.pair == "年支巳—月支辰" }.text) // 「辰土……晦火作用非凡」
+        assertEquals("月支辰泄日支午——辰丑土之中藏水，不克水、泄火（晦火），午火减力", yWangHL.zhiYong.first { it.pair == "月支辰—日支午" }.text)
+        assertTrue("${yWangHL.zhiYong}", yWangHL.zhiYong.first { it.pair == "日支午—时支寅" }.text.startsWith("寅午合绊（生地半合·合化火）——日支午增力、时支寅减力")) // 「逢寅木生」
+        assertEquals(
+            listOf("乙庚相合·合化金（二七之合）——命局相邻二干不以化论，相合为互绊", "庚克乙·力小（异性相克力小）"),
+            yWangHL.ganGuanXi[0].actions,
+        ) // 「乙木被制庚金泄身有力」
+        val dingChou7 = yWangHL.yuns.single { it.yunName.startsWith("丁丑") }
+        assertEquals("1994-2003", dingChou7.yearRange)
+        assertEquals("运支丑虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", dingChou7.yunKongNote)
+        assertEquals(
+            listOf(
+                "运干丁泄年干乙（年干乙生运干丁）·力大（同性相生力大）",
+                "运干丁克月干庚·力小（异性相克力小）",
+                "运干丁生日干戊·力小（异性相生力小）",
+                "运干丁泄时干甲（时干甲生运干丁）·力小（异性相生力小）",
+            ),
+            dingChou7.yunGanNotes,
+        ) // 「丁丑大运，丁火泄年干乙木」
+        assertTrue("${dingChou7.yunZhiShengKeNotes}", dingChou7.yunZhiShengKeNotes.contains("运支丑泄命局日支午——辰丑土之中藏水，不克水、泄火（晦火）"))
+        assertEquals("2004-2013", yWangHL.yuns.single { it.yunName.startsWith("丙子") }.yearRange) // 「丙子大运，亦为佳运」
+        // 「此运必发财，出名」「故此命大富」「此人名气必大」——运断吉凶，不判；「辰土财星」——戊土日主辰为比肩（辰丑不帮扶），师曰财星——待问；
+        // 社会现实性之总说（「什么时期创造什么样的八字」）——通则，不落
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
