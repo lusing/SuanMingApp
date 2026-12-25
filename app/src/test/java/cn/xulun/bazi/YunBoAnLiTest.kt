@@ -1225,6 +1225,8 @@ class YunBoAnLiTest {
             C("第十章四节九例4 风尘女子", arrayOf("庚", "午", "戊", "子", "戊", "辰", "乙", "卯"), F, 1990, 1991, "从弱格", "身旺", "戌亥"),
             // 第十章四节十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳——「此命从官格」：局中无有力之生扶（年干己不贴日干），官杀二字、食伤二字并称——从弱格（合）
             C("第十章四节十一例 泰字市冷藏厂张某", arrayOf("己", "亥", "甲", "戌", "辛", "巳", "癸", "巳"), M, 1959, 1959, "从官格", "身弱", "申酉"),
+            // 第十章四节十一例2 某书中命例 丙戌 庚寅 丙子 癸巳——「时干癸水不受制可为用神」：月令寅帮扶不受制——身旺·身旺格（扶抑）（合）
+            C("第十章四节十一例2 某书中命例", arrayOf("丙", "戌", "庚", "寅", "丙", "子", "癸", "巳"), M, 1946, 1946, "身旺用财官伤（时干癸水可为用神）", "身旺", "申酉"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1568,6 +1570,55 @@ class YunBoAnLiTest {
             xinWeiBS.liuNianZhiNotes.filter { it.startsWith("1993癸酉：") },
         )
         // 「升官」「升迁」——运断吉凶（社会规律 5：大运把命局中用忌神变旺变弱而应事），不判
+        // 第十章四节·十一例2 某书中命例 丙戌 庚寅 丙子 癸巳（1946-03-03 巳时；顺排，丙阳年生男）：大运「辛卯 壬辰 癸巳 甲午 乙未」；「此命组合不佳，日支子水一次受伤，
+        //   时干癸水不受制可为用神。此命局官被印化必有牢狱之灾，并非反断论所说时干癸水用神太弱反断为忌，地支有根主牢狱。……断官灾看子水、癸水最弱之时。
+        //   癸巳大运，癸离开不吉，并非用神到位皆吉，遇庚戌流年，庚离开又被癸化，寅变旺化子有力出官灾。……戌来到流年上克子水亦为官星受伤。另外癸化庚为大忌，
+        //   庚为此局中唯一能制印的用神启能伤，官灾定与女人或钱财有关。壬辰大运，辰制子水，丙变旺克庚有力为丧父运，遇庚子年，壬化掉庚父亡」——旺衰、格局合；
+        //   运岁之条皆有；牢狱、丧父之应不判
+        val shuZhong11 = chartOf(s("丙"), b("戌"), s("庚"), b("寅"), s("丙"), b("子"), s("癸"), b("巳"), fromYear = 1946, toYear = 1946)
+        val yShuZhong11 = YunBoCalculator.analyze(shuZhong11, DaYunCalculator.compute(shuZhong11, Gender.MALE), Gender.MALE)
+        assertEquals("1946-03-03T09:00", shuZhong11.birthDateTime.toString())
+        assertEquals(listOf("辛卯运", "壬辰运", "癸巳运", "甲午运", "乙未运"), yShuZhong11.yuns.take(5).map { it.yunName })
+        assertEquals("日柱丙子属甲戌旬——旬空申酉", yShuZhong11.xunKongNote)
+        assertEquals("身旺", yShuZhong11.wangShuai)
+        assertEquals("身旺格（扶抑）", yShuZhong11.geJu) // 「时干癸水……可为用神」——身旺用财官伤
+        assertEquals("日支子水生月支寅木·力大（同性相生力大）", yShuZhong11.zhiYong.first { it.pair == "月支寅—日支子" }.text) // 「日支子水一次受伤」（泄于寅）；「官被印化」
+        assertEquals(1, yShuZhong11.zhiLiDu.first { it.label == "日支子" }.xie)
+        assertEquals(
+            listOf(
+                "月干庚金克月支寅木·力大（同性）——天干作用地支，月支寅减力",
+                "日支子水克日干丙火·力大（同性）——地支作用天干，日干丙减力",
+                "时干癸水克时支巳火·力大（同性）——天干作用地支，时支巳减力",
+            ),
+            yShuZhong11.tongZhuNotes,
+        ) // 时干癸不受制——反克坐下
+        assertEquals(listOf("丙克庚·力大（同性相克力大）"), yShuZhong11.ganGuanXi[0].actions) // 「局中比争财」
+        assertEquals(listOf("癸克丙·力小（异性相克力小）"), yShuZhong11.ganGuanXi[2].actions) // 「时干癸水……可为用神」
+        val guiSi11 = yShuZhong11.yuns.single { it.yunName.startsWith("癸巳") }
+        assertEquals("1967-1976", guiSi11.yearRange) // 庚戌年（1970）在其中
+        assertTrue(guiSi11.laiYunNote, guiSi11.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干癸即命局时干癸、支巳即命局时支巳——")) // 「癸离开」
+        assertEquals(
+            listOf(
+                "运干癸克年干丙·力小（异性相克力小）",
+                "运干癸泄月干庚（月干庚生运干癸）·力小（异性相生力小）",
+                "运干癸克日干丙·力小（异性相克力小）",
+                "运干癸帮时干癸（同属水）",
+            ),
+            guiSi11.yunGanNotes,
+        ) // 「癸化庚为大忌」
+        assertTrue("${guiSi11.liuNianLaiYunNotes}", guiSi11.liuNianLaiYunNotes.contains("1970庚戌：命局之干支来到流年上——流年干庚即命局月干庚、支戌即命局年支戌")) // 「庚离开」「戌来到流年上」
+        assertTrue("${guiSi11.liuNianZhiShengKeNotes}", guiSi11.liuNianZhiShengKeNotes.contains("1970庚戌：流年支戌克命局日支子·土克水")) // 「戌来到流年上克子水亦为官星受伤」
+        assertTrue("${guiSi11.liuNianDuiYunNotes}", guiSi11.liuNianDuiYunNotes.contains("1970庚戌：流年干庚生运干癸·力小（异性相生力小）")) // 「庚离开又被癸化」
+        val sheHuiTail11 = "——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"
+        assertTrue("${guiSi11.sheHuiNotes}", guiSi11.sheHuiNotes.contains("运干癸即命局时干癸：局中克坐下时支巳、克日干丙、季令处休之地$sheHuiTail11"))
+        assertTrue("${guiSi11.liuNianSheHuiNotes}", guiSi11.liuNianSheHuiNotes.contains("1970庚戌：流年干庚即命局月干庚：局中克坐下月支寅、为年干丙所克、为日干丙所克、季令处囚之地$sheHuiTail11")) // 「庚为此局中唯一能制印的用神」
+        val renChen11 = yShuZhong11.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1957-1966", renChen11.yearRange) // 庚子年（1960）在其中
+        assertTrue("${renChen11.yunZhiNotes}", renChen11.yunZhiNotes.contains("运支辰合命局日支子（子辰合绊·墓地半合·合化水）——两方均减力")) // 「辰制子水」
+        assertTrue("${renChen11.yunGanNotes}", renChen11.yunGanNotes.contains("运干壬泄月干庚（月干庚生运干壬）·力大（同性相生力大）")) // 「壬化掉庚」
+        assertTrue("${renChen11.liuNianDuiYunNotes}", renChen11.liuNianDuiYunNotes.contains("1960庚子：流年干庚生运干壬·力大（同性相生力大）"))
+        assertTrue("${renChen11.liuNianLaiYunNotes}", renChen11.liuNianLaiYunNotes.contains("1960庚子：命局之干支来到流年上——流年干庚即命局月干庚、支子即命局日支子"))
+        // 「牢狱之灾」「自己主观上的犯罪」「必有同伙」「官灾定与女人或钱财有关」「丧父运」「父亡」——应事、取象，不判；「反断论」——师驳之（用神太弱反断为忌），引擎无此说
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
