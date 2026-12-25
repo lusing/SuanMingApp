@@ -1214,6 +1214,9 @@ class YunBoAnLiTest {
             C("第十章四节七例2 伟人邓某", arrayOf("甲", "辰", "壬", "申", "戊", "子", "庚", "申"), M, 1904, 1904, "从弱格", "身弱", "午未"),
             // 第十章四节八例 泥尔河赵某 癸巳 庚申 丙午 庚寅——「（身弱用印比）」「丙火日元弱」而引擎以身旺论（日支午为坐下之根、不受制），旺衰、格局皆与师断不合
             C("第十章四节八例 泥尔河赵某", arrayOf("癸", "巳", "庚", "申", "丙", "午", "庚", "寅"), M, 1953, 1953, "身弱用印比", "身旺", "寅卯"),
+            // 第十章四节九例1 书中命例 辛亥 庚寅 丙戌 辛卯——讲义标「（身旺格）」而文曰「丙火日元从旺格」，从其文：局中庚、辛金在天干无根，年支亥水生月令寅木不克身——
+            //   从强格·从印（合；「财官支与生扶之支六合合绊而令其增力者不碍从强」自本例落地）；壬辰、甲午为顺排第二、四步——辛阴年生女，锚为坤造
+            C("第十章四节九例1 书中命例", arrayOf("辛", "亥", "庚", "寅", "丙", "戌", "辛", "卯"), F, 1971, 1971, "身旺格（文曰：丙火日元从旺格）", "身旺", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1388,6 +1391,32 @@ class YunBoAnLiTest {
         assertEquals("1998-2007", yiMao8.yearRange) // 「98.6」
         assertTrue("${yiMao8.liuNianNotes}", yiMao8.liuNianNotes.contains("1998戊寅：流年干戊合命局年干癸（戊癸合化火）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化")) // 「戊土合绊癸水官星」
         // 「此年丧妻」「此年丧父」「此年升为村支书」「二婚命」「偏富」——双重性（财星先应妻、后应父）之应事，不判
+        // 第十章四节·九例1 书中命例 辛亥 庚寅 丙戌 辛卯（1971-03-02 卯时；讲义未列大运——壬辰为顺排第二步、甲午为第四步，辛阴年生女，锚为坤造）：
+        //   讲义标「（身旺格）」而文曰「局中庚、辛金在天干无根，年支亥水生月令寅木不克身，丙火日元从旺格」——从其文；「壬辰大运，壬丙相冲。辰土绊住寅卯木。
+        //   印星受制此运克母。丁卯年，寅卯辰三会绊卯正印母去世，寅偏印受制爷爷去世。甲午大运，寅午戌三合绊不吉，甲冲庚凶。甲申年，甲冲庚，申冲寅，
+        //   姐姐被有癫痫病的姐夫打死。戌为姐姐，寅木克戌土为戌土的官星即代表姐夫，寅木亦代表头部，申冲寅姐夫有癫痫病。……姐夫用金属打死姐姐」——
+        //   旺衰、格局皆合（自本例「财官支与生扶之支六合合绊而令其增力者不碍从强」落地）；运岁之条皆合
+        val shu9 = chartOf(s("辛"), b("亥"), s("庚"), b("寅"), s("丙"), b("戌"), s("辛"), b("卯"), fromYear = 1971, toYear = 1971)
+        val yShu9 = YunBoCalculator.analyze(shu9, DaYunCalculator.compute(shu9, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1971-03-02T05:00", shu9.birthDateTime.toString())
+        assertEquals(listOf("辛卯运", "壬辰运", "癸巳运", "甲午运", "乙未运"), yShu9.yuns.take(5).map { it.yunName })
+        assertEquals("日柱丙戌属甲申旬——旬空午未", yShu9.xunKongNote) // 「（午未空）」
+        assertEquals("身旺", yShu9.wangShuai) // 「丙火日元从旺格」
+        assertEquals("从强格·从印", yShu9.geJu) // 从其文（讲义标「身旺格」）
+        assertTrue("${yShu9.zhiYong}", yShu9.zhiYong.first { it.pair == "年支亥—月支寅" }.text.startsWith("寅亥合绊（六合·合化木）——年支亥减力、月支寅增力")) // 「年支亥水生月令寅木不克身」
+        val renChen9 = yShu9.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1982-1991", renChen9.yearRange) // 丁卯年（1987）在其中
+        assertTrue(renChen9.chongNote, renChen9.chongNote.startsWith("运干壬冲命局日干丙：丙壬相冲")) // 「壬辰大运，壬丙相冲」
+        assertTrue("${renChen9.yunZhiNotes}", renChen9.yunZhiNotes.contains("运支辰与命局月支寅、时支卯成三会东方木局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论")) // 「辰土绊住寅卯木」
+        assertTrue("${renChen9.liuNianZhiNotes}", renChen9.liuNianZhiNotes.contains("1987丁卯：流年支卯与运支辰、命局月支寅成三会东方木局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论")) // 「丁卯年，寅卯辰三会」
+        assertTrue("${renChen9.liuNianZhiNotes}", renChen9.liuNianZhiNotes.contains("1987丁卯：流年支卯合命局日支戌（卯戌合绊·六合·合化火）——两方均减力"))
+        val jiaWu9 = yShu9.yuns.single { it.yunName.startsWith("甲午") }
+        assertEquals("2002-2011", jiaWu9.yearRange) // 甲申年（2004）在其中
+        assertTrue(jiaWu9.chongNote, jiaWu9.chongNote.startsWith("运干甲冲命局月干庚：甲庚相冲")) // 「甲冲庚凶」
+        assertTrue("${jiaWu9.yunZhiNotes}", jiaWu9.yunZhiNotes.contains("运支午与命局月支寅、日支戌成三合火局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「寅午戌三合绊」
+        assertEquals("2004甲申：流年干甲冲命局月干庚：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（庚之金力弱，减力大）", jiaWu9.liuNianNotes.single { it.startsWith("2004甲申：") }) // 「甲申年，甲冲庚」
+        assertEquals("2004甲申：流年支申冲命局月支寅（寅申相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤", jiaWu9.liuNianZhiNotes.single { it.startsWith("2004甲申：") }) // 「申冲寅」
+        // 「戌为姐姐，寅木克戌土为戌土的官星即代表姐夫」「姐夫用金属打死姐姐」「母去世」「爷爷去世」——变通规律之取象、应事，不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
