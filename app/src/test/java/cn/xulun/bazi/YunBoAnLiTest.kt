@@ -1281,6 +1281,21 @@ class YunBoAnLiTest {
             ),
             ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：流年干癸") && !it.contains("合命局") && !it.contains("冲命局") },
         )
+        // 第十章四节·六例2 儿童张某——同盘重出（此为其节文——「相对论」之例；核对数不另计）：「丙火日元生于巳月旺，年干癸水弱又被坐下未土克制已无力，丙火日元从强。
+        //   时干戊土旺又有戌土强根也为用。为从强用伤食。局中癸水虽弱又受制，但在从强格中必有不吉之处。癸未当年，命主尚未行运。癸水冲丁火合戊土不吉，
+        //   命主当年因肠套叠而手术。（在水旺之亥月。）」——前例未补之条：从强用伤食之注、年支未克年干癸、流年干癸冲月干丁
+        assertEquals("从强格·从比", ye.geJu) // 「丙火日元从强」
+        assertTrue(ye.geJuNotes[0], ye.geJuNotes[0].contains("食伤年支未、时干戊、时支戌泄身为用——从强用伤食——从强格·从比。")) // 「为从强用伤食」「时干戊土旺又有戌土强根也为用」
+        assertEquals(listOf("年支未土克年干癸水·力大（同性）——地支作用天干，年干癸减力"), ye.tongZhuNotes) // 「年干癸水弱又被坐下未土克制已无力」
+        assertEquals(
+            listOf("2003癸未：流年干癸冲命局月干丁：丁癸相冲——相冲双方均减力，旺者减力小，弱者减力大（癸之水力弱，减力大）"),
+            ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：") && it.contains("冲命局") },
+        ) // 「癸水冲丁火」
+        assertEquals(
+            listOf("2003癸未：流年干癸合命局时干戊（戊癸合化火）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+            ye.qiYunQianLiuNianGan.filter { it.startsWith("2003癸未：") && it.contains("合命局") },
+        ) // 「合戊土」
+        // 「局中癸水虽弱又受制，但在从强格中必有不吉之处」——相对论（通则未授细则，不落）；「因肠套叠而手术」「在水旺之亥月」——应事、流月（未授），不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
