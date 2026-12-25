@@ -1244,6 +1244,9 @@ class YunBoAnLiTest {
             // 第十章四节十一·论格局高低 8 之又例 坤 丁巳 乙巳 庚午 丙戌——「此命从官格……局中官过旺反而无官（物极必反），局中无印泄官反而不吉」：
             //   时支戌（偏印）空亡——局中无印比之字；官杀五字当令——从弱格·从官杀（合）
             C("第十章四节十一·论格局高低 8 之又例 坤", arrayOf("丁", "巳", "乙", "巳", "庚", "午", "丙", "戌"), F, 1977, 1977, "从官格", "身弱", "戌亥"),
+            // 第十章四节十一·论格局高低 8 之又例二 坤 癸亥 甲子 丙寅 己丑——「此命局身弱」「（身弱格）」：印旺化官为用；癸亥年子月之丙寅日见于 1864、1923——
+            //   据「高中毕业为人打工」取 1923（生年待师核）：月干甲、日支寅为有力之印——身弱格（扶抑）（合）
+            C("第十章四节十一·论格局高低 8 之又例二 坤", arrayOf("癸", "亥", "甲", "子", "丙", "寅", "己", "丑"), F, 1923, 1924, "身弱格", "身弱", "戌亥"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3559,6 +3562,46 @@ class YunBoAnLiTest {
             println(
                 "[云博第十章四节十一·论格局高低 8 之又例 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十一）论格局高低 8「用神旺有一定限度，过旺者为物极必反，格局反而不高」之又例二 坤 癸亥 甲子 丙寅 己丑——**新盘**（讲义未附生辰；癸亥年子月之丙寅日
+        //   见于 1864-01-02、1923-12-19，据「高中毕业为人打工」取 1923——生年待师核；顺排，癸阴年生女）：「此命局身弱，按常理局中印旺化官为用，命主应有高文凭为官为富，
+        //   最起码有个好工作。但命主仅为高中毕业为人打工，收入一般。此人之母个高漂亮能干。文凭不高的原因为局中印星过旺反而格局不高，我断此人之夫必能干为官。」
+        val yinWang = chartOf(s("癸"), b("亥"), s("甲"), b("子"), s("丙"), b("寅"), s("己"), b("丑"), fromYear = 1923, toYear = 1924)
+        val yYinWang = YunBoCalculator.analyze(yinWang, DaYunCalculator.compute(yinWang, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1923-12-19T01:00", yinWang.birthDateTime.toString()) // 丑时
+        assertEquals(listOf("乙丑运", "丙寅运", "丁卯运", "戊辰运", "己巳运"), yYinWang.yuns.take(5).map { it.yunName }) // 顺排——癸（阴年）生女
+        assertEquals("日柱丙寅属甲子旬——旬空戌亥", yYinWang.xunKongNote) // 「（戌亥空）」
+        assertEquals(listOf("年支亥虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yYinWang.kongWangNotes)
+        assertEquals("身弱", yYinWang.wangShuai) // 「此命局身弱」
+        assertEquals("身弱格（扶抑）", yYinWang.geJu) // 「（身弱格）」
+        assertEquals("正官", tenGodOfStem(yinWang.dayPillar.stem, yinWang.yearPillar.stem).chinese) // 「官」
+        assertEquals("偏印", tenGodOfStem(yinWang.dayPillar.stem, yinWang.monthPillar.stem).chinese) // 「枭」
+        assertEquals("伤官", tenGodOfStem(yinWang.dayPillar.stem, yinWang.hourPillar.stem).chinese) // 「伤」
+        // 「局中印旺化官为用」——官杀三字当令（年干癸、年支亥、月支子），其力生于印；印生身
+        assertEquals(3, yYinWang.wuXing.items.first { it.element == Element.WATER }.count)
+        assertEquals("年干癸生月干甲——癸水生甲木，年干癸水被月干甲木化泄", yYinWang.ganHuaNotes[0])
+        assertEquals("月干甲生日干丙——甲木生丙火，月干甲木被日干丙火化泄", yYinWang.ganHuaNotes[1])
+        assertEquals(listOf("月支子生月干甲——子水生甲木，月支子水被月干甲木化泄", "日支寅生日干丙——寅木生丙火，日支寅木被日干丙火化泄"), yYinWang.huaNotes)
+        assertEquals("月支子水生日支寅木·力大（同性相生力大）", yYinWang.zhiYong.first { it.pair == "月支子—日支寅" }.text)
+        assertTrue("${yYinWang.yongShenNotes}", yYinWang.yongShenNotes.contains("印枭·比劫（扶持日元）：月干甲（偏印）、日支寅（偏印）"))
+        assertTrue(
+            "${yYinWang.geJuNotes}",
+            yYinWang.geJuNotes[0].endsWith("日元弱而犹有力之生扶——月干甲（贴日干、坐下有根、无伤——有力）、日支寅（生扶、无伤）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        // 「局中印星过旺反而格局不高」——印二字皆得官之生；引擎「物极必反」之注以亢乘（一行当令满五字）为度，此局木止二字、不注（「过旺」之度待师示）
+        assertEquals(2, yYinWang.wuXing.items.first { it.element == Element.WOOD }.count)
+        assertTrue("${yYinWang.geJuNotes}", yYinWang.geJuNotes.none { it.contains("物极必反") })
+        // 「高文凭为官为富」「好工作」「高中毕业」「为人打工」「收入一般」「母个高漂亮能干」「夫必能干为官」——六亲取象与应事之法，不判
+        run {
+            val old = YongShenCalculator.analyze(yinWang)
+            val strength = StrengthEngine.analyze(yinWang)
+            val teShu = TeShuGeJuCalculator.analyze(yinWang)
+            val jb = JinBiaoCalculator.analyze(yinWang, null, Gender.FEMALE)
+            println("[云博第十章四节十一·论格局高低 8 之又例二 坤] ${yinWang.birthDateTime} ${yinWang.fullBazi}｜云博：${yYinWang.wangShuai}｜${yYinWang.geJu}｜${yYinWang.xunKongNote}")
+            println(
+                "[云博第十章四节十一·论格局高低 8 之又例二 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
     }
