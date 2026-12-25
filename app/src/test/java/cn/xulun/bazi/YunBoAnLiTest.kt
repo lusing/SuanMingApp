@@ -1212,6 +1212,8 @@ class YunBoAnLiTest {
             C("第十章四节七例1 黑龙江王某", arrayOf("乙", "巳", "庚", "辰", "戊", "午", "甲", "寅"), M, 1965, 1965, "从弱格", "身弱", "子丑"),
             // 第十章四节七例2 伟人邓某 甲辰 壬申 戊子 庚申——「此命从弱格」：局中无印比之字（年支辰——辰丑不帮扶戊己土），从弱格·从食伤（从儿）（合）
             C("第十章四节七例2 伟人邓某", arrayOf("甲", "辰", "壬", "申", "戊", "子", "庚", "申"), M, 1904, 1904, "从弱格", "身弱", "午未"),
+            // 第十章四节八例 泥尔河赵某 癸巳 庚申 丙午 庚寅——「（身弱用印比）」「丙火日元弱」而引擎以身旺论（日支午为坐下之根、不受制），旺衰、格局皆与师断不合
+            C("第十章四节八例 泥尔河赵某", arrayOf("癸", "巳", "庚", "申", "丙", "午", "庚", "寅"), M, 1953, 1953, "身弱用印比", "身旺", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1359,6 +1361,33 @@ class YunBoAnLiTest {
         assertEquals(2, yDeng7.zhiLiDu.first { it.label == "日支子" }.zeng) // 「子水财星旺」——申子合绊者二
         assertEquals(2, yDeng7.zhiYong.count { it.text.startsWith("申子合绊（生地半合·合化水）——") })
         // 「故为高官」「人民富足」「富裕的原因为科技兴国」「难免有个别贪官出现」——社会现实性之取象，不判
+        // 第十章四节·八例 泥尔河赵某 癸巳 庚申 丙午 庚寅（1953-08-23 寅时；逆排，癸阴年生男；起运「58.6 68.6 78.6 88.6 98.6」）：大运「己未 戊午 丁巳 丙辰 乙卯」；
+        //   「月令申金二次受制不旺，但是月干庚金及时干庚金耗身，丙火日元生于申月又弱，丙火日元弱取坐下午火及年支巳火帮身为用。此命身弱，年干癸水官星泄月干庚金
+        //   启了好作用为官命，或者说癸水不克日元丙火。为村支书记，申金偏财二次受制，此命偏富，二婚命。丁巳大运，己未年、未土合绊巳火、午火。申金财星无制此年丧妻，
+        //   偏才为忌不受制，财星作用不利时先应妻子。丁巳大运、壬戌年，戌土合绊午火泄巳火、申金偏财无制、此年丧父。乙卯大运、戊寅年，戊土合绊癸水官星此年升为村支书」
+        //   ——旺衰、格局皆不合（师身弱用印比；引擎身旺·身旺格（扶抑）：日支午为坐下之根、不受制——「日主有强根」之基线；试「月干、时干皆克泄耗贴身者不以强根论旺」
+        //   则第七章例三翻异，故不落）；命局与运岁之条皆合
+        val zhao8 = chartOf(s("癸"), b("巳"), s("庚"), b("申"), s("丙"), b("午"), s("庚"), b("寅"), fromYear = 1953, toYear = 1953)
+        val yZhao8 = YunBoCalculator.analyze(zhao8, DaYunCalculator.compute(zhao8, Gender.MALE), Gender.MALE)
+        assertEquals("1953-08-23T03:00", zhao8.birthDateTime.toString())
+        assertEquals(listOf("己未运", "戊午运", "丁巳运", "丙辰运", "乙卯运"), yZhao8.yuns.take(5).map { it.yunName })
+        assertTrue(yZhao8.yuns[0].yearRange, yZhao8.yuns[0].yearRange.startsWith("1958")) // 「58.6」
+        assertEquals("日柱丙午属甲辰旬——旬空寅卯（局中时支寅空亡）", yZhao8.xunKongNote) // 「（寅卯空）」——时支寅空
+        assertEquals(2, yZhao8.zhiLiDu.first { it.label == "月支申" }.zhi) // 「月令申金二次受制」「申金偏财二次受制」（巳申合绊、日支午克）
+        assertEquals("身旺", yZhao8.wangShuai) // 师「丙火日元弱」——不合
+        assertEquals("身旺格（扶抑）", yZhao8.geJu) // 师「身弱用印比」——不合
+        assertEquals("月干庚生年干癸——庚金生癸水，月干庚金被年干癸水化泄", yZhao8.ganHuaNotes[0]) // 「年干癸水官星泄月干庚金」
+        assertEquals(listOf("庚生癸·力小（异性相生力小）"), yZhao8.ganGuanXi[0].actions) // 「癸水不克日元丙火」——年干不与日干直接作用
+        val dingSi8 = yZhao8.yuns.single { it.yunName.startsWith("丁巳") }
+        assertEquals("1978-1987", dingSi8.yearRange) // 「78.6」
+        assertTrue("${dingSi8.liuNianZhiNotes}", dingSi8.liuNianZhiNotes.contains("1979己未：流年支未与命局年支巳、日支午成三会南方火局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论")) // 「未土合绊巳火、午火」
+        assertTrue("${dingSi8.liuNianZhiNotes}", dingSi8.liuNianZhiNotes.contains("1979己未：流年支未合命局日支午（午未合绊·六合·合化土）——未增力、午减力"))
+        assertTrue("${dingSi8.liuNianZhiNotes}", dingSi8.liuNianZhiNotes.contains("1982壬戌：流年支戌合命局日支午（午戌合绊·墓地半合·合化火）——戌增力、午减力")) // 「戌土合绊午火」
+        assertTrue("${dingSi8.liuNianZhiShengKeNotes}", dingSi8.liuNianZhiShengKeNotes.contains("1982壬戌：流年支戌泄命局年支巳（命局年支巳生戌）")) // 「泄巳火」
+        val yiMao8 = yZhao8.yuns.single { it.yunName.startsWith("乙卯") }
+        assertEquals("1998-2007", yiMao8.yearRange) // 「98.6」
+        assertTrue("${yiMao8.liuNianNotes}", yiMao8.liuNianNotes.contains("1998戊寅：流年干戊合命局年干癸（戊癸合化火）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化")) // 「戊土合绊癸水官星」
+        // 「此年丧妻」「此年丧父」「此年升为村支书」「二婚命」「偏富」——双重性（财星先应妻、后应父）之应事，不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
