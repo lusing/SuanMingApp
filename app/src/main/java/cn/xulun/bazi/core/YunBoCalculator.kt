@@ -699,7 +699,13 @@ object YunBoCalculator {
             netOf(it) + zhiLiDu[PillarBranchLabels.indexOfFirst { l -> it.label.startsWith(l) }]
                 .events.count { e -> e.endsWith("→ 泄（减力）") && e.contains("生") && !e.contains("（同柱支生干）") } >= 3
         }
-        val shangShiYouLi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter(youLi)
+        // 【明文】第八章·八例「只有伤食旺于月令并且泄身有力时才可能从强用伤食」；第六章·8 冯玉祥（壬午 庚戌 己酉 庚午；第十章四节·（十一）6
+        // 同盘重出「从旺用印比，伤被制」）「局中伤食被制已经担不起命局用神之力，己土日元必从旺。从旺用印比……有的书中认为冯玉祥的命局为
+        // 身旺用伤是不对的」——**二次受制（及以上）之食伤支不得为「从强用伤食」之用**：虽得同柱之生相抵（净受伤一次）而犹可为根，已担不起
+        // 用神之力；一次受制者犹可（第十章二节二例2 海伦某女 日支午受制一次——师曰「从强用伤食」）。唯施于此注，不改格局之判
+        fun shouZhiBuYuYi(g: GeZi) = g.branch == null || zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhi <= 1
+        val shangShiYouLi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter { youLi(it) && shouZhiBuYuYi(it) }
+        val shangShiErZhi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter { youLi(it) && !shouZhiBuYuYi(it) }
         // 【基线】贴日干之官杀与日干相冲者（乙辛、丁癸……克身力大），虽自身受伤亦碍从强——从旺不成，身旺用官、伤：
         // 第十章三节九例3（戊寅 甲子 乙酉 辛巳）「此命局从旺不成只能身旺用官、伤。局中官为用被制重为官灾命」、
         // 第七章例八（壬寅 辛亥 乙丑 辛巳）「身旺格……时干辛金受伤，为官灾命」；三例一之月干丁克辛乃异性克力小、不相冲，不碍
@@ -737,7 +743,14 @@ object YunBoCalculator {
                         "${hao}——启了好作用（第十章二节六例2「亥水官星泄酉金财星启了好作用」、第十章四节·九例1「年支亥水生月令寅木不克身」【基线】）"
                 }
             }
-            val shangShiText = if (shangShiYouLi.isEmpty()) "" else "；食伤${shangShiYouLi.joinToString("、") { it.label }}泄身为用——从强用伤食"
+            val shangShiText = when {
+                shangShiYouLi.isNotEmpty() -> "；食伤${shangShiYouLi.joinToString("、") { it.label }}泄身为用——从强用伤食"
+                shangShiErZhi.isNotEmpty() ->
+                    "；食伤" + shangShiErZhi.joinToString("、") { g ->
+                        g.label + "（" + zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhiZhi + "）"
+                    } + "——已担不起用神之力，不以伤食为用（第六章·8 冯玉祥「局中伤食被制已经担不起命局用神之力，己土日元必从旺。从旺用印比」）"
+                else -> ""
+            }
             return "从强格·$sub" to listOf(
                 "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}），$keXieText$shangShiText——从强格·$sub。",
                 "用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
