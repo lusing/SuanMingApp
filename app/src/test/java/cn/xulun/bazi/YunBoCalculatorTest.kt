@@ -1233,13 +1233,29 @@ class YunBoCalculatorTest {
         // 「时干甲木弱而无根必从旺……局中庚金用神旺极，无伤食来泄反而不吉，伤食为口才，金主肺。肺司声，伤食为忌故为哑子」
         val e = YunBoCalculator.analyze(chart("戊申", "庚申", "庚申", "甲申"), null)
         assertEquals("日柱庚申属甲寅旬——旬空子丑", e.xunKongNote)
-        assertEquals("身旺", e.wangShuai) // 月令申金帮扶而不受制（从旺格之判待授）
+        assertEquals("身旺", e.wangShuai) // 月令申金帮扶而不受制（「此命局为从旺」——格局从强格·从比，见下）
         // 金六字当令、局中无火——亢乘·金旺无火
         assertEquals(6, e.wuXing.items.first { it.element == Element.METAL }.count)
         assertEquals(listOf("亢乘·金旺无火·亢极易折"), e.wuXing.shiHeng.map { "${it.type.chinese}·${it.phrase}" })
         // 「时干甲木弱而无根」——甲木生于申月：令为之官杀，最衰；局中无水木之根（甲木一字）
         assertEquals(0, YunBoCalculator.shuaiWangDu(Element.WOOD, Element.METAL))
         assertEquals(1, e.wuXing.items.first { it.element == Element.WOOD }.count)
+        // 〔第十章四节十一·论格局高低 8「用神旺有一定限度，过旺者为物极必反，格局反而不高」——同盘重出（2026-12-26 到）：「此命局为从旺，局中庚金旺极，
+        //   无伤食来泄反而不吉」；从强格注自此缀一条——日主之五行当令而满亢乘之数（KANG_CHENG_MIN_COUNT）、局中无食伤来泄者，记「用神旺极，物极必反」
+        //   （只列事实，格局高低不判）；全量按盘配对，注文之变者唯此一盘〕
+        assertEquals("从强格·从比", e.geJu) // 「（从旺格）」
+        assertTrue(
+            e.geJuNotes[0],
+            e.geJuNotes[0].endsWith("生扶6字（年干戊、年支申、月干庚、月支申、日支申、时支申），财官皆无力——时干甲——从强格·从比。"),
+        )
+        assertTrue(
+            e.geJuNotes[1],
+            e.geJuNotes[1].endsWith("从比主富，主人富甲一方。惟金当令而6字、局中无食伤来泄——用神旺极，物极必反（第七章·九「局中庚金用神旺极，无伤食来泄反而不吉」、第十章四节·（十一）8「用神旺有一定限度，过旺者为物极必反，格局反而不高」）——格局高低不判。"),
+        )
+        // 局中有食伤、或日主之五行未满亢乘之数者不缀此条——二节二例2 海伦某女（从强格·从比，食伤月干丙、日支午；木四字）
+        val h0 = YunBoCalculator.analyze(chart("甲寅", "丙寅", "甲午", "乙丑"), null)
+        assertEquals("从强格·从比", h0.geJu)
+        assertTrue(h0.geJuNotes[1], h0.geJuNotes[1].endsWith("从比主富，主人富甲一方。") && !h0.geJuNotes[1].contains("物极必反"))
     }
 
     @Test
@@ -1609,7 +1625,7 @@ class YunBoCalculatorTest {
             "壬午 庚戌 己酉 庚午" to "从强格·从比", // 例十九——师：从旺格（伤食被制）；四节十一·论格局高低 6 之例 同盘重出
             "壬寅 甲辰 乙未 丁亥" to "从强格·从比", // 八章例——师：从旺（日支未衰于月令）
             "戊申 丁巳 辛丑 庚寅" to "从强格·从比", // 八章三例一——师：从强格（丁被戊化泄、寅被庚盖头克）
-            "戊申 庚申 庚申 甲申" to "从强格·从比", // 九章例——师：从旺格
+            "戊申 庚申 庚申 甲申" to "从强格·从比", // 九章例——师：从旺格（四节十一·论格局高低 8 之例 同盘重出——用神旺极，无伤食来泄反而不吉）
             "乙亥 戊寅 丙子 甲午" to "从强格·从印", // 九章例二（《滴天髓》命例）——师：从强格
             "壬申 庚戌 乙卯 乙酉" to "从弱格·从官杀", // 第十章二例一 蔡成勋命造——日支卯木二次受伤无力帮身，乙木日元从弱
             "甲寅 丙寅 甲午 乙丑" to "从强格·从比", // 第十章二节二例二 海伦某女——时支丑土弱而被乙木盖头克无力，伤食泄身为用，从强用伤食

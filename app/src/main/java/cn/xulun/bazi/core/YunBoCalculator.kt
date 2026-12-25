@@ -718,6 +718,12 @@ object YunBoCalculator {
             val yinN = zi.count { it.shengFu && it.lei == YunBoShiShenLei.YIN_XIAO }
             val biN = shengFuN - yinN
             val sub = if (yinN > biN && lingBangFu(day, lingBranch).first == YunBoShiShenLei.YIN_XIAO) "从印" else "从比"
+            // 【明文】用神之旺有其度——第七章·九「从旺格按常理局中用神庚金旺吉，但是八字就是这样的……此八字局中庚金用神旺极，无伤食来泄
+            // 反而不吉」、第十章四节·（十一）论格局高低 8「用神旺有一定限度，过旺者为物极必反，格局反而不高」（天生哑子 戊申 庚申 庚申 甲申
+            // 同盘重出）：日主之五行（比劫——从强用神之主）当令而满亢乘之数（KANG_CHENG_MIN_COUNT）、局中无食伤来泄者，缀此一条——只列事实，格局高低不判
+            val riZhuN = bazi.pillars.sumOf { p -> (if (p.stem.element == dayEl) 1 else 0) + (if (p.branch.element == dayEl) 1 else 0) }
+            val wuShiShang = zi.none { it.lei == YunBoShiShenLei.SHI_SHANG && !it.kong }
+            val yongWangJi = lingBranch.element == dayEl && riZhuN >= KANG_CHENG_MIN_COUNT && wuShiShang
             val keXieText = when {
                 caiGuan.isEmpty() -> "局中无财官"
                 qiHao.isEmpty() -> "财官皆无力——" + caiGuan.joinToString("、") { it.label }
@@ -755,7 +761,13 @@ object YunBoCalculator {
                 "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}），$keXieText$shangShiText——从强格·$sub。",
                 "用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
                     "有食伤者行食伤运亦吉，食伤生财者行财运亦吉；" +
-                    (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。"),
+                    (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。") +
+                    (if (yongWangJi) {
+                        "惟${dayEl.chinese}当令而${riZhuN}字、局中无食伤来泄——用神旺极，物极必反（第七章·九「局中庚金用神旺极，无伤食来泄反而不吉」、" +
+                            "第十章四节·（十一）8「用神旺有一定限度，过旺者为物极必反，格局反而不高」）——格局高低不判。"
+                    } else {
+                        ""
+                    }),
             )
         }
         // 第十章四节·一（一）2、3：空亡之月支、时支等于没有——其名不入「克泄耗」之列（四节·四例7 坤 己未 乙亥 甲申 庚午：时支午空亡）
