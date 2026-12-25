@@ -1217,6 +1217,8 @@ class YunBoAnLiTest {
             // 第十章四节九例1 书中命例 辛亥 庚寅 丙戌 辛卯——讲义标「（身旺格）」而文曰「丙火日元从旺格」，从其文：局中庚、辛金在天干无根，年支亥水生月令寅木不克身——
             //   从强格·从印（合；「财官支与生扶之支六合合绊而令其增力者不碍从强」自本例落地）；壬辰、甲午为顺排第二、四步——辛阴年生女，锚为坤造
             C("第十章四节九例1 书中命例", arrayOf("辛", "亥", "庚", "寅", "丙", "戌", "辛", "卯"), F, 1971, 1971, "身旺格（文曰：丙火日元从旺格）", "身旺", "午未"),
+            // 第十章四节九例2 书中例坤 丙戌 丁酉 庚戌 壬午——「此命从弱」：月令酉三次受制（年支戌克、日支戌克、月干丁克），戌不生金——从弱格·从官杀（合）
+            C("第十章四节九例2 书中例坤", arrayOf("丙", "戌", "丁", "酉", "庚", "戌", "壬", "午"), F, 1946, 1946, "此命从弱", "身弱", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1417,6 +1419,52 @@ class YunBoAnLiTest {
         assertEquals("2004甲申：流年干甲冲命局月干庚：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（庚之金力弱，减力大）", jiaWu9.liuNianNotes.single { it.startsWith("2004甲申：") }) // 「甲申年，甲冲庚」
         assertEquals("2004甲申：流年支申冲命局月支寅（寅申相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤", jiaWu9.liuNianZhiNotes.single { it.startsWith("2004甲申：") }) // 「申冲寅」
         // 「戌为姐姐，寅木克戌土为戌土的官星即代表姐夫」「姐夫用金属打死姐姐」「母去世」「爷爷去世」——变通规律之取象、应事，不判
+        // 第十章四节·九例2 书中例坤 丙戌 丁酉 庚戌 壬午（1946-10-03 午时；逆排，丙阳年生女；辽宁易友提供）：「此命从弱，壬水食神为子，午火为壬水的偏财即代表女人钱财，
+        //   午火为用壬水克坐下午火必不吉，戌土为壬水的官星不克壬水子有官灾。子的官灾与女人或钱财有关。壬辰大运，辰冲戌戌减力不吉，戌减力制庚金力小，庚有力生壬旺，
+        //   壬旺克午有力子有官灾，另外壬运壬合丁冲丙子官灾在外面发生。子有官灾的原因在自己没有头脑（庚为壬的印）。辛卯大运，丙戌年，卯合绊戌大凶，夫亡。……
+        //   实际此人之夫患胃癌死与丙戌年巳月，其子犯强奸在辰运入狱至今未出」——旺衰、格局皆合；运岁之条皆合。【疑讹】「死与丙戌年」当作「死于丙戌年」
+        val kun92 = chartOf(s("丙"), b("戌"), s("丁"), b("酉"), s("庚"), b("戌"), s("壬"), b("午"), fromYear = 1946, toYear = 1946)
+        val yKun92 = YunBoCalculator.analyze(kun92, DaYunCalculator.compute(kun92, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1946-10-03T11:00", kun92.birthDateTime.toString())
+        assertEquals(listOf("丙申运", "乙未运", "甲午运", "癸巳运", "壬辰运", "辛卯运"), yKun92.yuns.take(6).map { it.yunName })
+        assertEquals("日柱庚戌属甲辰旬——旬空寅卯", yKun92.xunKongNote) // 「（寅卯空）」
+        assertEquals(3, yKun92.zhiLiDu.first { it.label == "月支酉" }.zhi) // 月令酉三次受制（年支戌克、日支戌克、月干丁克）
+        assertEquals("身弱", yKun92.wangShuai) // 「此命从弱」
+        assertEquals("从弱格·从官杀", yKun92.geJu)
+        assertEquals(
+            listOf(
+                "月干丁火克月支酉金·力大（同性）——天干作用地支，月支酉减力",
+                "日支戌克日干庚——未戌土之中藏火，克金·力大（同性）",
+                "时干壬水克时支午火·力大（同性）——天干作用地支，时支午减力",
+            ),
+            yKun92.tongZhuNotes,
+        ) // 「壬水克坐下午火」
+        assertEquals(listOf("庚生壬·力大（同性相生力大）"), yKun92.ganGuanXi[2].actions) // 「庚有力生壬」
+        val renChen92 = yKun92.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1995-2004", renChen92.yearRange) // 「在辰运入狱」
+        assertTrue(renChen92.heNote, renChen92.heNote.startsWith("运干壬合命局月干丁（丁壬合化木）")) // 「壬合丁」
+        assertTrue(renChen92.chongNote, renChen92.chongNote.startsWith("运干壬冲命局年干丙：丙壬相冲")) // 「冲丙」
+        assertEquals(
+            listOf(
+                "运支辰冲命局年支戌（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+                "运支辰合命局月支酉（辰酉合绊·六合·合化金）——酉增力、辰减力；然月支酉在原局已受制（很弱），亦减力（土多金埋）",
+                "运支辰冲命局日支戌（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+            ),
+            renChen92.yunZhiNotes,
+        ) // 「辰冲戌戌减力」
+        val xinMao92 = yKun92.yuns.single { it.yunName.startsWith("辛卯") }
+        assertEquals("2005-2014", xinMao92.yearRange) // 丙戌年（2006）在其中
+        assertEquals("运支卯虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", xinMao92.yunKongNote)
+        assertEquals(
+            listOf(
+                "运支卯合命局年支戌（卯戌合绊·六合·合化火）——两方均减力",
+                "运支卯冲命局月支酉（卯酉相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+                "运支卯合命局日支戌（卯戌合绊·六合·合化火）——两方均减力",
+            ),
+            xinMao92.yunZhiNotes,
+        ) // 「卯合绊戌」
+        assertEquals("2006丙戌：流年干丙冲命局时干壬：丙壬相冲——相冲双方均减力，旺者减力小，弱者减力大（壬之水力弱，减力大）", xinMao92.liuNianNotes.single { it.startsWith("2006丙戌：") })
+        // 「子有官灾」「夫亡」「戌土为胃卯为肝」「死于丙戌年巳月」——变通规律之取象、应事与流月，不判
         // 二节四例一 长山乡马某 乙巳 己卯 辛巳 庚寅（1965）：乙亥大运「壬午年，壬水泄庚金生乙木大吉」「乙木合绊庚金」
         val ma = chartOf(s("乙"), b("巳"), s("己"), b("卯"), s("辛"), b("巳"), s("庚"), b("寅"), fromYear = 1965, toYear = 1965)
         val ym = YunBoCalculator.analyze(ma, DaYunCalculator.compute(ma, Gender.MALE), Gender.MALE)
