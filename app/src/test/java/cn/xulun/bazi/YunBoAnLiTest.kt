@@ -1205,6 +1205,9 @@ class YunBoAnLiTest {
             // 第十章四节五例5 乾 戊申 壬戌 壬申 庚戌——「年干戊土被年支申金化泄已无力，壬水日元从强」：年干戊生年支申而申为令（月令戌空亡以年支申为令）——
             //   被旺化无力，财官皆无力，从强格·从印（合；「克泄耗之干生坐支而坐支当令者无力」自本例落地）
             C("第十章四节五例5 乾", arrayOf("戊", "申", "壬", "戌", "壬", "申", "庚", "戌"), M, 1968, 1968, "从强格", "身旺", "戌亥"),
+            // 第十章四节六例1 上集江某 癸丑 壬戌 甲辰 戊辰——「甲木日元从弱，取财官伤为用」：月干壬被坐下戌土克、年干癸不贴日干——无有力之生扶，从弱格·从财（合）；
+            //   讲义列大运「癸亥 甲子 乙丑 丙寅 丁卯」顺排——锚为坤造（师断「己未大运」与所列不合，存疑）
+            C("第十章四节六例1 上集江某", arrayOf("癸", "丑", "壬", "戌", "甲", "辰", "戊", "辰"), F, 1973, 1973, "从弱格", "身弱", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1475,6 +1478,42 @@ class YunBoAnLiTest {
         ) // 「辛巳流年，巳火合绊申金大凶」
         assertTrue("${bingYin5.liuNianDuiYunNotes}", bingYin5.liuNianDuiYunNotes.contains("2001辛巳：流年干辛合运干丙（丙辛合化水）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
         // 「固定组合被破坏时就会应事……申金被制戊土无制时必有官方不顺」「开车撞死人破财出官司」「申为道路为金属为车。寅为头部与四肢」——应事、取象，不判
+        // 第十章四节·六例1 上集江某 癸丑 壬戌 甲辰 戊辰（讲义列大运「癸亥 甲子 乙丑 丙寅 丁卯」——顺排，癸（阴年）生女，锚为坤造；师断曰「己未大运」——己未为逆排
+        //   （乾造）第三步，与所列大运不合：按顺排，己卯年（1999）在乙丑运 1995–2004；按逆排，己未运 2002–2011 不含己卯年（1999 在庚申运）——存疑待师核）：
+        //   「甲木日元生于戌月弱，月干壬水有年干癸水相帮有生甲木之力，但壬水被坐下戌土克生身力微。甲木日元从弱，取财官伤为用。此格局中印星生身不吉，
+        //   局中关键为月令戌土克壬水为吉，但戌土在局中已经二次受伤克壬水之力已减。己未大运，己土合绊甲木，甲木被绊不克坐下辰土。辰土无制冲戌力大。
+        //   己卯流年，卯木再一次绊伤月令戌土。壬水无制，命主当年因肝病死亡。木为肝，壬为水。（命主为肝硬化。）」——旺衰、格局皆合；运岁之条皆合
+        val jiang6 = chartOf(s("癸"), b("丑"), s("壬"), b("戌"), s("甲"), b("辰"), s("戊"), b("辰"), fromYear = 1973, toYear = 1973)
+        val yJiang6 = YunBoCalculator.analyze(jiang6, DaYunCalculator.compute(jiang6, Gender.FEMALE), Gender.FEMALE)
+        assertEquals("1973-11-04T07:00", jiang6.birthDateTime.toString())
+        assertEquals(listOf("癸亥运", "甲子运", "乙丑运", "丙寅运", "丁卯运"), yJiang6.yuns.take(5).map { it.yunName }) // 讲义所列（顺排）
+        assertEquals("日柱甲辰属甲辰旬——旬空寅卯", yJiang6.xunKongNote) // 「（寅卯空）」
+        assertEquals("身弱", yJiang6.wangShuai) // 「甲木日元生于戌月弱」
+        assertEquals("从弱格·从财", yJiang6.geJu) // 「甲木日元从弱，取财官伤为用」
+        assertEquals(listOf("癸壬比和（同属水，无生克合）"), yJiang6.ganGuanXi[0].actions) // 「月干壬水有年干癸水相帮」
+        assertEquals(listOf("壬生甲·力大（同性相生力大）"), yJiang6.ganGuanXi[1].actions) // 「有生甲木之力」
+        assertEquals(
+            listOf(
+                "年支丑土克年干癸水·力大（同性）——地支作用天干，年干癸减力",
+                "月支戌土克月干壬水·力大（同性）——地支作用天干，月干壬减力",
+                "日干甲木克日支辰土·力大（同性）——天干作用地支，日支辰减力",
+            ),
+            yJiang6.tongZhuNotes,
+        ) // 「壬水被坐下戌土克生身力微」「局中关键为月令戌土克壬水为吉」「甲木……克坐下辰土」
+        assertEquals(2, yJiang6.zhiLiDu.first { it.label == "月支戌" }.zhi) // 「戌土在局中已经二次受伤」（丑戌互刑、辰戌相冲）
+        assertTrue("${yJiang6.zhiYong}", yJiang6.zhiYong.any { it.pair == "月支戌—日支辰" && it.text.startsWith("辰戌相冲") }) // 「辰土……冲戌」
+        val yiChou6 = yJiang6.yuns.single { it.yunName.startsWith("乙丑") }
+        assertEquals("1995-2004", yiChou6.yearRange) // 己卯年（1999）在其中
+        assertTrue("${yiChou6.yunZhiNotes}", yiChou6.yunZhiNotes.contains("运支丑与命局月支戌（丑戌）互刑——两方均受伤")) // 「再一次」——运先刑戌
+        assertTrue("${yiChou6.liuNianNotes}", yiChou6.liuNianNotes.contains("1999己卯：流年干己合命局日干甲（甲己合化土）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化")) // 「己土合绊甲木」——己为己卯年之干
+        assertTrue("${yiChou6.liuNianZhiNotes}", yiChou6.liuNianZhiNotes.contains("1999己卯：流年支卯合命局月支戌（卯戌合绊·六合·合化火）——两方均减力")) // 「卯木再一次绊伤月令戌土」
+        // 乾造（逆排）则己未运 2002–2011（运干己合日干甲），而己卯年 1999 在庚申运——师断「己未大运」与讲义所列大运（顺排）不合，存疑
+        val yJiang6M = YunBoCalculator.analyze(jiang6, DaYunCalculator.compute(jiang6, Gender.MALE), Gender.MALE)
+        val jiWei6 = yJiang6M.yuns.single { it.yunName.startsWith("己未") }
+        assertEquals("2002-2011", jiWei6.yearRange)
+        assertTrue(jiWei6.heNote, jiWei6.heNote.startsWith("运干己合命局日干甲（甲己合化土）"))
+        assertEquals("庚申运", yJiang6M.yuns.single { it.yearRange.split("-")[0].toInt() <= 1999 && it.yearRange.split("-")[1].toInt() >= 1999 }.yunName)
+        // 相对论之总说（「不同格局中六亲的旺衰所占的相对百分比不同……在不同的格局就会有吉凶大小之分」）——通则未授细则，引擎不落；「因肝病死亡」之应不判
         // 第十章三节三例（乾 癸丑 丁巳 庚申 庚辰——第二节·一例3 重出，1973）：大运「丙辰 乙卯 甲寅 癸丑 壬子」；「甲寅大运，丁亥年，
         //   甲木财星生丁火官星，寅木冲申金大吉财发千万」——引擎：甲寅运自 1999 年至 2008 年，丁亥年（2007）在其中；
         //   「寅木冲申金」＝运支寅冲命局日支申；「甲木财星生丁火官星」——甲为运干、丁为流年干（运与年之间）兼命局月干，运干甲生月干丁
