@@ -1199,6 +1199,9 @@ class YunBoAnLiTest {
             C("第十章四节三例二 广东冯某", arrayOf("辛", "卯", "壬", "辰", "甲", "辰", "癸", "酉"), M, 1951, 1951, "身弱用印比", "身弱", "寅卯"),
             // 第十章四节四例一 坤 乙未 己丑 庚寅 戊寅——「庚金日元从弱格」而引擎作身弱格（扶抑）（月支丑二次受伤而制神皆受伤——仍有力量），与师断不合
             C("第十章四节四例一 坤", arrayOf("乙", "未", "己", "丑", "庚", "寅", "戊", "寅"), F, 1955, 1956, "从弱格", "身弱", "午未"),
+            // 第十章四节五例4 乾 丙戌 庚子 甲辰 乙丑——「月令子水二次受制，甲木日元从弱」而引擎以身旺论（月令子二次受制而月干庚金生之——既逢生又受制，
+            //   净受伤一次），旺衰、格局皆与师断不合；讲义此盘近世无之——丙戌年子月甲辰日见于 1826、1886、2066，锚于 1886（丙寅年 1926 在甲辰运中）
+            C("第十章四节五例4 乾", arrayOf("丙", "戌", "庚", "子", "甲", "辰", "乙", "丑"), M, 1886, 1887, "身弱用印比（月令子水二次受制，甲木日元从弱）", "身旺", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1398,6 +1401,45 @@ class YunBoAnLiTest {
         assertTrue("${wuShen.liuNianDuiYunNotes}", wuShen.liuNianDuiYunNotes.contains("2000庚辰：流年干庚泄运干戊（运干戊生流年干庚）·力大（同性相生力大）")) // 「庚金逢戊土大运生力量加强」
         // 「此命局很多易友首先会去断申子辰三合绊」——引擎列其事实（以绊论）；师以此断为非——以命局之组合为中心；「提升为科主任」之应不判
         assertTrue("${wuShen.liuNianZhiNotes}", wuShen.liuNianZhiNotes.contains("2000庚辰：流年支辰与运支申、命局年支子成三合水局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）"))
+        // 第十章四节·五例4 乾 丙戌 庚子 甲辰 乙丑（讲义近世无此盘——丙戌年子月甲辰日见于 1826、1886、2066；锚于 1886-12-10 丑时）：大运「辛丑 壬寅 癸卯
+        //   甲辰 乙巳」（顺排，丙阳年生男）；「月令子水二次受制，甲木日元从弱。局中辰土偏财为父，被甲木克制大吉。辰土被甲木克为命局的固定组合规律，一但
+        //   甲木被制，辰土偏财无制必会丧父。甲辰大运，丙寅年。丙火泄甲木不吉，甲木受伤不克辰土，辰土偏财无制此年丧父。易友也许会问寅木克辰土，
+        //   辰土同样受制为何丧父？这是面授内容，现在暂时保守。……寅木克辰土只不过是外因，甲木受伤才会引起辰土无制这个变化。固定规律与中心规律是
+        //   相辅相成缺一不可的」——旺衰、格局与师断不合（师从弱；引擎身旺·身旺格（扶抑）：月令子二次受制而月干庚金生之，净受伤一次）；运岁之条皆合
+        val gu4 = chartOf(s("丙"), b("戌"), s("庚"), b("子"), s("甲"), b("辰"), s("乙"), b("丑"), fromYear = 1886, toYear = 1887)
+        val yg4 = YunBoCalculator.analyze(gu4, DaYunCalculator.compute(gu4, Gender.MALE), Gender.MALE)
+        assertEquals("1886-12-10T01:00", gu4.birthDateTime.toString())
+        assertEquals(listOf("辛丑运", "壬寅运", "癸卯运", "甲辰运", "乙巳运"), yg4.yuns.take(5).map { it.yunName })
+        assertEquals("日柱甲辰属甲辰旬——旬空寅卯", yg4.xunKongNote) // 「（寅卯空）」
+        assertEquals(2, yg4.zhiLiDu.first { it.label == "月支子" }.zhi) // 「月令子水二次受制」（年支戌克、子辰合绊）
+        assertEquals(1, yg4.zhiLiDu.first { it.label == "月支子" }.zeng) // 月干庚金生月支子水——引擎以得生抵消一次受制：净受伤一次
+        assertEquals("身旺", yg4.wangShuai) // 师「甲木日元从弱」——不合
+        assertEquals("身旺格（扶抑）", yg4.geJu) // 师从弱——不合
+        assertEquals(
+            listOf(
+                "日干甲木克日支辰土·力大（同性）——天干作用地支，日支辰减力",
+                "时干乙木克时支丑土·力大（同性）——天干作用地支，时支丑减力",
+            ),
+            yg4.tongZhuNotes,
+        ) // 「辰土偏财为父，被甲木克制」「辰土被甲木克为命局的固定组合规律」
+        val jiaChen4 = yg4.yuns.single { it.yunName.startsWith("甲辰") }
+        assertEquals("1925-1934", jiaChen4.yearRange) // 丙寅年（1926）在其中
+        assertTrue(jiaChen4.laiYunNote, jiaChen4.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干甲即命局日干甲、支辰即命局日支辰")) // 甲辰运即日柱
+        assertEquals(listOf("1926丙寅：流年干丙泄日干甲（日干甲生流年干丙）·力大（同性相生力大）"), jiaChen4.liuNianGanNotes.filter { it.startsWith("1926丙寅：") && it.contains("日干甲") }) // 「丙火泄甲木不吉，甲木受伤」
+        assertTrue("${jiaChen4.liuNianDuiYunNotes}", jiaChen4.liuNianDuiYunNotes.contains("1926丙寅：流年干丙泄运干甲（运干甲生流年干丙）·力大（同性相生力大）"))
+        assertTrue("${jiaChen4.liuNianZhiShengKeNotes}", jiaChen4.liuNianZhiShengKeNotes.contains("1926丙寅：流年支寅克命局日支辰·木克土")) // 「寅木克辰土……只不过是外因」
+        assertTrue("${jiaChen4.liuNianDuiYunNotes}", jiaChen4.liuNianDuiYunNotes.contains("1926丙寅：流年支寅克运支辰·木克土"))
+        assertEquals(listOf("1926丙寅：命局之干支来到流年上——流年干丙即命局年干丙、支寅不在命局"), jiaChen4.liuNianLaiYunNotes.filter { it.startsWith("1926丙寅：") })
+        // 力量的转换规律（四节·五例3）：运干甲即日干甲——与月干庚甲庚相冲；运支辰即日支辰——与月支子子辰合绊；丙寅年——流年干丙即年干丙、流年支寅不在命局，无
+        assertEquals(
+            listOf(
+                "运干甲即命局日干甲：命局中日干甲与月干庚甲庚相冲（相互）——运干甲来到大运上，命局不回头作用大运（第十章·二·三）：运干甲单向作用于月干庚——由相互作用变单向作用，力量加强（力量的转换规律——第十章四节·五例3）",
+                "运支辰即命局日支辰：命局中日支辰与月支子子辰合绊（墓地半合·合化水）（相互）——运支辰来到大运上，命局不回头作用大运（第十章·二·三）：运支辰单向作用于月支子——由相互作用变单向作用，力量加强（力量的转换规律——第十章四节·五例3）",
+            ),
+            jiaChen4.zhuanHuanNotes,
+        )
+        assertTrue("${jiaChen4.liuNianZhuanHuanNotes}", jiaChen4.liuNianZhuanHuanNotes.none { it.startsWith("1926丙寅：") })
+        // 「此年丧父」——应事不判；「辰土偏财为父」——十神之代表；「面授内容」——未授
         // 第十章三节三例（乾 癸丑 丁巳 庚申 庚辰——第二节·一例3 重出，1973）：大运「丙辰 乙卯 甲寅 癸丑 壬子」；「甲寅大运，丁亥年，
         //   甲木财星生丁火官星，寅木冲申金大吉财发千万」——引擎：甲寅运自 1999 年至 2008 年，丁亥年（2007）在其中；
         //   「寅木冲申金」＝运支寅冲命局日支申；「甲木财星生丁火官星」——甲为运干、丁为流年干（运与年之间）兼命局月干，运干甲生月干丁
