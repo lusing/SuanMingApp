@@ -2026,6 +2026,10 @@ class YunBoAnLiTest {
         assertEquals("1883-10-08T21:00", yan.birthDateTime.toString()) // 史载阎锡山生于 1883 年 10 月 8 日
         assertEquals(listOf("庚申运", "己未运", "戊午运", "丁巳运", "丙辰运", "乙卯运", "甲寅运", "癸丑运"), yya.yuns.take(8).map { it.yunName })
         assertEquals("身弱格（扶抑）", yya.geJu) // 「有旺印化泄却不从弱」
+        // 〔2026-12-25：（十一）论格局高低 3 之后又重出此盘——「局中官杀虽旺，有旺印化泄却不从弱。局中官杀旺被制大吉，命主官居高位，统领一方土地。
+        //   癸丑大运，庚子年，亥子丑三会绊亥水被制，丑旺冲未，局中官旺无制克身死于台湾」——文字尽见前出，核对数不另计；补前例未锚之命局二条〕
+        assertTrue("${yya.zhiYong}", yya.zhiYong.first { it.pair == "年支未—月支酉" }.text.startsWith("年支未土克月支酉金")) // 「局中官杀旺被制」——未土制杀（年支不以空亡论）
+        assertTrue("${yya.zhiYong}", yya.zhiYong.first { it.pair == "日支酉—时支亥" }.text.startsWith("日支酉金生时支亥水")) // 「有旺印化泄」
         val jiWei = yya.yuns.single { it.yunName.startsWith("己未") }
         // 「己未……火旺制官杀之运」——未为燥土、藏火克金（第六章·7），不作土生金论
         assertTrue("${jiWei.yunZhiShengKeNotes}", jiWei.yunZhiShengKeNotes.any { it == "运支未克命局月支酉——未戌土之中藏火，克金" })
