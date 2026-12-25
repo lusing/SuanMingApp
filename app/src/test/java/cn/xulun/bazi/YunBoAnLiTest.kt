@@ -1571,171 +1571,6 @@ class YunBoAnLiTest {
         assertTrue("${renZi10.liuNianZhiNotes}", renZi10.liuNianZhiNotes.contains("2002壬午：流年支午合命局年支寅（寅午合绊·生地半合·合化火）——午增力、寅减力")) // 「午火又泄年支寅木官星」
         assertTrue("${renZi10.liuNianSheHuiNotes}", renZi10.liuNianSheHuiNotes.contains("2002壬午：流年干壬即命局年干壬：局中泄于坐下年支寅、为月干戊所克、季令处相之地$sheHuiTailX")) // 「二壬水」
         // 「即升官又易出官灾」「被免职入狱」「午为忌被下属告发」——应事，不判；「虚实之论并非可取」——师驳之，引擎本无虚实之说
-        // 第十章四节·十一例4 张作霖 乙亥 己卯 庚辰 丁丑（1875-03-19 丑时；逆排，乙阴年生男）：大运「戊寅 丁丑 丙子 乙亥 甲戌」；「庚金日元生于卯月弱，坐下辰土可生庚金为用，
-        //   时支丑土为根，庚金日元弱，取局中辰土、丑土、己土为用。时干丁火被制贵为官命。乙亥大运。乙木离开己土变旺，亥水离开卯木变弱大吉，此运必是张作霖的鼎盛时期。
-        //   亥水来到运上并不是一些书中所说破财运，反而亥水被制时发财。丙辰年，辰旺统一奉天。己未年，未制亥卯大吉统一东北」——旺衰、格局合（「己土为用」——引擎以月干己
-        //   虚浮无根、为坐下卯所克而无力，一节之异）；运岁之条皆有；运年之界：引擎乙亥运 1909–1918（整年计），己未年 1919 列于甲戌运——按起运月日（出生后 34 年 2 个月 30 天，
-        //   1909 年中起）则己未年上半年尚在乙亥运，存疑
-        val zhangZL = chartOf(s("乙"), b("亥"), s("己"), b("卯"), s("庚"), b("辰"), s("丁"), b("丑"), fromYear = 1875, toYear = 1875)
-        val yZhangZL = YunBoCalculator.analyze(zhangZL, DaYunCalculator.compute(zhangZL, Gender.MALE), Gender.MALE)
-        assertEquals("1875-03-19T01:00", zhangZL.birthDateTime.toString())
-        assertEquals(listOf("戊寅运", "丁丑运", "丙子运", "乙亥运", "甲戌运"), yZhangZL.yuns.take(5).map { it.yunName })
-        assertEquals("日柱庚辰属甲戌旬——旬空申酉", yZhangZL.xunKongNote) // 「（申酉空）」
-        assertEquals("身弱", yZhangZL.wangShuai) // 「庚金日元生于卯月弱」
-        assertEquals("身弱格（扶抑）", yZhangZL.geJu) // 「（身弱用印比）」
-        assertTrue(yZhangZL.geJuNotes[0], yZhangZL.geJuNotes[0].contains("日支辰（生扶、净受伤1次（犹可用））、时支丑（生扶、无伤）")) // 「坐下辰土可生庚金为用，时支丑土为根」
-        assertTrue("${yZhangZL.huaNotes}", yZhangZL.huaNotes.contains("日支辰生日干庚——辰土生庚金，日支辰土被日干庚金化泄"))
-        assertTrue("${yZhangZL.huaNotes}", yZhangZL.huaNotes.contains("时干丁坐时支丑——丁火生丑土，辰丑土之中藏水、泄火（晦火），丁火被坐下丑土晦伤")) // 「时干丁火被制」
-        val yiHaiZL = yZhangZL.yuns.single { it.yunName.startsWith("乙亥") }
-        assertEquals("1909-1918", yiHaiZL.yearRange) // 丙辰年（1916）在其中
-        assertTrue(yiHaiZL.laiYunNote, yiHaiZL.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干乙即命局年干乙、支亥即命局年支亥——")) // 「乙木离开」「亥水离开」
-        val sheHuiTailZL = "——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"
-        assertEquals(
-            listOf(
-                "运干乙即命局年干乙：局中得坐下年支亥之生、克月干己、季令处旺之地$sheHuiTailZL", // 「乙木离开己土变旺」
-                "运支亥即命局年支亥：局中受制1次、季令处休之地$sheHuiTailZL", // 「亥水离开卯木变弱」
-            ),
-            yiHaiZL.sheHuiNotes,
-        )
-        assertEquals(listOf("1916丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局日支辰"), yiHaiZL.liuNianLaiYunNotes.filter { it.startsWith("1916丙辰：") }) // 「丙辰年，辰旺」
-        assertEquals(listOf("1916丙辰：流年支辰即命局日支辰：局中受制1次、季令处死之地$sheHuiTailZL"), yiHaiZL.liuNianSheHuiNotes.filter { it.startsWith("1916丙辰：") })
-        val jiaXuZL = yZhangZL.yuns.single { it.yunName.startsWith("甲戌") }
-        assertEquals("1919-1928", jiaXuZL.yearRange) // 己未年（1919）——引擎以整年计，列于此运
-        assertTrue("${jiaXuZL.liuNianZhiNotes}", jiaXuZL.liuNianZhiNotes.contains("1919己未：流年支未与命局年支亥、月支卯成三合木局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「未制亥卯」
-        assertTrue("${jiaXuZL.liuNianZhiNotes}", jiaXuZL.liuNianZhiNotes.contains("1919己未：流年支未合命局月支卯（卯未合绊·墓地半合·合化木）——两方均减力"))
-        // 「鼎盛时期」「破财运」「发财」「统一奉天」「统一东北」——运断吉凶与史事，不判
-        // （十一）论格局高低 2 之又例 张作霖 乙亥 己卯 庚辰 丁丑——**（十一）例4 同盘重出**（核对数不另计）：「……取局中辰土、丑土、己土为用。月干己土弱而受制生身力微，
-        //   辰、丑为局中最得力的用神。一但受伤必出大凶。月干己土弱而受制，所以张作霖无文化，但是辰、丑印星在局中生身大吉，张作霖必是聪明能干，名镇四方。……
-        //   时干丁火被制贵为官命，丁火被制多大就当多大的官。丁火生于卯月旺所以能拥兵百万极乐一时。……此局中忌神财星旺不吉，但是张作霖并非穷命之人，
-        //   只是少年时代贫困而矣」——前例未补之条：月干己为坐下卯所克（「弱而受制生身力微」——前出「取……己土为用」之异已解）；辰、丑于甲戌运受伤之条
-        assertEquals("月支卯木克月干己土·力大（同性）——地支作用天干，月干己减力", yZhangZL.tongZhuNotes[0]) // 「月干己土弱而受制」
-        assertTrue(yZhangZL.geJuNotes[0], yZhangZL.geJuNotes[0].contains("无力之生扶：月干己（虚浮无根（坐下卯不比不生））")) // 「生身力微」
-        assertEquals("WANG", yZhangZL.zhiLiDu.first { it.label == "月支卯" }.state.name) // 「忌神财星旺」——月支卯当令、不受制
-        assertTrue("${jiaXuZL.yunZhiNotes}", jiaXuZL.yunZhiNotes.contains("运支戌冲命局日支辰（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤")) // 「辰……一但受伤必出大凶」
-        assertTrue("${jiaXuZL.yunZhiNotes}", jiaXuZL.yunZhiNotes.contains("运支戌与命局时支丑（丑戌）互刑——两方均受伤")) // 「丑……一但受伤必出大凶」
-        assertEquals(listOf("1928戊辰：命局之干支来到流年上——流年干戊不在命局、支辰即命局日支辰"), jiaXuZL.liuNianLaiYunNotes.filter { it.startsWith("1928戊辰：") }) // 戊辰年——辰来到流年上（史：张作霖卒于 1928 年，讲义未言）
-        assertTrue("${jiaXuZL.liuNianDuiYunNotes}", jiaXuZL.liuNianDuiYunNotes.contains("1928戊辰：流年支辰冲运支戌（辰戌相冲）——受冲两方均减力；运与年相冲，大运之支受伤"))
-        // 「无文化」「聪明能干，名镇四方」「贵为官命」「丁火被制多大就当多大的官」「拥兵百万」「少年时代贫困」——格局高低、才性、官阶之应事，不判
-        // （十一）论格局高低 2 之又例二 伊通周先生 乙酉 己卯 庚辰 丁丑（1945-03-12 丑时；逆排，乙阴年生男；与张作霖同年月日时、唯年支异——张亥、周酉；
-        //   讲义未注格局、未列大运）：「此命局与张作霖命局只差一个字，但是张作霖为东北王，周先生只是企业领导。……某人在书中论道：一、出生地点的五行旺衰不同，
-        //   二、先天风水不同，三、天时之差甚远……这三点云博不敢苟同……实际上地域不同的八字中的五行旺衰是相同的。第二点先天风水……以剖腹产的时辰预测是准确的。
-        //   第三点天时，如双胞胎……1、张作霖的时支丑土旺于伊通周先生的时支丑土，丑旺制丁火力大自然官大于周。2、……什么样的时代造就什么样的命局。……
-        //   张亥水生月令卯木，周酉金克月令卯木。这样可以得出一个结论，张的月令卯木必然旺于周的月令卯木，那么张的时干丁火必然旺于周的丁火，丁火为忌神官星
-        //   越旺被制越应吉大，所以张作霖贵为东北王。而周先生丁火弱于张作霖所以格局必低于张作霖为企业领导。张作霖坐下辰土被制弱于周先生，所以张无文化身体黑瘦，
-        //   周有文化身高貌美。所以忌神弱而受制应吉的理论是不对的」——身弱·身弱格（扶抑）（丁火为忌神官星——身弱用印比，合）；
-        //   两盘对勘：月令卯——张得年支亥之生（增力一、不受制），周为年支酉所冲（减力）——「张的月令卯木必然旺于周」✓；
-        //   「周酉金克月令卯木」引擎作卯酉相冲（两方均减力）；「张的时支丑土旺于周」「张作霖坐下辰土被制弱于周」——引擎两盘之时支丑皆不受制、日支辰皆为月支卯所克一次，旺弱之差不辨，待师示
-        val zhouYT = chartOf(s("乙"), b("酉"), s("己"), b("卯"), s("庚"), b("辰"), s("丁"), b("丑"), fromYear = 1945, toYear = 1945)
-        val yZhouYT = YunBoCalculator.analyze(zhouYT, DaYunCalculator.compute(zhouYT, Gender.MALE), Gender.MALE)
-        assertEquals("1945-03-12T01:00", zhouYT.birthDateTime.toString())
-        assertEquals("身弱", yZhouYT.wangShuai) // 庚金生于卯月弱
-        assertEquals("身弱格（扶抑）", yZhouYT.geJu) // 「丁火为忌神官星」——身弱用印比
-        assertEquals("日柱庚辰属甲戌旬——旬空申酉", yZhouYT.xunKongNote)
-        assertEquals("卯酉相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（年支酉弱，受伤）", yZhouYT.zhiYong.first { it.pair == "年支酉—月支卯" }.text) // 「周酉金克月令卯木」——引擎作相冲
-        assertEquals(0, yZhouYT.zhiLiDu.first { it.label == "月支卯" }.zeng) // 周之月令卯不得生（张得年支亥之生一）
-        assertEquals(1, yZhouYT.zhiLiDu.first { it.label == "月支卯" }.zhi) // 且为年支酉所冲（张之月令卯不受制）
-        assertEquals(1, yZhangZL.zhiLiDu.first { it.label == "月支卯" }.zeng)
-        assertEquals(0, yZhangZL.zhiLiDu.first { it.label == "月支卯" }.zhi)
-        assertEquals(0, yZhouYT.zhiLiDu.first { it.label == "时支丑" }.zhi) // 「张的时支丑土旺于周」——引擎两盘时支丑皆不受制，差不辨
-        assertEquals(0, yZhangZL.zhiLiDu.first { it.label == "时支丑" }.zhi)
-        assertEquals(1, yZhouYT.zhiLiDu.first { it.label == "日支辰" }.zhi) // 「张作霖坐下辰土被制弱于周」——引擎两盘日支辰皆为月支卯所克一次，差不辨
-        assertEquals(1, yZhangZL.zhiLiDu.first { it.label == "日支辰" }.zhi)
-        assertEquals("时干丁坐时支丑——丁火生丑土，辰丑土之中藏水、泄火（晦火），丁火被坐下丑土晦伤", yZhouYT.huaNotes[1]) // 「丑……制丁火」
-        // 「企业领导」「东北王」「无文化身体黑瘦」「有文化身高貌美」——格局高低、才性之应事，不判；「地域不同五行旺衰相同」「无先天风水」「八字的社会性」——通则，不落
-        // 第十章四节·十一例5 汪精卫 癸未 丙辰 戊申 丁巳（1883-05-04 巳时；逆排，癸阴年生男；讲义未注格局——文曰「必为从弱格」）：大运「乙卯 甲寅 癸丑 壬子 辛亥 庚戌」；
-        //   「戊土日元生于辰月弱，时支巳火生于辰月弱极又被申金绊伤已无力生身，此命局必为从弱格。坐下申金旺泄身有力必为官命，时干丁火生身为忌，汪晚年名节不保，
-        //   这与汪的不抗日而求和正相符。汪精卫在乙卯、甲寅运中生巳火贫困不顺，而在癸丑、壬子、辛亥运中制巳火大吉，汪在这些年中一路顺畅，官财二旺。庚戌大运，戌冲辰，
-        //   辰土被制申金无生巳火无制必出大凶。甲申年，申离开被制死亡」——旺衰合；格局不合（师从弱格；引擎身弱格（扶抑）：年支未（净受伤一次犹可用）、时干丁（贴日干、
-        //   坐下有根、无伤）、时支巳（净受伤一次犹可用）为有力之生扶——师唯论巳「弱极被绊无力」，于未、丁未言，且曰「时干丁火生身为忌」）；运岁之条皆有
-        val wangJW = chartOf(s("癸"), b("未"), s("丙"), b("辰"), s("戊"), b("申"), s("丁"), b("巳"), fromYear = 1883, toYear = 1883)
-        val yWangJW = YunBoCalculator.analyze(wangJW, DaYunCalculator.compute(wangJW, Gender.MALE), Gender.MALE)
-        assertEquals("1883-05-04T09:00", wangJW.birthDateTime.toString())
-        assertEquals(listOf("乙卯运", "甲寅运", "癸丑运", "壬子运", "辛亥运", "庚戌运"), yWangJW.yuns.take(6).map { it.yunName })
-        assertEquals("日柱戊申属甲辰旬——旬空寅卯", yWangJW.xunKongNote) // 「（寅卯空）」
-        assertEquals("身弱", yWangJW.wangShuai) // 「戊土日元生于辰月弱」
-        assertEquals("身弱格（扶抑）", yWangJW.geJu) // 师「此命局必为从弱格」——不合
-        assertTrue("${yWangJW.zhiYong}", yWangJW.zhiYong.first { it.pair == "日支申—时支巳" }.text.startsWith("巳申合绊（六合·合化水）——两方均减力")) // 「（巳火）被申金绊伤」
-        assertEquals(1, yWangJW.zhiLiDu.first { it.label == "时支巳" }.zhi)
-        assertEquals(2, yWangJW.zhiLiDu.first { it.label == "日支申" }.zeng) // 「坐下申金旺」——得月支辰之生、得日干戊之生
-        assertEquals("日干戊坐日支申——戊土生申金，戊土被坐下申金化泄", yWangJW.huaNotes[1]) // 「泄身」
-        assertEquals("时干丁生日干戊——丁火生戊土，时干丁火被日干戊土化泄", yWangJW.ganHuaNotes[1]) // 「时干丁火生身」
-        val gengXuJW = yWangJW.yuns.single { it.yunName.startsWith("庚戌") }
-        assertEquals("1942-1951", gengXuJW.yearRange) // 甲申年（1944）在其中
-        assertTrue("${gengXuJW.yunZhiNotes}", gengXuJW.yunZhiNotes.contains("运支戌冲命局月支辰（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤")) // 「戌冲辰，辰土被制」
-        assertEquals(listOf("1944甲申：命局之干支来到流年上——流年干甲不在命局、支申即命局日支申"), gengXuJW.liuNianLaiYunNotes.filter { it.startsWith("1944甲申：") }) // 「申离开」
-        assertTrue("${gengXuJW.liuNianZhiShengKeNotes}", gengXuJW.liuNianZhiShengKeNotes.contains("1944甲申：流年支申被命局年支未所克——未戌土之中藏火，克金")) // 「被制」
-        assertTrue("${gengXuJW.liuNianDuiYunNotes}", gengXuJW.liuNianDuiYunNotes.contains("1944甲申：流年支申被运支戌所克——未戌土之中藏火，克金"))
-        assertEquals(
-            listOf("1944甲申：流年支申即命局日支申：局中受制1次、得生2次、季令处相之地——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"),
-            gengXuJW.liuNianSheHuiNotes.filter { it.startsWith("1944甲申：") },
-        )
-        // 「必为官命」「名节不保」「贫困不顺」「一路顺畅」「死亡」——运断吉凶与史事，不判
-        // （十一）论格局高低之后半（讲义题「（十一）、论格局高低」——与前半「断大运高级技巧」同号，同为一部；用户示「论格局高低是第十章理论知识的第四节预测技巧的第十一部分」）
-        //   之 1「并非所说的用神旺而逢生的格局高，
-        //   忌神弱而受制的格局底」——例 上集镇王某 壬子 壬寅 辛卯 庚寅（1972-03-01 寅时；**第八章四例四 同盘重出**；核对数不另计）：「此命从弱。寅木财星旺极又逢生，但此人不富
-        //   且婚姻不顺，格局很低。只是因为寅木财星化泄局中的重要用神壬水，财星不起好作用何来之富」——前例未锚之条：寅木得生二次、壬水被寅木旺化
-        val wangSz8 = chartOf(s("壬"), b("子"), s("壬"), b("寅"), s("辛"), b("卯"), s("庚"), b("寅"), fromYear = 1972, toYear = 1972)
-        val yWangSz8 = YunBoCalculator.analyze(wangSz8, null, Gender.MALE)
-        assertEquals("1972-03-01T03:00", wangSz8.birthDateTime.toString())
-        assertEquals("日柱辛卯属甲申旬——旬空午未", yWangSz8.xunKongNote) // 「（午未空）」
-        assertEquals("身弱", yWangSz8.wangShuai) // 「此命从弱」
-        assertEquals("从弱格·从财、从食伤（从儿）", yWangSz8.geJu) // 从弱格——财三字、食伤三字并称
-        assertEquals(2, yWangSz8.zhiLiDu.first { it.label == "月支寅" }.zeng) // 「寅木财星旺极又逢生」——得年支子、月干壬之生
-        assertEquals("年支子水生月支寅木·力大（同性相生力大）", yWangSz8.zhiYong.first { it.pair == "年支子—月支寅" }.text)
-        assertEquals("月干壬坐月支寅——壬水生寅木，寅木当令旺，壬水被寅木旺化", yWangSz8.huaNotes[0]) // 「寅木财星化泄局中的重要用神壬水」
-        // 「此人不富且婚姻不顺，格局很低」——格局高低之法（师曰「有病方为贵」「财星不起好作用何来之富」），通则未授细则，不判
-        // （十一）论格局高低 1 之例2 上集镇张某 壬子 壬子 庚寅 己卯（1972-12-25 卯时；讲义未标乾坤、未列大运，据「妻子」以男命锚之；与八章四例一「上集镇张某」
-        //   癸未 戊午 丙辰 庚寅 同名异盘）：「此命亦是从弱格。局中寅木财星旺又逢生，但此人不为富，收入一般。但婚姻美满，妻子漂亮能力一般。实际此人以开出租车为生，
-        //   妻子为人打工，收入平常而已」——旺衰、格局合；「不为富」「婚姻美满」「开出租车」——格局高低、六亲与职业之应事，不判
-        val zhangSJ = chartOf(s("壬"), b("子"), s("壬"), b("子"), s("庚"), b("寅"), s("己"), b("卯"), fromYear = 1972, toYear = 1973)
-        val yZhangSJ = YunBoCalculator.analyze(zhangSJ, DaYunCalculator.compute(zhangSJ, Gender.MALE), Gender.MALE)
-        assertEquals("1972-12-25T05:00", zhangSJ.birthDateTime.toString())
-        assertEquals("日柱庚寅属甲申旬——旬空午未", yZhangSJ.xunKongNote) // 「（午未空）」
-        assertEquals("身弱", yZhangSJ.wangShuai) // 「从弱格」
-        assertEquals("从弱格·从食伤（从儿）", yZhangSJ.geJu) // 食伤四字、财二字——从其旺者
-        assertTrue(yZhangSJ.geJuNotes[0], yZhangSJ.geJuNotes[0].contains("日元弱而无有力之生扶——时干己（虚浮无根（坐下卯不比不生））")) // 时干己（印）虚浮无根
-        assertEquals("月支子水生日支寅木·力大（同性相生力大）", yZhangSJ.zhiYong.first { it.pair == "月支子—日支寅" }.text) // 「寅木财星……逢生」
-        assertEquals(1, yZhangSJ.zhiLiDu.first { it.label == "日支寅" }.zeng)
-        assertEquals("XIANG", yZhangSJ.zhiLiDu.first { it.label == "日支寅" }.state.name) // 「寅木财星旺」——季令处相之地
-        assertEquals("日干庚金克日支寅木·力大（同性）——天干作用地支，日支寅减力", yZhangSJ.tongZhuNotes[0]) // 日干庚克坐下寅——财星受克一次
-        // 「此人不为富，收入一般」「婚姻美满，妻子漂亮能力一般」「开出租车为生」——格局高低、六亲、职业之应事，不判
-        // （十一）论格局高低 2「实际上忌神旺而受制重的格局高，用神弱受制重的格局底」之例（乾 戊申 癸亥 丁亥 壬寅——1968-11-13 寅时；顺排，戊阳年生男；
-        //   讲义未注格局；出自《新伯乐资讯》2007 年第 20 期）：「丁火生于亥月弱，时支寅木旺化官为用，身弱用印。局中官杀为忌旺被制大吉。此人为亿万富豪，
-        //   地产界的精英，名车别墅应有尽有」——旺衰、格局合；「亿万富豪」——格局高低之应事，不判
-        val fuHao = chartOf(s("戊"), b("申"), s("癸"), b("亥"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1968, toYear = 1968)
-        val yFuHao = YunBoCalculator.analyze(fuHao, DaYunCalculator.compute(fuHao, Gender.MALE), Gender.MALE)
-        assertEquals("1968-11-13T03:00", fuHao.birthDateTime.toString())
-        assertEquals("日柱丁亥属甲申旬——旬空午未", yFuHao.xunKongNote) // 「（午未空）」
-        assertEquals("身弱", yFuHao.wangShuai) // 「丁火生于亥月弱」
-        assertEquals("身弱格（扶抑）", yFuHao.geJu) // 「身弱用印」
-        assertTrue(yFuHao.geJuNotes[0], yFuHao.geJuNotes[0].contains("日元弱而犹有力之生扶——时支寅（生扶、无伤）；弱而扶得起——身弱格（扶抑格）"))
-        assertEquals(2, yFuHao.zhiLiDu.first { it.label == "时支寅" }.zeng) // 「时支寅木旺」——寅亥合绊增力、时干壬生之
-        assertTrue("${yFuHao.zhiYong}", yFuHao.zhiYong.first { it.pair == "日支亥—时支寅" }.text.startsWith("寅亥合绊（六合·合化木）——日支亥减力、时支寅增力")) // 「化官」
-        assertEquals("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄", yFuHao.huaNotes[1]) // 时干官星泄于坐下之印
-        assertEquals("年支申金生月支亥水·力小（异性相生力小）", yFuHao.zhiYong.first { it.pair == "年支申—月支亥" }.text) // 「官杀……旺」——月支亥得生
-        assertTrue("${yFuHao.ganGuanXi[0].actions}", yFuHao.ganGuanXi[0].actions.contains("戊癸相合·合化火（五十之合）——命局相邻二干不以化论，相合为互绊")) // 月干七杀为年干所合绊
-        assertTrue("${yFuHao.ganGuanXi[2].actions}", yFuHao.ganGuanXi[2].actions.contains("丁壬相合·合化木（四九之合）——命局相邻二干不以化论，相合为互绊")) // 时干官星与日干合绊
-        // 「局中官杀为忌旺被制大吉」「亿万富豪」「地产界的精英」——格局高低之应事，不判
-        // （十一）论格局高低 3「被制住的忌神部分当用神论，即制住多大的忌神当多大的官」（「比如一只猛虎被制被我用，又如一只猫被制又能有多大力量」）之例
-        //   光绪皇帝 辛未 丙申 丁亥 壬寅（1871-08-14 寅时；逆排，辛阴年生男）：大运「乙未 甲午 癸巳 壬辰」；「丁火日元生于申月弱，年支未土、月干丙火、
-        //   时支寅木帮身为用，身弱不从。局中壬水、亥水官星为忌生于申月旺但被时支寅木泄大吉，旺官被印化必为至高无上。如果没有旺官被化不会成为无上至尊。
-        //   所以忌神弱而受制格局高在很大程度上误导了很多易学爱好者」——旺衰、格局合（「年支未土……帮身」——引擎以年支未为食神、不入生扶（未戌之于丙丁
-        //   唯日支入生扶之基线），月干丙虚浮无根——一节之异，不碍局）；「至高无上」「无上至尊」——格局高低之应事，不判
-        val guangXu = chartOf(s("辛"), b("未"), s("丙"), b("申"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1871, toYear = 1871)
-        val yGuangXu = YunBoCalculator.analyze(guangXu, DaYunCalculator.compute(guangXu, Gender.MALE), Gender.MALE)
-        assertEquals("1871-08-14T03:00", guangXu.birthDateTime.toString())
-        assertEquals(listOf("乙未运", "甲午运", "癸巳运", "壬辰运"), yGuangXu.yuns.take(4).map { it.yunName })
-        assertEquals("日柱丁亥属甲申旬——旬空午未", yGuangXu.xunKongNote) // 「（午未空）」
-        assertEquals(listOf("年支未虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yGuangXu.kongWangNotes)
-        assertEquals("身弱", yGuangXu.wangShuai) // 「丁火日元生于申月弱」
-        assertEquals("身弱格（扶抑）", yGuangXu.geJu) // 「身弱不从」「（身弱用印比）」
-        assertTrue(yGuangXu.geJuNotes[0], yGuangXu.geJuNotes[0].contains("日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：月干丙（虚浮无根（坐下申不比不生））"))
-        assertEquals("月支申金生日支亥水·力小（异性相生力小）", yGuangXu.zhiYong.first { it.pair == "月支申—日支亥" }.text) // 「亥水官星……生于申月旺」
-        assertEquals("XIANG", yGuangXu.zhiLiDu.first { it.label == "日支亥" }.state.name)
-        assertEquals("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄", yGuangXu.huaNotes[0]) // 「壬水……被时支寅木泄」
-        assertTrue("${yGuangXu.zhiYong}", yGuangXu.zhiYong.first { it.pair == "日支亥—时支寅" }.text.startsWith("寅亥合绊（六合·合化木）——日支亥减力、时支寅增力")) // 「亥水……被时支寅木泄」
-        assertEquals(2, yGuangXu.zhiLiDu.first { it.label == "时支寅" }.zeng) // 印星得官星之生（寅亥合绊增力、时干壬生之）——「旺官被印化」
-        // 「年支未土……帮身为用」——引擎以年支未为食神（未戌之于丙丁唯日支入生扶之基线），一节之异；「至高无上」「无上至尊」——格局高低之应事，不判
         // 第十章四节·十一例 泰字市冷藏厂张某 己亥 甲戌 辛巳 癸巳（1959-10-26 巳时；逆排，己阴年生男；《八字预测真踪》90 页从官格例）：「此命从官格，书中讲：
         //   本命为从官格，日干越弱越好。时上癸水在局中泄日干，为大吉，癸水在局中不克官星，辛未大运癸酉年时，命局中癸水泄日干的大吉组合，在年运出现，应必大吉，
         //   为官者升官自为吉事。……局中巳火官星为用，在局中受癸水克制不吉，……只有癸水变弱时巳火才能发挥作用而升官。辛未大运，辛金离开命局生癸力减，……
@@ -3363,6 +3198,203 @@ class YunBoAnLiTest {
         assertTrue("${gengZi.liuNianLaiYunNotes}", gengZi.liuNianLaiYunNotes.contains("2000庚辰：命局之干支来到流年上——流年干庚不在命局、支辰即命局时支辰"))
         assertTrue("${gengZi.liuNianDuiYunNotes}", gengZi.liuNianDuiYunNotes.contains("2000庚辰：流年支辰合运支子（子辰合绊·墓地半合·合化水）——两方均减力"))
         // 「辰土为选票，子水为选民，子制辰选举成为总统」「伤即代表子民，伤旺官必大」——取象与社会性，引擎不判
+    }
+
+    // 第四节（十一）断大运高级技巧——社会规律 例4～5、（十）大运流年自然运行规律 例1、（九）变通规律 例3～4、论格局高低 诸例——
+    //   自「第十章二节七 未行大运之前流年与命局作用……」之大方法移出（其体量逾 JVM 一方法之限）；断言无改
+    @Test
+    fun `云博案例锚点续一 四节十一社会规律例4至论格局高低诸例`() {
+        fun s(c: String) = HeavenlyStem.entries.first { it.chinese == c }
+        fun b(c: String) = EarthlyBranch.entries.first { it.chinese == c }
+        // 第十章四节·十一例4 张作霖 乙亥 己卯 庚辰 丁丑（1875-03-19 丑时；逆排，乙阴年生男）：大运「戊寅 丁丑 丙子 乙亥 甲戌」；「庚金日元生于卯月弱，坐下辰土可生庚金为用，
+        //   时支丑土为根，庚金日元弱，取局中辰土、丑土、己土为用。时干丁火被制贵为官命。乙亥大运。乙木离开己土变旺，亥水离开卯木变弱大吉，此运必是张作霖的鼎盛时期。
+        //   亥水来到运上并不是一些书中所说破财运，反而亥水被制时发财。丙辰年，辰旺统一奉天。己未年，未制亥卯大吉统一东北」——旺衰、格局合（「己土为用」——引擎以月干己
+        //   虚浮无根、为坐下卯所克而无力，一节之异）；运岁之条皆有；运年之界：引擎乙亥运 1909–1918（整年计），己未年 1919 列于甲戌运——按起运月日（出生后 34 年 2 个月 30 天，
+        //   1909 年中起）则己未年上半年尚在乙亥运，存疑
+        val zhangZL = chartOf(s("乙"), b("亥"), s("己"), b("卯"), s("庚"), b("辰"), s("丁"), b("丑"), fromYear = 1875, toYear = 1875)
+        val yZhangZL = YunBoCalculator.analyze(zhangZL, DaYunCalculator.compute(zhangZL, Gender.MALE), Gender.MALE)
+        assertEquals("1875-03-19T01:00", zhangZL.birthDateTime.toString())
+        assertEquals(listOf("戊寅运", "丁丑运", "丙子运", "乙亥运", "甲戌运"), yZhangZL.yuns.take(5).map { it.yunName })
+        assertEquals("日柱庚辰属甲戌旬——旬空申酉", yZhangZL.xunKongNote) // 「（申酉空）」
+        assertEquals("身弱", yZhangZL.wangShuai) // 「庚金日元生于卯月弱」
+        assertEquals("身弱格（扶抑）", yZhangZL.geJu) // 「（身弱用印比）」
+        assertTrue(yZhangZL.geJuNotes[0], yZhangZL.geJuNotes[0].contains("日支辰（生扶、净受伤1次（犹可用））、时支丑（生扶、无伤）")) // 「坐下辰土可生庚金为用，时支丑土为根」
+        assertTrue("${yZhangZL.huaNotes}", yZhangZL.huaNotes.contains("日支辰生日干庚——辰土生庚金，日支辰土被日干庚金化泄"))
+        assertTrue("${yZhangZL.huaNotes}", yZhangZL.huaNotes.contains("时干丁坐时支丑——丁火生丑土，辰丑土之中藏水、泄火（晦火），丁火被坐下丑土晦伤")) // 「时干丁火被制」
+        val yiHaiZL = yZhangZL.yuns.single { it.yunName.startsWith("乙亥") }
+        assertEquals("1909-1918", yiHaiZL.yearRange) // 丙辰年（1916）在其中
+        assertTrue(yiHaiZL.laiYunNote, yiHaiZL.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干乙即命局年干乙、支亥即命局年支亥——")) // 「乙木离开」「亥水离开」
+        val sheHuiTailZL = "——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"
+        assertEquals(
+            listOf(
+                "运干乙即命局年干乙：局中得坐下年支亥之生、克月干己、季令处旺之地$sheHuiTailZL", // 「乙木离开己土变旺」
+                "运支亥即命局年支亥：局中受制1次、季令处休之地$sheHuiTailZL", // 「亥水离开卯木变弱」
+            ),
+            yiHaiZL.sheHuiNotes,
+        )
+        assertEquals(listOf("1916丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局日支辰"), yiHaiZL.liuNianLaiYunNotes.filter { it.startsWith("1916丙辰：") }) // 「丙辰年，辰旺」
+        assertEquals(listOf("1916丙辰：流年支辰即命局日支辰：局中受制1次、季令处死之地$sheHuiTailZL"), yiHaiZL.liuNianSheHuiNotes.filter { it.startsWith("1916丙辰：") })
+        val jiaXuZL = yZhangZL.yuns.single { it.yunName.startsWith("甲戌") }
+        assertEquals("1919-1928", jiaXuZL.yearRange) // 己未年（1919）——引擎以整年计，列于此运
+        assertTrue("${jiaXuZL.liuNianZhiNotes}", jiaXuZL.liuNianZhiNotes.contains("1919己未：流年支未与命局年支亥、月支卯成三合木局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）")) // 「未制亥卯」
+        assertTrue("${jiaXuZL.liuNianZhiNotes}", jiaXuZL.liuNianZhiNotes.contains("1919己未：流年支未合命局月支卯（卯未合绊·墓地半合·合化木）——两方均减力"))
+        // 「鼎盛时期」「破财运」「发财」「统一奉天」「统一东北」——运断吉凶与史事，不判
+        // （十一）论格局高低 2 之又例 张作霖 乙亥 己卯 庚辰 丁丑——**（十一）例4 同盘重出**（核对数不另计）：「……取局中辰土、丑土、己土为用。月干己土弱而受制生身力微，
+        //   辰、丑为局中最得力的用神。一但受伤必出大凶。月干己土弱而受制，所以张作霖无文化，但是辰、丑印星在局中生身大吉，张作霖必是聪明能干，名镇四方。……
+        //   时干丁火被制贵为官命，丁火被制多大就当多大的官。丁火生于卯月旺所以能拥兵百万极乐一时。……此局中忌神财星旺不吉，但是张作霖并非穷命之人，
+        //   只是少年时代贫困而矣」——前例未补之条：月干己为坐下卯所克（「弱而受制生身力微」——前出「取……己土为用」之异已解）；辰、丑于甲戌运受伤之条
+        assertEquals("月支卯木克月干己土·力大（同性）——地支作用天干，月干己减力", yZhangZL.tongZhuNotes[0]) // 「月干己土弱而受制」
+        assertTrue(yZhangZL.geJuNotes[0], yZhangZL.geJuNotes[0].contains("无力之生扶：月干己（虚浮无根（坐下卯不比不生））")) // 「生身力微」
+        assertEquals("WANG", yZhangZL.zhiLiDu.first { it.label == "月支卯" }.state.name) // 「忌神财星旺」——月支卯当令、不受制
+        assertTrue("${jiaXuZL.yunZhiNotes}", jiaXuZL.yunZhiNotes.contains("运支戌冲命局日支辰（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤")) // 「辰……一但受伤必出大凶」
+        assertTrue("${jiaXuZL.yunZhiNotes}", jiaXuZL.yunZhiNotes.contains("运支戌与命局时支丑（丑戌）互刑——两方均受伤")) // 「丑……一但受伤必出大凶」
+        assertEquals(listOf("1928戊辰：命局之干支来到流年上——流年干戊不在命局、支辰即命局日支辰"), jiaXuZL.liuNianLaiYunNotes.filter { it.startsWith("1928戊辰：") }) // 戊辰年——辰来到流年上（史：张作霖卒于 1928 年，讲义未言）
+        assertTrue("${jiaXuZL.liuNianDuiYunNotes}", jiaXuZL.liuNianDuiYunNotes.contains("1928戊辰：流年支辰冲运支戌（辰戌相冲）——受冲两方均减力；运与年相冲，大运之支受伤"))
+        // 「无文化」「聪明能干，名镇四方」「贵为官命」「丁火被制多大就当多大的官」「拥兵百万」「少年时代贫困」——格局高低、才性、官阶之应事，不判
+        // （十一）论格局高低 2 之又例二 伊通周先生 乙酉 己卯 庚辰 丁丑（1945-03-12 丑时；逆排，乙阴年生男；与张作霖同年月日时、唯年支异——张亥、周酉；
+        //   讲义未注格局、未列大运）：「此命局与张作霖命局只差一个字，但是张作霖为东北王，周先生只是企业领导。……某人在书中论道：一、出生地点的五行旺衰不同，
+        //   二、先天风水不同，三、天时之差甚远……这三点云博不敢苟同……实际上地域不同的八字中的五行旺衰是相同的。第二点先天风水……以剖腹产的时辰预测是准确的。
+        //   第三点天时，如双胞胎……1、张作霖的时支丑土旺于伊通周先生的时支丑土，丑旺制丁火力大自然官大于周。2、……什么样的时代造就什么样的命局。……
+        //   张亥水生月令卯木，周酉金克月令卯木。这样可以得出一个结论，张的月令卯木必然旺于周的月令卯木，那么张的时干丁火必然旺于周的丁火，丁火为忌神官星
+        //   越旺被制越应吉大，所以张作霖贵为东北王。而周先生丁火弱于张作霖所以格局必低于张作霖为企业领导。张作霖坐下辰土被制弱于周先生，所以张无文化身体黑瘦，
+        //   周有文化身高貌美。所以忌神弱而受制应吉的理论是不对的」——身弱·身弱格（扶抑）（丁火为忌神官星——身弱用印比，合）；
+        //   两盘对勘：月令卯——张得年支亥之生（增力一、不受制），周为年支酉所冲（减力）——「张的月令卯木必然旺于周」✓；
+        //   「周酉金克月令卯木」引擎作卯酉相冲（两方均减力）；「张的时支丑土旺于周」「张作霖坐下辰土被制弱于周」——引擎两盘之时支丑皆不受制、日支辰皆为月支卯所克一次，旺弱之差不辨，待师示
+        val zhouYT = chartOf(s("乙"), b("酉"), s("己"), b("卯"), s("庚"), b("辰"), s("丁"), b("丑"), fromYear = 1945, toYear = 1945)
+        val yZhouYT = YunBoCalculator.analyze(zhouYT, DaYunCalculator.compute(zhouYT, Gender.MALE), Gender.MALE)
+        assertEquals("1945-03-12T01:00", zhouYT.birthDateTime.toString())
+        assertEquals("身弱", yZhouYT.wangShuai) // 庚金生于卯月弱
+        assertEquals("身弱格（扶抑）", yZhouYT.geJu) // 「丁火为忌神官星」——身弱用印比
+        assertEquals("日柱庚辰属甲戌旬——旬空申酉", yZhouYT.xunKongNote)
+        assertEquals("卯酉相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（年支酉弱，受伤）", yZhouYT.zhiYong.first { it.pair == "年支酉—月支卯" }.text) // 「周酉金克月令卯木」——引擎作相冲
+        assertEquals(0, yZhouYT.zhiLiDu.first { it.label == "月支卯" }.zeng) // 周之月令卯不得生（张得年支亥之生一）
+        assertEquals(1, yZhouYT.zhiLiDu.first { it.label == "月支卯" }.zhi) // 且为年支酉所冲（张之月令卯不受制）
+        assertEquals(1, yZhangZL.zhiLiDu.first { it.label == "月支卯" }.zeng)
+        assertEquals(0, yZhangZL.zhiLiDu.first { it.label == "月支卯" }.zhi)
+        assertEquals(0, yZhouYT.zhiLiDu.first { it.label == "时支丑" }.zhi) // 「张的时支丑土旺于周」——引擎两盘时支丑皆不受制，差不辨
+        assertEquals(0, yZhangZL.zhiLiDu.first { it.label == "时支丑" }.zhi)
+        assertEquals(1, yZhouYT.zhiLiDu.first { it.label == "日支辰" }.zhi) // 「张作霖坐下辰土被制弱于周」——引擎两盘日支辰皆为月支卯所克一次，差不辨
+        assertEquals(1, yZhangZL.zhiLiDu.first { it.label == "日支辰" }.zhi)
+        assertEquals("时干丁坐时支丑——丁火生丑土，辰丑土之中藏水、泄火（晦火），丁火被坐下丑土晦伤", yZhouYT.huaNotes[1]) // 「丑……制丁火」
+        // 「企业领导」「东北王」「无文化身体黑瘦」「有文化身高貌美」——格局高低、才性之应事，不判；「地域不同五行旺衰相同」「无先天风水」「八字的社会性」——通则，不落
+        // 第十章四节·十一例5 汪精卫 癸未 丙辰 戊申 丁巳（1883-05-04 巳时；逆排，癸阴年生男；讲义未注格局——文曰「必为从弱格」）：大运「乙卯 甲寅 癸丑 壬子 辛亥 庚戌」；
+        //   「戊土日元生于辰月弱，时支巳火生于辰月弱极又被申金绊伤已无力生身，此命局必为从弱格。坐下申金旺泄身有力必为官命，时干丁火生身为忌，汪晚年名节不保，
+        //   这与汪的不抗日而求和正相符。汪精卫在乙卯、甲寅运中生巳火贫困不顺，而在癸丑、壬子、辛亥运中制巳火大吉，汪在这些年中一路顺畅，官财二旺。庚戌大运，戌冲辰，
+        //   辰土被制申金无生巳火无制必出大凶。甲申年，申离开被制死亡」——旺衰合；格局不合（师从弱格；引擎身弱格（扶抑）：年支未（净受伤一次犹可用）、时干丁（贴日干、
+        //   坐下有根、无伤）、时支巳（净受伤一次犹可用）为有力之生扶——师唯论巳「弱极被绊无力」，于未、丁未言，且曰「时干丁火生身为忌」）；运岁之条皆有
+        val wangJW = chartOf(s("癸"), b("未"), s("丙"), b("辰"), s("戊"), b("申"), s("丁"), b("巳"), fromYear = 1883, toYear = 1883)
+        val yWangJW = YunBoCalculator.analyze(wangJW, DaYunCalculator.compute(wangJW, Gender.MALE), Gender.MALE)
+        assertEquals("1883-05-04T09:00", wangJW.birthDateTime.toString())
+        assertEquals(listOf("乙卯运", "甲寅运", "癸丑运", "壬子运", "辛亥运", "庚戌运"), yWangJW.yuns.take(6).map { it.yunName })
+        assertEquals("日柱戊申属甲辰旬——旬空寅卯", yWangJW.xunKongNote) // 「（寅卯空）」
+        assertEquals("身弱", yWangJW.wangShuai) // 「戊土日元生于辰月弱」
+        assertEquals("身弱格（扶抑）", yWangJW.geJu) // 师「此命局必为从弱格」——不合
+        assertTrue("${yWangJW.zhiYong}", yWangJW.zhiYong.first { it.pair == "日支申—时支巳" }.text.startsWith("巳申合绊（六合·合化水）——两方均减力")) // 「（巳火）被申金绊伤」
+        assertEquals(1, yWangJW.zhiLiDu.first { it.label == "时支巳" }.zhi)
+        assertEquals(2, yWangJW.zhiLiDu.first { it.label == "日支申" }.zeng) // 「坐下申金旺」——得月支辰之生、得日干戊之生
+        assertEquals("日干戊坐日支申——戊土生申金，戊土被坐下申金化泄", yWangJW.huaNotes[1]) // 「泄身」
+        assertEquals("时干丁生日干戊——丁火生戊土，时干丁火被日干戊土化泄", yWangJW.ganHuaNotes[1]) // 「时干丁火生身」
+        val gengXuJW = yWangJW.yuns.single { it.yunName.startsWith("庚戌") }
+        assertEquals("1942-1951", gengXuJW.yearRange) // 甲申年（1944）在其中
+        assertTrue("${gengXuJW.yunZhiNotes}", gengXuJW.yunZhiNotes.contains("运支戌冲命局月支辰（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤")) // 「戌冲辰，辰土被制」
+        assertEquals(listOf("1944甲申：命局之干支来到流年上——流年干甲不在命局、支申即命局日支申"), gengXuJW.liuNianLaiYunNotes.filter { it.startsWith("1944甲申：") }) // 「申离开」
+        assertTrue("${gengXuJW.liuNianZhiShengKeNotes}", gengXuJW.liuNianZhiShengKeNotes.contains("1944甲申：流年支申被命局年支未所克——未戌土之中藏火，克金")) // 「被制」
+        assertTrue("${gengXuJW.liuNianDuiYunNotes}", gengXuJW.liuNianDuiYunNotes.contains("1944甲申：流年支申被运支戌所克——未戌土之中藏火，克金"))
+        assertEquals(
+            listOf("1944甲申：流年支申即命局日支申：局中受制1次、得生2次、季令处相之地——人离开家来到社会上：在局中所受之制、所得之生皆减轻，然并非全无；旺者可变弱、弱者可变旺，旺衰由命局定（社会规律 2～4）"),
+            gengXuJW.liuNianSheHuiNotes.filter { it.startsWith("1944甲申：") },
+        )
+        // 「必为官命」「名节不保」「贫困不顺」「一路顺畅」「死亡」——运断吉凶与史事，不判
+        // （十一）论格局高低之后半（讲义题「（十一）、论格局高低」——与前半「断大运高级技巧」同号，同为一部；用户示「论格局高低是第十章理论知识的第四节预测技巧的第十一部分」）
+        //   之 1「并非所说的用神旺而逢生的格局高，
+        //   忌神弱而受制的格局底」——例 上集镇王某 壬子 壬寅 辛卯 庚寅（1972-03-01 寅时；**第八章四例四 同盘重出**；核对数不另计）：「此命从弱。寅木财星旺极又逢生，但此人不富
+        //   且婚姻不顺，格局很低。只是因为寅木财星化泄局中的重要用神壬水，财星不起好作用何来之富」——前例未锚之条：寅木得生二次、壬水被寅木旺化
+        val wangSz8 = chartOf(s("壬"), b("子"), s("壬"), b("寅"), s("辛"), b("卯"), s("庚"), b("寅"), fromYear = 1972, toYear = 1972)
+        val yWangSz8 = YunBoCalculator.analyze(wangSz8, null, Gender.MALE)
+        assertEquals("1972-03-01T03:00", wangSz8.birthDateTime.toString())
+        assertEquals("日柱辛卯属甲申旬——旬空午未", yWangSz8.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yWangSz8.wangShuai) // 「此命从弱」
+        assertEquals("从弱格·从财、从食伤（从儿）", yWangSz8.geJu) // 从弱格——财三字、食伤三字并称
+        assertEquals(2, yWangSz8.zhiLiDu.first { it.label == "月支寅" }.zeng) // 「寅木财星旺极又逢生」——得年支子、月干壬之生
+        assertEquals("年支子水生月支寅木·力大（同性相生力大）", yWangSz8.zhiYong.first { it.pair == "年支子—月支寅" }.text)
+        assertEquals("月干壬坐月支寅——壬水生寅木，寅木当令旺，壬水被寅木旺化", yWangSz8.huaNotes[0]) // 「寅木财星化泄局中的重要用神壬水」
+        // 「此人不富且婚姻不顺，格局很低」——格局高低之法（师曰「有病方为贵」「财星不起好作用何来之富」），通则未授细则，不判
+        // （十一）论格局高低 1 之例2 上集镇张某 壬子 壬子 庚寅 己卯（1972-12-25 卯时；讲义未标乾坤、未列大运，据「妻子」以男命锚之；与八章四例一「上集镇张某」
+        //   癸未 戊午 丙辰 庚寅 同名异盘）：「此命亦是从弱格。局中寅木财星旺又逢生，但此人不为富，收入一般。但婚姻美满，妻子漂亮能力一般。实际此人以开出租车为生，
+        //   妻子为人打工，收入平常而已」——旺衰、格局合；「不为富」「婚姻美满」「开出租车」——格局高低、六亲与职业之应事，不判
+        val zhangSJ = chartOf(s("壬"), b("子"), s("壬"), b("子"), s("庚"), b("寅"), s("己"), b("卯"), fromYear = 1972, toYear = 1973)
+        val yZhangSJ = YunBoCalculator.analyze(zhangSJ, DaYunCalculator.compute(zhangSJ, Gender.MALE), Gender.MALE)
+        assertEquals("1972-12-25T05:00", zhangSJ.birthDateTime.toString())
+        assertEquals("日柱庚寅属甲申旬——旬空午未", yZhangSJ.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yZhangSJ.wangShuai) // 「从弱格」
+        assertEquals("从弱格·从食伤（从儿）", yZhangSJ.geJu) // 食伤四字、财二字——从其旺者
+        assertTrue(yZhangSJ.geJuNotes[0], yZhangSJ.geJuNotes[0].contains("日元弱而无有力之生扶——时干己（虚浮无根（坐下卯不比不生））")) // 时干己（印）虚浮无根
+        assertEquals("月支子水生日支寅木·力大（同性相生力大）", yZhangSJ.zhiYong.first { it.pair == "月支子—日支寅" }.text) // 「寅木财星……逢生」
+        assertEquals(1, yZhangSJ.zhiLiDu.first { it.label == "日支寅" }.zeng)
+        assertEquals("XIANG", yZhangSJ.zhiLiDu.first { it.label == "日支寅" }.state.name) // 「寅木财星旺」——季令处相之地
+        assertEquals("日干庚金克日支寅木·力大（同性）——天干作用地支，日支寅减力", yZhangSJ.tongZhuNotes[0]) // 日干庚克坐下寅——财星受克一次
+        // 「此人不为富，收入一般」「婚姻美满，妻子漂亮能力一般」「开出租车为生」——格局高低、六亲、职业之应事，不判
+        // （十一）论格局高低 2「实际上忌神旺而受制重的格局高，用神弱受制重的格局底」之例（乾 戊申 癸亥 丁亥 壬寅——1968-11-13 寅时；顺排，戊阳年生男；
+        //   讲义未注格局；出自《新伯乐资讯》2007 年第 20 期）：「丁火生于亥月弱，时支寅木旺化官为用，身弱用印。局中官杀为忌旺被制大吉。此人为亿万富豪，
+        //   地产界的精英，名车别墅应有尽有」——旺衰、格局合；「亿万富豪」——格局高低之应事，不判
+        val fuHao = chartOf(s("戊"), b("申"), s("癸"), b("亥"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1968, toYear = 1968)
+        val yFuHao = YunBoCalculator.analyze(fuHao, DaYunCalculator.compute(fuHao, Gender.MALE), Gender.MALE)
+        assertEquals("1968-11-13T03:00", fuHao.birthDateTime.toString())
+        assertEquals("日柱丁亥属甲申旬——旬空午未", yFuHao.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yFuHao.wangShuai) // 「丁火生于亥月弱」
+        assertEquals("身弱格（扶抑）", yFuHao.geJu) // 「身弱用印」
+        assertTrue(yFuHao.geJuNotes[0], yFuHao.geJuNotes[0].contains("日元弱而犹有力之生扶——时支寅（生扶、无伤）；弱而扶得起——身弱格（扶抑格）"))
+        assertEquals(2, yFuHao.zhiLiDu.first { it.label == "时支寅" }.zeng) // 「时支寅木旺」——寅亥合绊增力、时干壬生之
+        assertTrue("${yFuHao.zhiYong}", yFuHao.zhiYong.first { it.pair == "日支亥—时支寅" }.text.startsWith("寅亥合绊（六合·合化木）——日支亥减力、时支寅增力")) // 「化官」
+        assertEquals("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄", yFuHao.huaNotes[1]) // 时干官星泄于坐下之印
+        assertEquals("年支申金生月支亥水·力小（异性相生力小）", yFuHao.zhiYong.first { it.pair == "年支申—月支亥" }.text) // 「官杀……旺」——月支亥得生
+        assertTrue("${yFuHao.ganGuanXi[0].actions}", yFuHao.ganGuanXi[0].actions.contains("戊癸相合·合化火（五十之合）——命局相邻二干不以化论，相合为互绊")) // 月干七杀为年干所合绊
+        assertTrue("${yFuHao.ganGuanXi[2].actions}", yFuHao.ganGuanXi[2].actions.contains("丁壬相合·合化木（四九之合）——命局相邻二干不以化论，相合为互绊")) // 时干官星与日干合绊
+        // 「局中官杀为忌旺被制大吉」「亿万富豪」「地产界的精英」——格局高低之应事，不判
+        // （十一）论格局高低 3「被制住的忌神部分当用神论，即制住多大的忌神当多大的官」（「比如一只猛虎被制被我用，又如一只猫被制又能有多大力量」）之例
+        //   光绪皇帝 辛未 丙申 丁亥 壬寅（1871-08-14 寅时；逆排，辛阴年生男）：大运「乙未 甲午 癸巳 壬辰」；「丁火日元生于申月弱，年支未土、月干丙火、
+        //   时支寅木帮身为用，身弱不从。局中壬水、亥水官星为忌生于申月旺但被时支寅木泄大吉，旺官被印化必为至高无上。如果没有旺官被化不会成为无上至尊。
+        //   所以忌神弱而受制格局高在很大程度上误导了很多易学爱好者」——旺衰、格局合（「年支未土……帮身」——引擎以年支未为食神、不入生扶（未戌之于丙丁
+        //   唯日支入生扶之基线），月干丙虚浮无根——一节之异，不碍局）；「至高无上」「无上至尊」——格局高低之应事，不判
+        val guangXu = chartOf(s("辛"), b("未"), s("丙"), b("申"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1871, toYear = 1871)
+        val yGuangXu = YunBoCalculator.analyze(guangXu, DaYunCalculator.compute(guangXu, Gender.MALE), Gender.MALE)
+        assertEquals("1871-08-14T03:00", guangXu.birthDateTime.toString())
+        assertEquals(listOf("乙未运", "甲午运", "癸巳运", "壬辰运"), yGuangXu.yuns.take(4).map { it.yunName })
+        assertEquals("日柱丁亥属甲申旬——旬空午未", yGuangXu.xunKongNote) // 「（午未空）」
+        assertEquals(listOf("年支未虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yGuangXu.kongWangNotes)
+        assertEquals("身弱", yGuangXu.wangShuai) // 「丁火日元生于申月弱」
+        assertEquals("身弱格（扶抑）", yGuangXu.geJu) // 「身弱不从」「（身弱用印比）」
+        assertTrue(yGuangXu.geJuNotes[0], yGuangXu.geJuNotes[0].contains("日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：月干丙（虚浮无根（坐下申不比不生））"))
+        assertEquals("月支申金生日支亥水·力小（异性相生力小）", yGuangXu.zhiYong.first { it.pair == "月支申—日支亥" }.text) // 「亥水官星……生于申月旺」
+        assertEquals("XIANG", yGuangXu.zhiLiDu.first { it.label == "日支亥" }.state.name)
+        assertEquals("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄", yGuangXu.huaNotes[0]) // 「壬水……被时支寅木泄」
+        assertTrue("${yGuangXu.zhiYong}", yGuangXu.zhiYong.first { it.pair == "日支亥—时支寅" }.text.startsWith("寅亥合绊（六合·合化木）——日支亥减力、时支寅增力")) // 「亥水……被时支寅木泄」
+        assertEquals(2, yGuangXu.zhiLiDu.first { it.label == "时支寅" }.zeng) // 印星得官星之生（寅亥合绊增力、时干壬生之）——「旺官被印化」
+        // 「年支未土……帮身为用」——引擎以年支未为食神（未戌之于丙丁唯日支入生扶之基线），一节之异；「至高无上」「无上至尊」——格局高低之应事，不判
+        // （十一）论格局高低 3 之又例 长山乡荣某 乙巳 己丑 己卯 己巳（1966-01-20 巳时；据讲义大运「戊子 丁亥 丙戌 乙酉 甲申」逆排——乙阴年逆排为男；
+        //   **第十章二节三例二 同盘重出**；核对数不另计）：「己土日元生于丑月弱，日支卯木克身。己土日元弱，时支巳火泄卯木生时干己土比肩帮身为用。
+        //   局中卯坐下被制吉命主有官，卯木不旺命主为官不大。丙戌大运，戌土合绊局中卯木，己卯年，戌卯正合官星被制此年提升小主任。
+        //   乙酉大运，癸未年，未土合绊卯木官星大吉，卯木官星不回头合绊未土，此年又提升卫生院副院长」——旺衰、格局合；运岁之条皆有（前例未锚）
+        val rongSJ = chartOf(s("乙"), b("巳"), s("己"), b("丑"), s("己"), b("卯"), s("己"), b("巳"), fromYear = 1965, toYear = 1966)
+        val yRongSJ = YunBoCalculator.analyze(rongSJ, DaYunCalculator.compute(rongSJ, Gender.MALE), Gender.MALE)
+        assertEquals("1966-01-20T09:00", rongSJ.birthDateTime.toString())
+        assertEquals(listOf("戊子运", "丁亥运", "丙戌运", "乙酉运", "甲申运"), yRongSJ.yuns.take(5).map { it.yunName })
+        assertEquals("身弱", yRongSJ.wangShuai) // 「己土日元生于丑月弱」
+        assertEquals("身弱格（扶抑）", yRongSJ.geJu) // 「（身弱用印比）」
+        assertEquals("日支卯木克日干己土·力大（同性）——地支作用天干，日干己减力", yRongSJ.tongZhuNotes[0]) // 「日支卯木克身」
+        assertEquals("日支卯木生时支巳火·力大（同性相生力大）", yRongSJ.zhiYong.first { it.pair == "日支卯—时支巳" }.text) // 「时支巳火泄卯木」「卯坐下被制」
+        assertEquals("时支巳生时干己——巳火生己土，时支巳火被时干己土化泄", yRongSJ.huaNotes[1]) // 「生时干己土比肩帮身为用」
+        assertEquals("QIU", yRongSJ.zhiLiDu.first { it.label == "日支卯" }.state.name) // 「卯木不旺」——季令处囚之地、泄于时支巳
+        val bingXuRong = yRongSJ.yuns.single { it.yunName.startsWith("丙戌") }
+        assertEquals("1990-1999", bingXuRong.yearRange) // 己卯年（1999）在其中
+        assertTrue("${bingXuRong.yunZhiNotes}", bingXuRong.yunZhiNotes.contains("运支戌合命局日支卯（卯戌合绊·六合·合化火）——两方均减力")) // 「戌土合绊局中卯木」
+        assertEquals(listOf("1999己卯：命局之干支来到流年上——流年干己即命局月干己、日干己、时干己、支卯即命局日支卯"), bingXuRong.liuNianLaiYunNotes.filter { it.startsWith("1999己卯：") })
+        assertEquals(listOf("1999己卯：流年支卯合运支戌（卯戌合绊·六合·合化火）——两方均减力"), bingXuRong.liuNianDuiYunNotes.filter { it.startsWith("1999己卯：") && it.contains("合运支戌") }) // 「戌卯正合官星被制」
+        val yiYouRong = yRongSJ.yuns.single { it.yunName.startsWith("乙酉") }
+        assertEquals("2000-2009", yiYouRong.yearRange) // 癸未年（2003）在其中
+        assertEquals("运支酉虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", yiYouRong.yunKongNote)
+        assertEquals(listOf("2003癸未：流年支未合命局日支卯（卯未合绊·墓地半合·合化木）——两方均减力"), yiYouRong.liuNianZhiNotes.filter { it.startsWith("2003癸未：") && it.contains("日支卯") }) // 「未土合绊卯木官星大吉」
+        // 「卯木官星不回头合绊未土」——命局不作用大运流年（第二节·三）：引擎唯列流年支未合命局日支卯，不列其反向；「命主有官」「为官不大」「提升小主任」「提升卫生院副院长」——应事，不判
     }
 
     @Test
