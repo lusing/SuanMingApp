@@ -2785,6 +2785,24 @@ class YunBoAnLiTest {
         val qianLongJiaWu = yQianLong.yuns[2]
         assertEquals("1737-1746", qianLongJiaWu.yearRange)
         assertTrue("${qianLongJiaWu.yunZhiNotes}", qianLongJiaWu.yunZhiNotes.contains("运支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        // 〔第十章四节·（十一）论格局高低 5「局中有忌神被制格局才高，如乾隆皇帝」之例 乾隆皇帝——同盘重出（2026-12-25 到）：
+        //   「月令酉金羊刃三次受制，庚金日元从官，局中官星为用力大官高无上，时支子水被制格局方成。」——断语取前出之首句（「官高无上」后之句号作逗号），
+        //   增「时支子水被制格局方成」，不载取象、运断二段；名（去「例1：」）、十神、四柱、括注同；身弱、从弱格·从官杀同前——判法无改，核对数不另计〕
+        // 「时支子水被制」——忌神即时支子（伤官，冲官星日支午——前出「子午相冲为伤官见官」）；日支午冲之：时支子受制一次
+        assertEquals("伤官", tenGodOfBranch(qianLong.dayPillar.stem, qianLong.hourPillar.branch).chinese)
+        assertEquals("正官", tenGodOfBranch(qianLong.dayPillar.stem, qianLong.dayPillar.branch).chinese)
+        assertEquals(1, yQianLong.zhiLiDu.first { it.label == "时支子" }.zhi)
+        assertEquals("XIANG", yQianLong.zhiLiDu.first { it.label == "时支子" }.state.name) // 酉月水处相之地
+        assertEquals(
+            listOf("日支午 受伤（减力大）", "时支子 减力（临月令旺，减力小）"),
+            yQianLong.zhiYong.first { it.pair == "日支午—时支子" }.effects,
+        ) // 引擎依「旺者减力小、弱者减力大」以季令论之（酉月火囚）——午受伤重、子减力小；师曰「时支子水被制」，孰伤重待师示
+        // 引擎以格局定用忌（第八章·一、二——从弱格：用财官伤、忌印比）：忌神为比劫（年干辛、月支酉；局中无印），时支子列于用列——师此处以之为「忌神」（制官杀之食伤），一节之异，待师示；
+        //   格局注所引第九章·二「食伤制官杀而支中再现，必为凶」——此局食伤（时支子）冲官杀（日支午）而支中再现，师以「时支子水被制」明其格局方成；
+        //   「格局才高」「格局方成」「官高无上」——格局高低、成败之法，细则未授，不判
+        assertTrue("${yQianLong.yongShenNotes}", yQianLong.yongShenNotes.any { it.startsWith("财·官·伤（抑制日元）") && it.contains("时支子（伤官）") })
+        assertTrue("${yQianLong.yongShenNotes}", yQianLong.yongShenNotes.any { it.startsWith("印枭·比劫（扶持日元）：年干辛（劫财）、月支酉（劫财）") }) // 从弱格之忌神（印枭、比劫）即此二字——局中无印
+        assertTrue("${yQianLong.geJuNotes}", yQianLong.geJuNotes[1].contains("食伤制官杀而支中再现，必为凶"))
         // ── 第十章四节·四 应事学说 例2 绥凌薄某 丁卯 癸卯 壬午 庚子——「（申酉空）（身弱用印比）」；大运「壬寅 辛丑 庚子 己亥 戊戌」逆排，丁（阴年）
         //   生男，乾造（讲义未标乾坤）：「壬水日元生于卯月弱，时支子水虽被日支午火冲伤，但得时干庚金相生可作日元壬水之根，壬水弱而不从。
         //   壬寅大运，壬水离开对午火不吉，流年庚辰，辰土合绊子水，午火偏财无制又逢生，此年父去世。」——「干生支则支得生」自本例落地：
