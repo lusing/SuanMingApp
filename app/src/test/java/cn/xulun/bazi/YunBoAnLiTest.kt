@@ -1258,6 +1258,9 @@ class YunBoAnLiTest {
             //   年支卯、时支寅不受制而得生——有力之生扶，身弱格（扶抑）（合；讲义未附生辰，癸卯年亥月之丁丑日见于 1963-11-30、2023-11-15，
             //   据「丁卯大运，庚辰年……甲申年」取 1963）
             C("第十章四节十二·序延性 例2 绥棱宋某", arrayOf("癸", "卯", "癸", "亥", "丁", "丑", "壬", "寅"), F, 1963, 1964, "身弱格", "身弱", "申酉"),
+            // 第十章四节十四·论虚实 张震寰将军 乙卯 丙戌 乙酉 壬午——「本命局从弱格」：年支卯（比肩）合绊于当令之月支戌——相合之季令弱者受伤力重，无从帮扶——
+            //   从弱格·从官杀、从财、从食伤（从儿）（合；讲义未附生辰，乙卯年戌月之乙酉日见于 1855-11-04、1915-10-21，据「辛巳大运，辛丑流年」取 1915）
+            C("第十章四节十四·论虚实 张震寰将军", arrayOf("乙", "卯", "丙", "戌", "乙", "酉", "壬", "午"), M, 1915, 1916, "从弱格", "身弱", "午未"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3817,6 +3820,60 @@ class YunBoAnLiTest {
         assertTrue("${bingChenSY.liuNianGanNotes}", bingChenSY.liuNianGanNotes.contains("1976丙辰：流年干丙泄月干甲（月干甲生流年干丙）·力大（同性相生力大）"))
         // 「力量大小是由命局本身决定的」——新落 YunBoResult.zuoYongLiNote（只列师语、不排其序）；「应了大吉」「去世」——运断吉凶与应期不判
         assertEquals(YunBoCalculator.ZUO_YONG_LI_NOTE, yMaoSY.zuoYongLiNote)
+        // （十四）论虚实 所举 张震寰将军 乙卯 丙戌 乙酉 壬午——**新盘**（讲义题「张震寰将军」；未附生辰——乙卯年戌月之乙酉日见于 1855-11-04、1915-10-21（皆午时），
+        //   据「辛巳大运，辛丑流年……被授予少将军衔」取 1915（辛丑年 1961 在辛巳运 1959–1968 中）；逆排，乙阴年生男）：「本命局从弱格。辛巳大运，辛丑流年，
+        //   如按某些书中所说的为虚用大运与虚用流年相同应凶才对，而此年张将军最吉，被授予少将军衔。此为辛金冲乙木，丑刑戌，仅此而已。……张将军为官的原因是
+        //   年支卯木合绊戌土，时支午空。坐下酉金受伤力轻克乙木有力。但是张将军的格局之高还有一个重要的规律，就是月干丙火伤官逢生。」
+        val zhenHuan = chartOf(s("乙"), b("卯"), s("丙"), b("戌"), s("乙"), b("酉"), s("壬"), b("午"), fromYear = 1915, toYear = 1916)
+        val dyZhenHuan = DaYunCalculator.compute(zhenHuan, Gender.MALE)
+        val yZhenHuan = YunBoCalculator.analyze(zhenHuan, dyZhenHuan, Gender.MALE)
+        assertEquals("1915-10-21T11:00", zhenHuan.birthDateTime.toString()) // 午时
+        assertEquals("出生后 3 年 10 个月 28 天起运", dyZhenHuan.qiYunText)
+        assertEquals(listOf("乙酉运", "甲申运", "癸未运", "壬午运", "辛巳运", "庚辰运", "己卯运", "戊寅运"), yZhenHuan.yuns.take(8).map { it.yunName }) // 逆排——乙（阴年）生男
+        assertEquals("日柱乙酉属甲申旬——旬空午未（局中时支午空亡）", yZhenHuan.xunKongNote) // 「（午未空）」
+        assertEquals("比肩", tenGodOfStem(zhenHuan.dayPillar.stem, zhenHuan.yearPillar.stem).chinese) // 「比」
+        assertEquals("伤官", tenGodOfStem(zhenHuan.dayPillar.stem, zhenHuan.monthPillar.stem).chinese) // 「伤」
+        assertEquals("正印", tenGodOfStem(zhenHuan.dayPillar.stem, zhenHuan.hourPillar.stem).chinese) // 十神栏但书干名「壬」
+        assertEquals("身弱", yZhenHuan.wangShuai) // 「本命局从弱格」
+        assertEquals("从弱格·从官杀、从财、从食伤（从儿）", yZhenHuan.geJu) // 「（从弱格）」「本命局从弱格」——年支卯合绊于当令之戌、受伤力重而无力
+        // 「年支卯木合绊戌土」「时支午空」——卯戌合绊（两方均减力；月支戌旺受伤力轻、年支卯弱受伤力重）；时支午空亡
+        assertTrue(
+            "${yZhenHuan.zhiYong}",
+            yZhenHuan.zhiYong.any { it.pair == "年支卯—月支戌" && it.text.startsWith("卯戌合绊（六合·合化火）——两方均减力〔第十章·二：相合为双方均受伤，月支戌旺受伤力轻、年支卯弱受伤力重〕") },
+        )
+        assertEquals(listOf("时支午空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）"), yZhenHuan.kongWangNotes.take(1))
+        // 「坐下酉金受伤力轻克乙木有力」——日支酉受月支戌克一次（戌中藏火克酉金）；时支午（空亡）之克不计；酉克同柱日干乙
+        assertTrue("${yZhenHuan.zhiYong}", yZhenHuan.zhiYong.any { it.pair == "月支戌—日支酉" && it.text.startsWith("月支戌土克日支酉金") })
+        assertTrue("${yZhenHuan.zhiYong}", yZhenHuan.zhiYong.any { it.pair == "时支午—日支酉" && it.text.contains("然时支午空亡") })
+        assertEquals(1, yZhenHuan.zhiLiDu.first { it.label == "日支酉" }.zhi)
+        assertTrue(yZhenHuan.tongZhuNotes.contains("日支酉金克日干乙木·力大（同性）——地支作用天干，日干乙减力"))
+        // 「月干丙火伤官逢生」——年干乙生月干丙；「局中戌克酉就为伤官见官」——戌中藏火克酉金
+        assertTrue("${yZhenHuan.ganHuaNotes}", yZhenHuan.ganHuaNotes.contains("年干乙生月干丙——乙木生丙火，年干乙木被月干丙火化泄"))
+        // 「辛巳大运，辛丑流年……此为辛金冲乙木，丑刑戌，仅此而已」——「虚用大运与虚用流年相同」：运干辛、流年干辛皆不在命局而照常作用
+        //   （「大运流年不管是虚神还是实神皆对命局有刑、冲、克、合、泄、生的作用关系」）
+        val xinSi = yZhenHuan.yuns.first { it.yunName == "辛巳运" }
+        assertEquals("1959-1968", xinSi.yearRange)
+        assertEquals("", xinSi.laiYunNote) // 辛巳干支皆不在命局
+        assertEquals("运干辛冲命局年干乙、日干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（辛之金力弱，减力大）", xinSi.chongNote)
+        assertEquals(listOf("运干辛克年干乙·力大（同性相克力大）", "运干辛克日干乙·力大（同性相克力大）", "运干辛生时干壬·力小（异性相生力小）"), xinSi.yunGanNotes)
+        assertTrue(
+            "${xinSi.liuNianNotes}",
+            xinSi.liuNianNotes.contains("1961辛丑：流年干辛冲命局年干乙、日干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大（乙之木力弱，减力大）"),
+        )
+        assertTrue("${xinSi.liuNianZhiNotes}", xinSi.liuNianZhiNotes.contains("1961辛丑：流年支丑与命局月支戌（丑戌）互刑——两方均受伤"))
+        assertTrue("${xinSi.liuNianDuiYunNotes}", xinSi.liuNianDuiYunNotes.contains("1961辛丑：流年干辛帮运干辛（同属金）"))
+        // 「被授予少将军衔」「最吉」「格局之高」「为官的原因」——运断吉凶、格局高低与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(zhenHuan)
+            val strength = StrengthEngine.analyze(zhenHuan)
+            val teShu = TeShuGeJuCalculator.analyze(zhenHuan)
+            val jb = JinBiaoCalculator.analyze(zhenHuan, null, Gender.MALE)
+            println("[云博第十章四节十四·论虚实 张震寰将军] ${zhenHuan.birthDateTime} ${zhenHuan.fullBazi}｜云博：${yZhenHuan.wangShuai}｜${yZhenHuan.geJu}｜${yZhenHuan.xunKongNote}")
+            println(
+                "[云博第十章四节十四·论虚实 张震寰将军·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 
     @Test
