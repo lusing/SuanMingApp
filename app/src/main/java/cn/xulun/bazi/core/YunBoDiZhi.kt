@@ -473,6 +473,37 @@ internal object YunBoDiZhi {
         }
     }
 
+    /**
+     * 相合（六合、半合）中「减力」之一方而为季令弱者之位序——第十章·二「干支之间的相合，相冲，相刑为双方均受伤，旺者受伤力轻，弱者受伤力重」。
+     * 孰弱依季令（旺＞相＞囚＞休＞死），同则以字数较（与 [pairYong] 之注同法）；增力之一方不在其列。
+     * 用于从格之判「生扶有力与否」（`YunBoCalculator.geJuNotes`）——四节·（十四）张震寰将军「年支卯木合绊戌土……本命局从弱格」。
+     */
+    fun heRuoZhe(bazi: BaziResult, zhiYong: List<YunBoZhiYong>): Set<Int> {
+        val ling = YunBoCalculator.lingOf(bazi)
+        fun cnt(el: Element) = bazi.pillars.count { it.stem.element == el } + bazi.pillars.count { it.branch.element == el }
+        val out = mutableSetOf<Int>()
+        for (z in zhiYong) {
+            if (z.type != YunBoZhiYongType.LIU_HE && z.type != YunBoZhiYongType.BAN_HE) continue
+            val p = z.pair.split("—")
+            if (p.size != 2) continue
+            val ia = PillarBranchLabels.indexOfFirst { p[0].startsWith(it) }
+            val ib = PillarBranchLabels.indexOfFirst { p[1].startsWith(it) }
+            if (ia < 0 || ib < 0) continue
+            val a = bazi.branches[ia]
+            val b = bazi.branches[ib]
+            val sa = YunBoCalculator.stateOf(a.element, ling).rank
+            val sb = YunBoCalculator.stateOf(b.element, ling).rank
+            val r = when {
+                sa != sb -> if (sa > sb) a else b
+                else -> if (cnt(a.element) < cnt(b.element)) a else if (cnt(b.element) < cnt(a.element)) b else null
+            } ?: continue
+            val i = if (r == a) ia else ib
+            val lab = PillarBranchLabels[i] + r.chinese
+            if (z.effects.any { it.startsWith("$lab ") && it.contains("减力") }) out += i
+        }
+        return out
+    }
+
     // ── 运岁 ──
 
     /** 运支与命局之支之合、冲、刑（含半合） */

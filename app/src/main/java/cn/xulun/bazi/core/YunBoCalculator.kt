@@ -562,6 +562,7 @@ object YunBoCalculator {
         // 令之制神皆受伤则不任制——令虽三次受制仍然有力量（第七章·七例1「月令子水虽然三次受制但是仍然有力量……并非从弱格」）
         val lingZs = zhiShen(PillarBranchLabels[lingLi] + lingBranch.chinese, bazi, zhiYong)
         val lingZhiShenJieShang = lingZs.isNotEmpty() && lingZs.all { it.second }
+        val heRuoZhe = YunBoDiZhi.heRuoZhe(bazi, zhiYong)
         // 第十章四节·一（一）2、3：空亡之月支、时支「等于没有」「分析旺衰时不予考虑」——生扶、克泄耗皆不以力论，亦不计其字
         val kongZhi = kongZhiOf(bazi).toSet()
         val zi = mutableListOf<GeZi>()
@@ -596,14 +597,24 @@ object YunBoCalculator {
             val xieTa = zd.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") }
             val net = maxOf(0, zd.zhi + xieTa + (if (diverted) 1 else 0) - zd.zeng)
             val isKong = i in kongZhi
+            // 第十章·二「相合为双方均受伤，旺者受伤力轻，弱者受伤力重」——生扶之支为相合中减力之季令弱者，其合绊之伤以重计（多一次）：
+            // 四节·（十四）张震寰将军 乙卯 丙戌 乙酉 壬午「年支卯木合绊戌土……本命局从弱格」——年支卯（比肩）合绊于当令之月支戌，受制虽止一次而无从帮扶。
+            // 唯施于从格之判「生扶有力与否」——旺衰、力度簿不改（并入力度簿则二节例三 庚申日坐申合绊于巳者由旺转弱，翻相合之例）；【基线·待师示】
+            val heRuo = i in heRuoZhe
+            val net2 = net + (if (heRuo) 1 else 0)
+            val byNet =
+                net <= 1 || (i == 2 && net == 2 && !riZhiJinShi) || (i == lingLi && net <= 2) || (i == lingLi && lingZhiShenJieShang)
             val youLi = bsf && !diverted && !isKong && (
-                net <= 1 || (i == 2 && net == 2 && !riZhiJinShi) || (i == lingLi && net <= 2) ||
+                net2 <= 1 || (i == 2 && net2 == 2 && !riZhiJinShi) || (i == lingLi && net2 <= 2) ||
                     (i == lingLi && lingZhiShenJieShang)
                 )
+            // 因「受伤力重」而由可用转无力者——注文述其由
+            val heDuo = bsf && !diverted && !isKong && heRuo && byNet && !youLi
             val why = when {
                 !bsf -> if (shiShenKeXie(bl)) "克泄耗" else "不帮扶（另列）"
                 diverted -> "生同柱之干${s.chinese}（${gl.chinese}）而化泄——生扶尽失"
                 isKong -> "空亡——等于没有，分析旺衰时不予考虑，看成弱（第十章四节·一（一）${if (i == 1) "2" else "3"}）"
+                heDuo -> "生扶、合绊之季令弱者受伤力重（第十章·二）——净受伤${net}次而无力"
                 net == 0 -> "生扶、无伤"
                 youLi && net >= 2 && i == lingLi && lingZhiShenJieShang -> "生扶、净受伤${net}次而制神皆受伤——仍然有力量（第七章·七例1）"
                 youLi -> "生扶、净受伤${net}次（犹可用）"
@@ -616,6 +627,7 @@ object YunBoCalculator {
         fun wuLiNames() = zi.filter { it.shengFu && !it.youLi }.joinToString("、") { "${it.label}（${it.why}）" }
         val head = "第九章·格局【基线】：扶抑格者日元或旺或弱而不至于太旺、太弱；从弱者「无根亦无印比帮扶，满局克泄日主」，" +
             "从强者「重重印比生扶，财官伤无或衰于月令」；生扶有力与否——支以净受伤不逾一次为限（日支二次受伤而制神皆受伤者犹有力），" +
+            "相合中减力之季令弱者受伤力重、其伤以重计（第十章·二），" +
             "干唯贴日干而坐下有根、无伤者；生同柱之干（非比劫）者其支之生扶尽失；空亡之月支、时支等于没有、分析旺衰时不予考虑（第十章四节·一（一））。"
         if (verdict == "身弱") {
             val wuLi = wuLiNames()
