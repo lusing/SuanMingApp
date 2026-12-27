@@ -523,6 +523,49 @@ internal object YunBoDiZhi {
         suiNotes("流年支", ln.pillar.branch, bazi, ledger, includeBanHe = true, otherSui = yunZhi, prefix = "${ln.year}${ln.pillar.fullName}：")
 
     /**
+     * 流月支之于命局之支之合（六合、半合）、冲、刑、三合、三会（并大运支 [yunZhi]）——第十章四节·（十七）浅谈流月
+     * 「流月的断法与流年有很大的相同之处」；该年不在大运之内者 [yunZhi] 传 null
+     */
+    fun liuYueZhi(yueZhi: EarthlyBranch, bazi: BaziResult, ledger: List<YunBoZhiLiDu>, yunZhi: EarthlyBranch?, prefix: String): List<String> =
+        suiNotes("流月支", yueZhi, bazi, ledger, includeBanHe = true, otherSui = yunZhi, prefix = prefix, actor = "流月")
+
+    /** 流月支与流年支（并命局一支）凑成之三合、三会——流月与流年之间的补足（流月与运支者已见 [liuYueZhi]） */
+    fun liuYueJuNian(yueZhi: EarthlyBranch, nianZhi: EarthlyBranch, bazi: BaziResult, prefix: String): List<String> =
+        juNotes("流月支", yueZhi, bazi, nianZhi, prefix, "三合", SAN_HE,
+            "三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）", otherName = "流年支") +
+            juNotes("流月支", yueZhi, bazi, nianZhi, prefix, "三会", SAN_HUI,
+                "三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论", otherName = "流年支")
+
+    /**
+     * 流月支与另一运岁之支（[bZhi]——运支或流年支，名 [bName]）之合（六合、半合）、冲、刑——流月之断法与流年同
+     * （第十章四节·（十七））；相冲孰受伤讲义于流月未言，不注
+     */
+    fun yueDuiZhi(yueZhi: EarthlyBranch, bZhi: EarthlyBranch, bName: String, bazi: BaziResult, prefix: String): List<String> {
+        val k = key(yueZhi, bZhi)
+        val a = "流月支${yueZhi.chinese}"
+        val b = "$bName${bZhi.chinese}"
+        HE[k]?.let { r ->
+            return listOf(
+                "$prefix${a}合${b}（${r.name}合绊·${r.kind}·合化${r.hua.chinese}）——" +
+                    (if (r.both) "两方均减力" else "${r.zeng!!.chinese}增力、${r.jian!!.chinese}减力"),
+            )
+        }
+        CHONG[k]?.let { name -> return listOf("$prefix${a}冲${b}（${name}相冲）——受冲两方均减力") }
+        return when (k) {
+            K_CHOU_XU -> listOf("$prefix${a}与${b}（丑戌）互刑——两方均受伤")
+            K_CHEN_WEI -> listOf("$prefix${a}与${b}（辰未）相刑——两方受伤")
+            K_WEI_XU -> listOf("$prefix${a}与${b}（未戌）——有时论刑、有时论帮扶（条件待授）")
+            K_YIN_SI -> if (YunBoCalculator.stateOf(Element.FIRE, YunBoCalculator.lingOf(bazi)) == WangXiang.WANG) {
+                listOf("$prefix${a}与${b}（寅巳）——巳火旺，论生")
+            } else {
+                listOf("$prefix${a}与${b}（寅巳）——巳火弱，论刑（木多火塞），两方均受伤")
+            }
+            K_ZI_MAO -> listOf("$prefix${a}与${b}（子卯）——命局中论生不论刑；运岁相作用时可论刑")
+            else -> emptyList()
+        }
+    }
+
+    /**
      * 流年支与大运支之合（六合、半合）、冲、刑——运与年之间（第十章三节七例 林彪「巳火冲局中最有力的用神亥水必出大凶。
      * 遇辛亥流年，亥水被巳火冲大凶」）；生、克、泄、帮另在 YunBoCalculator；无则空
      */
@@ -561,6 +604,7 @@ internal object YunBoDiZhi {
         includeBanHe: Boolean,
         otherSui: EarthlyBranch?,
         prefix: String,
+        actor: String = "大运流年",
     ): List<String> {
         val out = mutableListOf<String>()
         val ling = YunBoCalculator.lingOf(bazi)
@@ -583,7 +627,7 @@ internal object YunBoDiZhi {
                 return@forEachIndexed
             }
             CHONG[k]?.let { name ->
-                out += "$prefix$what${s.chinese}冲命局$lc（${name}相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"
+                out += "$prefix$what${s.chinese}冲命局$lc（${name}相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；${actor}冲命局，命局中之支受伤"
                 return@forEachIndexed
             }
             when (k) {
@@ -628,6 +672,7 @@ internal object YunBoDiZhi {
         juName: String,
         jus: List<Triple<Set<EarthlyBranch>, Element, String>>,
         tail: String,
+        otherName: String = "运支",
     ): List<String> {
         val out = mutableListOf<String>()
         jus.forEach { (trio, hua, dir) ->
@@ -648,7 +693,7 @@ internal object YunBoDiZhi {
                 val third = others.first { it != otherSui }
                 val i = br.indexOfFirst { it == third }
                 if (i >= 0) {
-                    out += "$prefix$what${s.chinese}与运支${otherSui.chinese}、命局${labelOf(i)}成$juName${dir}${hua.chinese}局——$tail"
+                    out += "$prefix$what${s.chinese}与${otherName}${otherSui.chinese}、命局${labelOf(i)}成$juName${dir}${hua.chinese}局——$tail"
                 }
             }
         }

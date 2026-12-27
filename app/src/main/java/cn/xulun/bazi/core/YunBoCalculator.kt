@@ -16,6 +16,7 @@ import cn.xulun.bazi.model.WuJi
 import cn.xulun.bazi.model.YinYang
 import cn.xulun.bazi.model.YunBoGanGuanXi
 import cn.xulun.bazi.model.YunBoGanXing
+import cn.xulun.bazi.model.YunBoLiuYue
 import cn.xulun.bazi.model.YunBoResult
 import cn.xulun.bazi.model.YunBoShiHeng
 import cn.xulun.bazi.model.YunBoShiShenLei
@@ -32,6 +33,8 @@ import cn.xulun.bazi.model.YunBoZi
 import cn.xulun.bazi.model.branchHiddenStems
 import cn.xulun.bazi.model.tenGodOfBranch
 import cn.xulun.bazi.model.tenGodOfStem
+import java.lang.Math.floorMod
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToInt
 
 /**
@@ -2117,10 +2120,10 @@ object YunBoCalculator {
      * 流年干与大运干之间之作用（运与年之间——第十章三节七「乙木生丁火」、三节二「庚申年制乙卯」、三节三「甲木财星生丁火官星」）：
      * 冲、合、克、生、泄（被生）、帮；无则 null
      */
-    private fun ganDuiText(a: HeavenlyStem, b: HeavenlyStem, aName: String, bName: String): String? = when {
+    private fun ganDuiText(a: HeavenlyStem, b: HeavenlyStem, aName: String, bName: String, tail: String = "运与年之五合"): String? = when {
         TIAN_GAN_CHONG[a] == b -> "${aName}${a.chinese}冲${bName}${b.chinese}：${chongName(a, b)}相冲——相冲双方均减力"
         WU_HE[a]?.first == b -> "${aName}${a.chinese}合${bName}${b.chinese}（${WU_HE.getValue(a).second.name}合化${WU_HE.getValue(a).second.hua.chinese}）" +
-            "——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"
+            "——${tail}，相化有极其严格的条件，并不是所有的五合皆论化"
         a.element.controls == b.element -> "${aName}${a.chinese}克${bName}${b.chinese}·${force(a, b, "克")}"
         b.element.controls == a.element -> "${bName}${b.chinese}克${aName}${a.chinese}·${force(b, a, "克")}"
         a.element.generates == b.element -> "${aName}${a.chinese}生${bName}${b.chinese}·${force(a, b, "生")}"
@@ -2268,6 +2271,109 @@ object YunBoCalculator {
             val chong = chongNoteOf(s, "流年干", bazi, byEl, listOf(s.element)).takeIf { it.isNotEmpty() }?.let { listOf("$prefix$it") } ?: emptyList()
             heNotes + chong + suiGanNotes(s, "流年干", bazi, prefix)
         }
+    }
+
+    // ── 流月（第十章四节·（十七）浅谈流月——只列事实，不下吉凶） ──
+
+    /** 五虎遁：流年之干序模 5 → 寅月起干之序（丙2、戊4、庚6、壬8、甲0）——与 BaziCalculator 同法 */
+    private val WU_HU_DUN = intArrayOf(2, 4, 6, 8, 0)
+    private val YUE_MING = listOf("正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月")
+    private val YUE_QI_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("MM-dd HH:mm")
+
+    /**
+     * 流月（第十章四节·（十七）浅谈流月「断流月是八字预测中不可却少的一相技术，也是把事情详细断到月份的一个重要依据」
+     * 「云博……知道流月的断法与流年有很大的相同之处」）：某流年十二节气月之干支（正月建寅——立春交节起，逐节而换；月干依流年之干
+     * 五虎遁），及其干支之于命局之干支（合、冲、刑、三合、三会、克、生、泄、帮）、大运之干支、流年之干支的作用——法同流年
+     * （其例：彭德怀元帅 甲寅年「时在己亥月，亥合寅，寅弱减力为水多木漂」）。
+     * [nian]＝流年（引擎纪年——立春换年，干支取 nian − 4 之序）；[daYun] 为 null 或该年不在任何一步大运之内者，大运一侧不列。
+     * 只列事实——何月应何事、吉凶不判；空亡填实、社会规律、力量的转换诸法讲义唯言流年，流月不列（待师示）。
+     */
+    fun liuYue(baziRaw: BaziResult, daYun: DaYunInfo?, nian: Int): List<YunBoLiuYue> {
+        val (bazi, _) = ziShiRiJie(baziRaw)
+        val byEl = wuXingItems(bazi).associateBy { it.element }
+        val zhiYong = YunBoDiZhi.inChart(bazi, byEl)
+        val zhiLiDu = withTongZhu(YunBoDiZhi.ledger(bazi, zhiYong), bazi)
+        val nianPillar = Pillar.fromCycleIndex(nian - 4)
+        val nianGan = nianPillar.stem
+        val nianZhi = nianPillar.branch
+        val yun = daYun?.yuns?.firstOrNull { nian in it.startYear..it.endYear }
+        val yunGan = yun?.pillar?.stem
+        val yunZhi = yun?.pillar?.branch
+        val termsThis = SolarTerm.getYearSolarTerms(nian)
+        val termsNext = SolarTerm.getYearSolarTerms(nian + 1)
+        val yinStemStart = WU_HU_DUN[nianGan.ordinal % 5]
+        return (0 until 12).map { m ->
+            val gan = HeavenlyStem.fromIndex(floorMod(yinStemStart + m, 10))
+            val zhi = EarthlyBranch.fromIndex(floorMod(2 + m, 12))
+            val startT = termsThis[2 * m]
+            val endT = if (m < 11) termsThis[2 * m + 2] else termsNext[0]
+            val endName = if (m < 11) SolarTerm.termNames[2 * m + 2] else SolarTerm.termNames[0]
+            val pre = "${YUE_MING[m]}${gan.chinese}${zhi.chinese}："
+            // 流月干之于命局之干：克、生、泄、帮，并其冲、合（冲先合后——法同流年）
+            val ganNotes = suiGanNotes(gan, "流月干", bazi, pre)
+            val heChong = suiYueGanHeChong(
+                gan, bazi, byEl, listOfNotNull(yunGan?.element, yunZhi?.element, nianGan.element, nianZhi.element, gan.element, zhi.element), pre,
+            )
+            // 流月支之于命局之支：合、冲、刑、三合、三会（并大运支、流年支）；已列合冲刑之对不重出生克泄帮
+            val zhiNotes = (YunBoDiZhi.liuYueZhi(zhi, bazi, zhiLiDu, yunZhi, pre) +
+                (if (yunZhi == nianZhi) emptyList() else YunBoDiZhi.liuYueJuNian(zhi, nianZhi, bazi, pre))).distinct()
+            val zhiShengKe = suiZhiNotes(zhi, "流月支", bazi, zhiNotes.filter { it.contains("命局") }, pre)
+            YunBoLiuYue(
+                ming = YUE_MING[m],
+                zhiMing = "${zhi.chinese}月",
+                yueZhu = "${gan.chinese}${zhi.chinese}",
+                qiZhi = "${SolarTerm.termNames[2 * m]} ${startT.format(YUE_QI_FORMAT)} ～ $endName ${endT.format(YUE_QI_FORMAT)}",
+                heNote = heChong.firstOrNull { it.contains("合命局") } ?: "",
+                chongNote = heChong.firstOrNull { it.contains("冲命局") } ?: "",
+                ganNotes = ganNotes,
+                zhiNotes = zhiNotes,
+                zhiShengKeNotes = zhiShengKe,
+                laiYueNote = laiZhiText(gan, zhi, bazi)?.let { "命局之干支来到流月上——流月$it" } ?: "",
+                duiYunNotes = if (yunGan == null || yunZhi == null) emptyList() else yueDuiSui(gan, zhi, yunGan, yunZhi, "运干", "运支", bazi, pre),
+                duiNianNotes = yueDuiSui(gan, zhi, nianGan, nianZhi, "流年干", "流年支", bazi, pre),
+            )
+        }
+    }
+
+    /** 流月干与命局之干之相冲、相合（法同流年——冲先合后）；无则空 */
+    private fun suiYueGanHeChong(
+        gan: HeavenlyStem,
+        bazi: BaziResult,
+        byEl: Map<Element, YunBoWuXingItem>,
+        extra: List<Element>,
+        prefix: String,
+    ): List<String> {
+        val chong = chongNoteOf(gan, "流月干", bazi, byEl, extra).takeIf { it.isNotEmpty() }?.let { listOf(prefix + it) } ?: emptyList()
+        val he = WU_HE[gan]?.second
+        val partner = he?.let { if (it.first == gan) it.second else it.first }
+        val targets = if (partner == null) emptyList() else bazi.stems.indices.filter { bazi.stems[it] == partner }
+        val heNote = if (he == null || targets.isEmpty()) {
+            emptyList()
+        } else {
+            val where = targets.joinToString("、") { PillarStemLabels[it] + bazi.stems[it].chinese }
+            listOf(
+                "${prefix}流月干${gan.chinese}合命局${where}（${he.name}合化${he.hua.chinese}）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化",
+            )
+        }
+        return chong + heNote
+    }
+
+    /** 流月干支与另一运岁之干支（[bGan]、[bZhi]——大运或流年，名 [bGanName]、[bZhiName]）之作用——法同流年之于大运 */
+    private fun yueDuiSui(
+        gan: HeavenlyStem,
+        zhi: EarthlyBranch,
+        bGan: HeavenlyStem,
+        bZhi: EarthlyBranch,
+        bGanName: String,
+        bZhiName: String,
+        bazi: BaziResult,
+        prefix: String,
+    ): List<String> {
+        val zNotes = YunBoDiZhi.yueDuiZhi(zhi, bZhi, bZhiName, bazi, prefix).ifEmpty {
+            suiZhiDuiText(zhi, bZhi, "流月支", bZhiName)?.let { listOf(prefix + it) } ?: emptyList()
+        }
+        return zNotes +
+            listOfNotNull(ganDuiText(gan, bGan, "流月干", bGanName, "运岁之间之五合")?.let { prefix + it }, ganChongKeText(gan, bGan, "流月干", bGanName)?.let { prefix + it })
     }
 
     // ── 小结 ──

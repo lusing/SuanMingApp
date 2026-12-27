@@ -272,6 +272,39 @@ data class YunBoYun(
     val liuNianSheHuiNotes: List<String> = emptyList(),
 )
 
+/**
+ * 流月判读——只列事实，不下吉凶（第十章四节·（十七）浅谈流月：「断流月是八字预测中不可却少的一相技术，也是把事情详细断到月份的
+ * 重要依据」「流月的断法与流年有很大的相同之处」）。流月以节令定（正月建寅——立春交节起，逐节而换），月干依流年之干五虎遁；
+ * 其干支之于命局之干支、大运之干支、流年之干支的作用，法同流年（合、冲、刑、克、生、泄、帮）。
+ * 空亡填实、社会规律、力量的转换诸法讲义唯言流年——流月不列（待师示）。
+ */
+data class YunBoLiuYue(
+    /** 月名——正月…十二月（节气月） */
+    val ming: String,
+    /** 月支之名，如「寅月」 */
+    val zhiMing: String,
+    /** 月柱干支，如「丙寅」 */
+    val yueZhu: String,
+    /** 交节之起讫，如「立春 02-04 04:27 ～ 惊蛰 03-05 22:36」 */
+    val qiZhi: String,
+    /** 流月干与命局之干五合（运岁与命局之五合，相化有极严格条件）；无则空串 */
+    val heNote: String,
+    /** 流月干与命局之干相冲（旺者减力小、弱者减力大）；无则空串 */
+    val chongNote: String,
+    /** 流月干之于命局之干：克、生、泄（命局之干生流月干）、帮；无则空 */
+    val ganNotes: List<String>,
+    /** 流月支之于命局之支：合（六合、半合）、冲、刑、三合、三会（并大运支、流年支）；无则空 */
+    val zhiNotes: List<String>,
+    /** 流月支之于命局之支：克、生、泄、帮（已列合冲刑之对不重出）；无则空 */
+    val zhiShengKeNotes: List<String>,
+    /** 命局之干支来到流月上（流月之干、支有与命局相同者——分干支论）；无则空串 */
+    val laiYueNote: String,
+    /** 流月干支与大运干支之间之作用（冲、合、刑、克、生、泄、帮——法同流年之于大运）；该年不在大运之内则空 */
+    val duiYunNotes: List<String>,
+    /** 流月干支与流年干支之间之作用（冲、合、刑、克、生、泄、帮）；无则空 */
+    val duiNianNotes: List<String>,
+)
+
 /** 地支作用之类型（第二章·地支作用 1～9） */
 enum class YunBoZhiYongType(val chinese: String) {
     /** 相生（含寅巳、子卯在命局中「论生不论刑」） */
