@@ -1261,6 +1261,9 @@ class YunBoAnLiTest {
             // 第十章四节十四·论虚实 张震寰将军 乙卯 丙戌 乙酉 壬午——「本命局从弱格」：年支卯（比肩）合绊于当令之月支戌——相合之季令弱者受伤力重，无从帮扶——
             //   从弱格·从官杀、从财、从食伤（从儿）（合；讲义未附生辰，乙卯年戌月之乙酉日见于 1855-11-04、1915-10-21，据「辛巳大运，辛丑流年」取 1915）
             C("第十章四节十四·论虚实 张震寰将军", arrayOf("乙", "卯", "丙", "戌", "乙", "酉", "壬", "午"), M, 1915, 1916, "从弱格", "身弱", "午未"),
+            // 第十章四节十四·论虚实 又例二 某书中命例 乾 辛亥 己亥 壬子 壬寅——「月干己土被年干辛金化无力，时支寅空，壬水日元从强格」：月干己泄于年干辛、虚浮无根——
+            //   财官皆无力；时支寅（食神）空亡——从强格·从比（合；讲义未附生辰，辛亥年亥月之壬子日见于 1911-12-08、1971-11-23，据「84 年甲子……93 年癸酉」取 1971）
+            C("第十章四节十四·论虚实 又例二 某书中命例 乾", arrayOf("辛", "亥", "己", "亥", "壬", "子", "壬", "寅"), M, 1971, 1972, "从旺格", "身旺", "寅卯"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3903,6 +3906,69 @@ class YunBoAnLiTest {
             println("[云博第十章四节十四·论虚实 张震寰将军] ${zhenHuan.birthDateTime} ${zhenHuan.fullBazi}｜云博：${yZhenHuan.wangShuai}｜${yZhenHuan.geJu}｜${yZhenHuan.xunKongNote}")
             println(
                 "[云博第十章四节十四·论虚实 张震寰将军·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十四）论虚实 又例二 某书中命例 乾 辛亥 己亥 壬子 壬寅——**新盘**（讲义题「某书中命例，乾：」；未附生辰——辛亥年亥月之壬子日见于 1911-12-08、
+        //   1971-11-23（皆寅时），据「84 年甲子……93 年癸酉」取 1971（甲子年 1984 在戊戌运、己巳年 1989 至癸酉年 1993 在丁酉运）；逆排，辛阴年生男）：
+        //   「月干己土被年干辛金化无力，时支寅空，壬水日元从强格。局中己土官星虽弱，但根据相对论从强格中官为忌弱贴身必有不吉之处，运不及时易有官灾。
+        //   戊戌大运，戊戌为所谓的虚忌大运，按“虚实论”虚忌大运应吉。可是命主在此运多病多灾，家庭姐妹多又穷。84 年甲子，戌土直接克子水为凶，此年被开水严重烫伤。
+        //   丁酉大运，丁火为所谓的虚忌大运却合绊用神壬水，此运为官灾运。89 年己巳，丁火生己土，官星为忌逢生出官灾。……90年庚午，丁火克庚金，午火冲子水。
+        //   午火财星为忌当年被捉，判刑3 年。93 年癸酉，癸水克丁火为所谓的虚虚作用——虚神作用应反断，即丁火越被制越旺。但是此年出狱，又做生意发财2万。
+        //   出狱的原因就为流年癸水克制大运丁火，丁火被制不克辛金不生己土而出狱。本来古人留下清晰的大运流年作用反而被虚实论弄得不知所属。」
+        val xuJi = chartOf(s("辛"), b("亥"), s("己"), b("亥"), s("壬"), b("子"), s("壬"), b("寅"), fromYear = 1971, toYear = 1972)
+        val dyXuJi = DaYunCalculator.compute(xuJi, Gender.MALE)
+        val yXuJi = YunBoCalculator.analyze(xuJi, dyXuJi, Gender.MALE)
+        assertEquals("1971-11-23T03:00", xuJi.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 4 年 10 个月 25 天起运", dyXuJi.qiYunText)
+        assertEquals(listOf("戊戌运", "丁酉运", "丙申运", "乙未运", "甲午运"), yXuJi.yuns.take(5).map { it.yunName }) // 逆排——辛（阴年）生男
+        assertEquals(listOf(1976, 1986, 1996, 2006, 2016), yXuJi.yuns.take(5).map { it.yearRange.substringBefore("-").toInt() }) // 甲子年 1984 在戊戌运、己巳年 1989 至癸酉年 1993 在丁酉运
+        assertEquals(listOf("七杀", "正财", "偏财", "伤官", "食神"), listOf("戊", "丁", "丙", "乙", "甲").map { tenGodOfStem(xuJi.dayPillar.stem, s(it)).chinese }) // 「杀 财 才 伤 食」
+        assertEquals("日柱壬子属甲辰旬——旬空寅卯（局中时支寅空亡）", yXuJi.xunKongNote) // 「（寅卯空）」
+        assertEquals("正印", tenGodOfStem(xuJi.dayPillar.stem, xuJi.yearPillar.stem).chinese) // 「印」
+        assertEquals("正官", tenGodOfStem(xuJi.dayPillar.stem, xuJi.monthPillar.stem).chinese) // 「官」
+        assertEquals("比肩", tenGodOfStem(xuJi.dayPillar.stem, xuJi.hourPillar.stem).chinese) // 「比」
+        assertEquals("身旺", yXuJi.wangShuai) // 「（从旺格）」
+        assertEquals("从强格·从比", yXuJi.geJu) // 「壬水日元从强格」
+        // 「月干己土被年干辛金化无力」——月干己生年干辛，己土被化泄（又虚浮无根——坐下亥不比不克）；「时支寅空」——时支（食神）空亡：财官皆无力——从强格·从比
+        assertTrue("${yXuJi.ganHuaNotes}", yXuJi.ganHuaNotes.contains("月干己生年干辛——己土生辛金，月干己土被年干辛金化泄"))
+        assertEquals(listOf("时支寅空亡——空亡在分析旺衰时不予考虑，分析时与其他一样，看成弱即可（3）"), yXuJi.kongWangNotes.take(1))
+        assertTrue("${yXuJi.geJuNotes}", yXuJi.geJuNotes[0].endsWith("生扶5字（年干辛、年支亥、月支亥、日支子、时干壬），财官皆无力——月干己——从强格·从比。"))
+        // 引擎并缀「物极必反」之注（水当令而五字、食神时支寅空亡如无）——师于此未言格局高低，不判
+        assertTrue("${yXuJi.geJuNotes}", yXuJi.geJuNotes[1].contains("惟水当令而5字、局中无食伤来泄——用神旺极，物极必反"))
+        // 「戊戌为所谓的虚忌大运」——戊戌之干支皆不在命局（世俗所谓虚神），照常作用
+        val wuXu = yXuJi.yuns[0]
+        assertEquals("1976-1985", wuXu.yearRange)
+        assertEquals("", wuXu.laiYunNote)
+        assertEquals(listOf("运干戊生年干辛·力小（异性相生力小）", "运干戊帮月干己（同属土）", "运干戊克日干壬·力大（同性相克力大）", "运干戊克时干壬·力大（同性相克力大）"), wuXu.yunGanNotes)
+        // 「84 年甲子，戌土直接克子水为凶」——运支戌克命局日支子；流年支子（即命局日支子）为运支戌所克
+        assertTrue("${wuXu.yunZhiShengKeNotes}", wuXu.yunZhiShengKeNotes.contains("运支戌克命局日支子·土克水"))
+        assertTrue("${wuXu.liuNianDuiYunNotes}", wuXu.liuNianDuiYunNotes.contains("1984甲子：流年支子被运支戌所克·土克水"))
+        assertTrue("${wuXu.liuNianLaiYunNotes}", wuXu.liuNianLaiYunNotes.contains("1984甲子：命局之干支来到流年上——流年干甲不在命局、支子即命局日支子"))
+        // 「丁火为所谓的虚忌大运却合绊用神壬水」「丁火被制不克辛金不生己土」——丁酉运：运干丁合命局日干壬、时干壬；运干丁克年干辛、生月干己
+        val dingYou = yXuJi.yuns[1]
+        assertEquals("1986-1995", dingYou.yearRange)
+        assertEquals("", dingYou.laiYunNote)
+        assertEquals("运干丁合命局日干壬、时干壬（丁壬合化木）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", dingYou.heNote)
+        assertEquals(listOf("运干丁克年干辛·力大（同性相克力大）", "运干丁生月干己·力大（同性相生力大）"), dingYou.yunGanNotes)
+        // 「89 年己巳，丁火生己土，官星为忌逢生出官灾」——运干丁生流年干己；流年干己即命局月干己（官星来到流年上）
+        assertTrue("${dingYou.liuNianDuiYunNotes}", dingYou.liuNianDuiYunNotes.contains("1989己巳：流年干己泄运干丁（运干丁生流年干己）·力大（同性相生力大）"))
+        assertTrue("${dingYou.liuNianLaiYunNotes}", dingYou.liuNianLaiYunNotes.contains("1989己巳：命局之干支来到流年上——流年干己即命局月干己、支巳不在命局"))
+        // 「90年庚午，丁火克庚金，午火冲子水」——运干丁克流年干庚；流年支午冲命局日支子
+        assertTrue("${dingYou.liuNianDuiYunNotes}", dingYou.liuNianDuiYunNotes.contains("1990庚午：运干丁克流年干庚·力小（异性相克力小）"))
+        assertTrue("${dingYou.liuNianZhiNotes}", dingYou.liuNianZhiNotes.any { it.startsWith("1990庚午：流年支午冲命局日支子（子午相冲）") })
+        // 「癸水克丁火」「流年癸水克制大运丁火」——流年干癸与大运干丁为四冲之对：冲、克并陈（四冲之对皆同性，克力大）
+        assertTrue("${dingYou.liuNianDuiYunNotes}", dingYou.liuNianDuiYunNotes.contains("1993癸酉：流年干癸冲运干丁：丁癸相冲——相冲双方均减力"))
+        assertTrue("${dingYou.liuNianDuiYunNotes}", dingYou.liuNianDuiYunNotes.contains("1993癸酉：流年干癸克运干丁·力大（同性相克力大）"))
+        // 「多病多灾，家庭姐妹多又穷」「被开水严重烫伤」「官灾」「进班房」「被捉，判刑3 年」「出狱」「发财2万」及「虚神作用应反断」（师驳之）、「相对论」——运断吉凶、应事与取象，不判
+        run {
+            val old = YongShenCalculator.analyze(xuJi)
+            val strength = StrengthEngine.analyze(xuJi)
+            val teShu = TeShuGeJuCalculator.analyze(xuJi)
+            val jb = JinBiaoCalculator.analyze(xuJi, null, Gender.MALE)
+            println("[云博第十章四节十四·论虚实 又例二 某书中命例 乾] ${xuJi.birthDateTime} ${xuJi.fullBazi}｜云博：${yXuJi.wangShuai}｜${yXuJi.geJu}｜${yXuJi.xunKongNote}")
+            println(
+                "[云博第十章四节十四·论虚实 又例二 某书中命例 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
