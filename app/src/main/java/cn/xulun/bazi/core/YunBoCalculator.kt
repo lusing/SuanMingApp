@@ -500,7 +500,10 @@ object YunBoCalculator {
     /**
      * 一字之于日主之生扶（【基线】，从格之判用）——印枭、比劫为生扶，余为克泄耗；不入生扶者：辰丑之于戊己土（第六章·4）、
      * 未戌之于庚辛金（第二章·地支作用·1）；以藏干入生扶者：未戌之于丙丁火（例十六「时支戌土可以帮身」、例二十「丁未……强根」）、
-     * 辰丑之于壬癸水（第六章·9「壬辰、癸丑通根身库」、六例2「丑土……为癸水用神之根」）。
+     * 辰丑之于壬癸水（第六章·9「壬辰、癸丑通根身库」、六例2「丑土……为癸水用神之根」）——**二者唯日支论**：
+     * 通根身库者，天干坐于其库之上（第六章·9 所举丙戌、丁未、壬辰、癸丑皆干支一体），日主之库唯日支当之；
+     * 他位之未戌、辰丑，于日主为财官，不入生扶（四节·（十五）又例 乙巳 癸未 癸未 丙辰「此命局从弱格」——
+     * 时支辰为官杀；原宽读〔不拘位序〕于此作身弱格（扶抑），与师不合；收窄后已授诸盘无一翻动）。
      * 返回（五类，是否生扶）。
      */
     private var riZhi: EarthlyBranch? = null
@@ -512,8 +515,8 @@ object YunBoCalculator {
                 (dayEl == Element.METAL && lei == YunBoShiShenLei.YIN_XIAO && ganTu(branch))
             )
         if (buBang) return lei to false
-        val cangGen = branch != null &&
-            ((dayEl == Element.FIRE && ganTu(branch) && branch == riZhi) || (dayEl == Element.WATER && (branch == EarthlyBranch.CHEN || branch == EarthlyBranch.CHOU)))
+        val cangGen = branch != null && branch == riZhi &&
+            ((dayEl == Element.FIRE && ganTu(branch)) || (dayEl == Element.WATER && (branch == EarthlyBranch.CHEN || branch == EarthlyBranch.CHOU)))
         if (cangGen) return YunBoShiShenLei.BI_JIE to true
         return lei to (lei == YunBoShiShenLei.YIN_XIAO || lei == YunBoShiShenLei.BI_JIE)
     }
