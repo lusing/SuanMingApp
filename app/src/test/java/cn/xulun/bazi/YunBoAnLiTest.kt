@@ -1402,7 +1402,7 @@ class YunBoAnLiTest {
         assertEquals("2004-2013", yWangHL.yuns.single { it.yunName.startsWith("丙子") }.yearRange) // 「丙子大运，亦为佳运」
         // 「此运必发财，出名」「故此命大富」「此人名气必大」——运断吉凶，不判；「辰土财星」——戊土日主辰为比肩（辰丑不帮扶），师曰财星——待问；
         // 社会现实性之总说（「什么时期创造什么样的八字」）——通则，不落
-        // 第十章四节·七例2 伟人邓某 甲辰 壬申 戊子 庚申（1904-08-22 申时；逆排，甲阳年生男）：大运「癸酉 甲戌 乙亥 丙子 丁丑 戊寅 己卯 庚辰 辛巳」；「此命从弱格，
+        // 第十章四节·七例2 伟人邓某 甲辰 壬申 戊子 庚申（1904-08-22 申时；顺排，甲阳年生男）：大运「癸酉 甲戌 乙亥 丙子 丁丑 戊寅 己卯 庚辰 辛巳」；「此命从弱格，
         //   年干甲木克制辰土作用非凡，故为高官。子水财星旺所以此人当权时人民富足，食神旺生财代表着富裕的原因为科技兴国。此人当权之时人民富余，重视科教兴国。
         //   壬水旺被甲木泄亦说明此阶段富裕的同时难免有个别贪官出现」——旺衰、格局皆合；取象（社会现实性）不判
         val deng7 = chartOf(s("甲"), b("辰"), s("壬"), b("申"), s("戊"), b("子"), s("庚"), b("申"), fromYear = 1904, toYear = 1904)
@@ -4161,6 +4161,39 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // （十六）信息的同步性 例三 伟人邓某 甲辰 壬申 戊子 庚申——**第十章四节·（七）社会现实性例2 同盘重出**（讲义未标题序——承（十六）；2026-12-28 到；不另计核对数）：
+        //   「此命局从弱格。年支辰土虽然生申金启了好作用，但是为日元戊土的比肩应为忌，甲木克之大吉，命主为官，甲木逢偏才壬水旺生官职不小一代君王。
+        //   子水坐下逢旺生，此人当政之时人民富足科技兴国。年支辰土亦代表毛，甲木克之，辰为至高无上之高官。辰生申，邓在辰的基础上兴国安民。
+        //   己卯大运，流年丙辰，己绊甲木，丙火又泄甲木，辰土无制此年辰土代表之人去世。」
+        val dengXX = chartOf(s("甲"), b("辰"), s("壬"), b("申"), s("戊"), b("子"), s("庚"), b("申"), fromYear = 1904, toYear = 1904)
+        val dyDengXX = DaYunCalculator.compute(dengXX, Gender.MALE)
+        val yDengXX = YunBoCalculator.analyze(dengXX, dyDengXX, Gender.MALE)
+        assertEquals("1904-08-22T15:00", dengXX.birthDateTime.toString()) // 申时——同四节七例2
+        assertEquals("出生后 5 年 7 个月 8 天起运", dyDengXX.qiYunText)
+        assertEquals(listOf("癸酉运", "甲戌运", "乙亥运", "丙子运", "丁丑运", "戊寅运", "己卯运", "庚辰运"), yDengXX.yuns.take(8).map { it.yunName }) // 顺排——甲（阳年）生男（讲义列九步，引擎排八步）
+        assertEquals(listOf("正财", "七杀", "正官", "偏印", "正印", "比肩", "劫财", "食神", "伤官"), listOf("癸", "甲", "乙", "丙", "丁", "戊", "己", "庚", "辛").map { tenGodOfStem(dengXX.dayPillar.stem, s(it)).chinese }) // 「财 杀 官 枭 印 比 劫 食 伤」
+        assertEquals("日柱戊子属甲申旬——旬空午未", yDengXX.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yDengXX.wangShuai)
+        assertEquals("从弱格·从食伤（从儿）", yDengXX.geJu) // 「（从弱格）」「此命局从弱格」——同四节七例2
+        // 「年支辰土虽然生申金启了好作用，但是为日元戊土的比肩应为忌，甲木克之大吉」——年支辰生月支申；年支辰比肩（另列——辰丑不帮扶戊己土）；年干甲克年支辰
+        assertEquals("年支辰土生月支申金·力大（同性相生力大）", yDengXX.zhiYong.first { it.pair == "年支辰—月支申" }.text)
+        assertEquals("比肩", tenGodOfBranch(dengXX.dayPillar.stem, dengXX.yearPillar.branch).chinese)
+        assertTrue("${yDengXX.yongShenNotes}", yDengXX.yongShenNotes.contains("另列（五行之名虽为比劫、印枭而不帮扶）：年支辰（比肩——辰丑不帮扶戊己土）"))
+        assertTrue(yDengXX.tongZhuNotes.contains("年干甲木克年支辰土·力大（同性）——天干作用地支，年支辰减力"))
+        // 「甲木逢偏才壬水旺生官职不小」——月干壬（偏财）生年干甲（七杀）；「子水坐下逢旺生」——日支子得月支申、时支申之生（申子合绊者二）
+        assertEquals("月干壬生年干甲——壬水生甲木，月干壬水被年干甲木化泄", yDengXX.ganHuaNotes[0])
+        assertEquals(2, yDengXX.zhiLiDu.first { it.label == "日支子" }.zeng)
+        // 「己卯大运，流年丙辰，己绊甲木，丙火又泄甲木，辰土无制」——运干己合命局年干甲；1976 丙辰流年干丙泄年干甲、流年支辰即命局年支辰（来到流年上）；
+        //   师曰「辰土无制」——引擎并列运支卯克年支辰、流年支辰为运支卯所克（称异待问）
+        val jiMao = yDengXX.yuns[6]
+        assertEquals("1970-1979", jiMao.yearRange) // 丙辰年（1976）在其中
+        assertEquals("运干己合命局年干甲（甲己合化土）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", jiMao.heNote)
+        assertEquals(listOf("运干己克月干壬·力小（异性相克力小）", "运干己帮日干戊（同属土）", "运干己生时干庚·力小（异性相生力小）"), jiMao.yunGanNotes)
+        assertTrue("${jiMao.yunZhiShengKeNotes}", jiMao.yunZhiShengKeNotes.contains("运支卯克命局年支辰·木克土"))
+        assertTrue("${jiMao.liuNianGanNotes}", jiMao.liuNianGanNotes.contains("1976丙辰：流年干丙泄年干甲（年干甲生流年干丙）·力大（同性相生力大）"))
+        assertTrue("${jiMao.liuNianLaiYunNotes}", jiMao.liuNianLaiYunNotes.contains("1976丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局年支辰"))
+        assertTrue("${jiMao.liuNianDuiYunNotes}", jiMao.liuNianDuiYunNotes.contains("1976丙辰：流年支辰被运支卯所克·木克土"))
+        // 「命主为官」「一代君王」「人民富足科技兴国」「年支辰土亦代表毛」「辰为至高无上之高官」「兴国安民」「辰土代表之人去世」——取象与应事（同步之验——以邓局见毛之逝），不判
     }
 
     @Test
