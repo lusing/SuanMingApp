@@ -1270,6 +1270,13 @@ class YunBoAnLiTest {
             // 第十章四节十五·特殊的命局 又例 乙巳 癸未 癸未 丙辰——「此命局从弱格，时干丙火正财为用神」：时支辰为官杀而非生扶（辰丑之于壬癸水唯日支论通根身库——
             //   2026-12-28 收窄），月干癸虚浮无根——从弱格·从官杀（合；讲义未附生辰，乙巳年未月之癸未日见于 1965-07-28、2025-07-13（皆辰时），据「上中学」取 1965）
             C("第十章四节十五·特殊的命局 又例", arrayOf("乙", "巳", "癸", "未", "癸", "未", "丙", "辰"), M, 1965, 1966, "从弱格", "身弱", "申酉"),
+            // 第十章四节十六·信息的同步性 例 小男孩 丁丑 辛亥 甲子 癸酉——「月令戌空〔当作月令亥空〕，以年支丑土为令，甲木日元生于丑年弱……此甲木日元必弱」：
+            //   月支亥空亡以年支丑为令；日支子、时干癸为有力之生扶——身弱格（扶抑）（旺衰合；讲义未注格局之名；讲义未附生辰，丁丑年亥月之甲子日见于 1937-12-03、
+            //   1997-11-18（皆酉时），据「庚戌大运，丁亥年」取 1997）
+            C("第十章四节十六·信息的同步性 例 小男孩", arrayOf("丁", "丑", "辛", "亥", "甲", "子", "癸", "酉"), M, 1997, 1998, "（未注格局——此甲木日元必弱）", "身弱", "戌亥"),
+            // 第十章四节十六·信息的同步性 例2 其父 癸丑 丁巳 甲子 戊辰——「月令巳火二次受伤不旺，日支子水也受伤。综合分析此命局为身弱，取印比为用」：日支子（印）
+            //   净受伤一次犹可用——身弱格（扶抑）（合；讲义未附生辰，癸丑年巳月之甲子日见于 1973-05-28、2033-05-13（皆辰时），据「甲寅大运，丁亥年」取 1973）
+            C("第十章四节十六·信息的同步性 例2 其父", arrayOf("癸", "丑", "丁", "巳", "甲", "子", "戊", "辰"), M, 1973, 1974, "身弱（取印比为用）", "身弱", "戌亥"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -4061,6 +4068,96 @@ class YunBoAnLiTest {
             println("[云博第十章四节十五·特殊的命局 又例] ${qiQi.birthDateTime} ${qiQi.fullBazi}｜云博：${yQiQi.wangShuai}｜${yQiQi.geJu}｜${yQiQi.xunKongNote}")
             println(
                 "[云博第十章四节十五·特殊的命局 又例·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十六）信息的同步性 例 小男孩 丁丑 辛亥 甲子 癸酉——**新盘**（讲义未附生辰——丁丑年亥月之甲子日见于 1937-12-03、1997-11-18（皆酉时），据「庚戌大运，丁亥年……
+        //   此男孩被车撞伤左腿」取 1997；逆排，丁阴年生男）：「月令戌空，以年支丑土为令，甲木日元生于丑年弱，年干丁火生丑土，此甲木日元必弱。身弱辛金贴身相克不吉，易有伤灾。
+        //   庚戌大运，丁亥年。丁火离开辛旺，亥离开被制不吉，庚冲甲，此男孩被车撞伤左腿。甲为阳故为左腿。」
+        val xiaoNanHai = chartOf(s("丁"), b("丑"), s("辛"), b("亥"), s("甲"), b("子"), s("癸"), b("酉"), fromYear = 1997, toYear = 1998)
+        val dyXiaoNanHai = DaYunCalculator.compute(xiaoNanHai, Gender.MALE)
+        val yXiaoNanHai = YunBoCalculator.analyze(xiaoNanHai, dyXiaoNanHai, Gender.MALE)
+        assertEquals("1997-11-18T17:00", xiaoNanHai.birthDateTime.toString()) // 酉时
+        assertEquals("出生后 3 年 7 个月 29 天起运", dyXiaoNanHai.qiYunText)
+        assertEquals(listOf("庚戌运", "己酉运", "戊申运", "丁未运", "丙午运"), yXiaoNanHai.yuns.take(5).map { it.yunName }) // 逆排——丁（阴年）生男
+        assertEquals(listOf("七杀", "正财", "偏财", "伤官", "食神"), listOf("庚", "己", "戊", "丁", "丙").map { tenGodOfStem(xiaoNanHai.dayPillar.stem, s(it)).chinese }) // 「杀 财 才 伤 食」
+        assertEquals("伤官", tenGodOfStem(xiaoNanHai.dayPillar.stem, xiaoNanHai.yearPillar.stem).chinese) // 「伤」
+        assertEquals("正官", tenGodOfStem(xiaoNanHai.dayPillar.stem, xiaoNanHai.monthPillar.stem).chinese) // 「官」
+        assertEquals("正印", tenGodOfStem(xiaoNanHai.dayPillar.stem, xiaoNanHai.hourPillar.stem).chinese) // 「印」
+        // 「（戌亥空）」「以年支丑土为令」——月支亥空亡（讲义「月令戌空」当作「月令亥空」——月令乃亥）
+        assertEquals("日柱甲子属甲子旬——旬空戌亥（局中月支亥空亡）——月令亥空亡，以年支丑为令", yXiaoNanHai.xunKongNote)
+        assertEquals("月支亥空亡——月令为地方官，可以没有：月支等于没有，日元的旺衰以年支丑来确定，分析时与其他一样，看成弱即可（2）；月令空亡，年支与日支也不直接发生作用（7）", yXiaoNanHai.kongWangNotes[0])
+        assertEquals("身弱", yXiaoNanHai.wangShuai) // 「甲木日元生于丑年弱」「此甲木日元必弱」
+        assertEquals("身弱格（扶抑）", yXiaoNanHai.geJu) // 「身弱」（讲义未注格局之名）
+        // 「年干丁火生丑土」——年干丁坐年支丑；「辛金贴身相克」——月干辛克日干甲
+        assertTrue("${yXiaoNanHai.huaNotes}", yXiaoNanHai.huaNotes.contains("年干丁坐年支丑——丁火生丑土，辰丑土之中藏水、泄火（晦火），丁火被坐下丑土晦伤"))
+        assertTrue("${yXiaoNanHai.ganGuanXi}", yXiaoNanHai.ganGuanXi.any { it.pair == "辛（月干）—甲（日干）" && "辛克甲·力小（异性相克力小）" in it.actions })
+        // 「庚戌大运，丁亥年。丁火离开辛旺，亥离开被制不吉，庚冲甲」——运干庚冲、克日干甲，帮月干辛（辛旺）；2007 丁亥：流年干丁即命局年干丁、流年支亥即命局月支亥
+        //   （来到流年上），流年支亥为运支戌所克，流年干丁克月干辛·力大
+        val gengXu = yXiaoNanHai.yuns[0]
+        assertEquals("2001-2010", gengXu.yearRange) // 丁亥年（2007）在其中
+        assertEquals("运干庚冲命局日干甲：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（甲之木力弱，减力大）", gengXu.chongNote)
+        assertEquals(listOf("运干庚帮月干辛（同属金）", "运干庚克日干甲·力大（同性相克力大）", "运干庚生时干癸·力小（异性相生力小）"), gengXu.yunGanNotes)
+        assertTrue("${gengXu.liuNianLaiYunNotes}", gengXu.liuNianLaiYunNotes.contains("2007丁亥：命局之干支来到流年上——流年干丁即命局年干丁、支亥即命局月支亥"))
+        assertTrue("${gengXu.liuNianDuiYunNotes}", gengXu.liuNianDuiYunNotes.contains("2007丁亥：流年支亥被运支戌所克·土克水"))
+        assertTrue("${gengXu.liuNianGanNotes}", gengXu.liuNianGanNotes.contains("2007丁亥：流年干丁克月干辛·力大（同性相克力大）"))
+        assertTrue("${gengXu.liuNianZhiNotes}", gengXu.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥与命局年支丑、日支子成三会北方水局") })
+        assertTrue("${gengXu.tianShiNotes}", gengXu.tianShiNotes.contains("2007丁亥：流年支亥即命局月支亥——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"))
+        // 「被车撞伤左腿」「甲为阳故为左腿」「易有伤灾」——应事与取象，不判
+        run {
+            val old = YongShenCalculator.analyze(xiaoNanHai)
+            val strength = StrengthEngine.analyze(xiaoNanHai)
+            val teShu = TeShuGeJuCalculator.analyze(xiaoNanHai)
+            val jb = JinBiaoCalculator.analyze(xiaoNanHai, null, Gender.MALE)
+            println("[云博第十章四节十六·信息的同步性 例 小男孩] ${xiaoNanHai.birthDateTime} ${xiaoNanHai.fullBazi}｜云博：${yXiaoNanHai.wangShuai}｜${yXiaoNanHai.geJu}｜${yXiaoNanHai.xunKongNote}")
+            println(
+                "[云博第十章四节十六·信息的同步性 例 小男孩·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十六）信息的同步性 例2 其父 癸丑 丁巳 甲子 戊辰——**新盘**（讲义未附生辰——癸丑年巳月之甲子日见于 1973-05-28、2033-05-13（皆辰时），据「甲寅大运，丁亥年」取 1973；
+        //   逆排，癸阴年生男）：「此命局格局难定，月令巳火二次受伤不旺，日支子水也受伤。综合分析此命局为身弱，取印比为用。巳火为子女。甲寅大运，丁亥年，甲生丁不吉，
+        //   亥子丑三会不吉，巳火无制子女有灾。丁火泄甲木戊土无制因子女而破财。亥冲巳吉子女有灾无生命危险。……」
+        val qiFu = chartOf(s("癸"), b("丑"), s("丁"), b("巳"), s("甲"), b("子"), s("戊"), b("辰"), fromYear = 1973, toYear = 1974)
+        val dyQiFu = DaYunCalculator.compute(qiFu, Gender.MALE)
+        val yQiFu = YunBoCalculator.analyze(qiFu, dyQiFu, Gender.MALE)
+        assertEquals("1973-05-28T07:00", qiFu.birthDateTime.toString()) // 辰时
+        assertEquals("出生后 7 年 5 个月 6 天起运", dyQiFu.qiYunText)
+        assertEquals(listOf("丙辰运", "乙卯运", "甲寅运", "癸丑运", "壬子运"), yQiFu.yuns.take(5).map { it.yunName }) // 逆排——癸（阴年）生男
+        assertEquals(listOf("食神", "劫财", "比肩", "正印", "偏印"), listOf("丙", "乙", "甲", "癸", "壬").map { tenGodOfStem(qiFu.dayPillar.stem, s(it)).chinese }) // 「食 劫 比 印 枭」
+        assertEquals("正印", tenGodOfStem(qiFu.dayPillar.stem, qiFu.yearPillar.stem).chinese) // 「印」
+        assertEquals("伤官", tenGodOfStem(qiFu.dayPillar.stem, qiFu.monthPillar.stem).chinese) // 「伤」
+        assertEquals("偏财", tenGodOfStem(qiFu.dayPillar.stem, qiFu.hourPillar.stem).chinese) // 「才」
+        assertEquals("日柱甲子属甲子旬——旬空戌亥", yQiFu.xunKongNote) // 「（戌亥空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yQiFu.kongWangNotes)
+        // 「月令巳火二次受伤不旺」——年支丑泄巳（晦火）、日支子克巳；「日支子水也受伤」——子辰合绊（两方均减力）
+        assertEquals(2, yQiFu.zhiLiDu.first { it.label == "月支巳" }.zhi)
+        assertEquals(1, yQiFu.zhiLiDu.first { it.label == "日支子" }.zhi)
+        assertTrue("${yQiFu.zhiYong}", yQiFu.zhiYong.any { it.pair == "日支子—时支辰" && it.text.startsWith("子辰合绊（墓地半合·合化水）——两方均减力") })
+        // 「综合分析此命局为身弱，取印比为用」——身弱、身弱格（扶抑）；用神之列年干癸、日支子（皆正印）
+        assertEquals("身弱", yQiFu.wangShuai)
+        assertEquals("身弱格（扶抑）", yQiFu.geJu)
+        assertTrue("${yQiFu.yongShenNotes}", yQiFu.yongShenNotes.contains("印枭·比劫（扶持日元）：年干癸（正印）、日支子（正印）"))
+        assertEquals("食神", tenGodOfBranch(qiFu.dayPillar.stem, qiFu.monthPillar.branch).chinese) // 「巳火为子女」
+        // 「甲寅大运，丁亥年，甲生丁不吉，亥子丑三会不吉，巳火无制子女有灾」——运干甲即命局日干甲；2007 丁亥：流年干丁泄日干甲、生时干戊；
+        //   流年支亥与年支丑、日支子成三会北方水局，冲月支巳
+        val jiaYin = yQiFu.yuns[2]
+        assertEquals("2000-2009", jiaYin.yearRange) // 丁亥年（2007）在其中——与其子之丁亥年（2007）同步
+        assertTrue("${jiaYin.laiYunNote}", jiaYin.laiYunNote.contains("运干甲即命局日干甲"))
+        assertTrue("${jiaYin.liuNianLaiYunNotes}", jiaYin.liuNianLaiYunNotes.contains("2007丁亥：命局之干支来到流年上——流年干丁即命局月干丁、支亥不在命局"))
+        assertTrue("${jiaYin.liuNianGanNotes}", jiaYin.liuNianGanNotes.contains("2007丁亥：流年干丁泄日干甲（日干甲生流年干丁）·力小（异性相生力小）"))
+        assertTrue("${jiaYin.liuNianGanNotes}", jiaYin.liuNianGanNotes.contains("2007丁亥：流年干丁生时干戊·力小（异性相生力小）"))
+        assertTrue("${jiaYin.liuNianZhiNotes}", jiaYin.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥与命局年支丑、日支子成三会北方水局") })
+        assertTrue("${jiaYin.liuNianZhiNotes}", jiaYin.liuNianZhiNotes.any { it.startsWith("2007丁亥：流年支亥冲命局月支巳（巳亥相冲）") })
+        // 「子女有灾」「因子女而破财」「无生命危险」「经常外出」「好色有外财」「工作很好」「妻子支持他而且孝顺婆婆就是能力一般」——应事与取象，不判
+        run {
+            val old = YongShenCalculator.analyze(qiFu)
+            val strength = StrengthEngine.analyze(qiFu)
+            val teShu = TeShuGeJuCalculator.analyze(qiFu)
+            val jb = JinBiaoCalculator.analyze(qiFu, null, Gender.MALE)
+            println("[云博第十章四节十六·信息的同步性 例2 其父] ${qiFu.birthDateTime} ${qiFu.fullBazi}｜云博：${yQiFu.wangShuai}｜${yQiFu.geJu}｜${yQiFu.xunKongNote}")
+            println(
+                "[云博第十章四节十六·信息的同步性 例2 其父·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
