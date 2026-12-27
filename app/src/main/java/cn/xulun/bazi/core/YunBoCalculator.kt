@@ -1401,9 +1401,17 @@ object YunBoCalculator {
     }
 
     /**
+     * 同柱支克干——**辰丑土之中藏水，不克水**（第六章·5）：水干坐辰、丑者不以克论。干有力与否之判（[geJuNotes]、[youLiOfGan]、
+     * [tieGanYinBiYouLi]）早已然之；同柱之注与社会规律之注今从之——此前二注于水干坐辰、丑者仍作「辰／丑土克壬／癸水」，
+     * 与明文及判法相抵（2026-12-28 锚第十一章一节 父母例1 丁巳 癸丑 壬午 壬寅〔月柱癸丑〕时修）。
+     */
+    private fun zhiKeGan(b: EarthlyBranch, s: HeavenlyStem): Boolean =
+        b.element.controls == s.element && !(s.element == Element.WATER && (b == EarthlyBranch.CHEN || b == EarthlyBranch.CHOU))
+
+    /**
      * 同柱干支之克（第六章·7、9）——「天干作用地支」：
-     * - 干克支（例二十「年干己土克亥水」——官星为忌被制）；支克干；未戌之中藏火克金干（例十八「取坐下戌土可克日元庚金为用」）。
-     * 同柱而论；隔柱之干支是否作用待师示。
+     * - 干克支（例二十「年干己土克亥水」——官星为忌被制）；支克干（水干坐辰丑者不然——见 [zhiKeGan]，改注「不克」）；
+     *   未戌之中藏火克金干（例十八「取坐下戌土可克日元庚金为用」）。同柱而论；隔柱之干支是否作用待师示。
      */
     private fun tongZhuNotes(bazi: BaziResult): List<String> {
         val out = mutableListOf<String>()
@@ -1415,8 +1423,10 @@ object YunBoCalculator {
             when {
                 p.stem.element.controls == p.branch.element ->
                     out += "$lg${p.stem.element.chinese}克$lz${p.branch.element.chinese}·$f——天干作用地支，${lz}减力"
-                p.branch.element.controls == p.stem.element ->
+                zhiKeGan(p.branch, p.stem) ->
                     out += "$lz${p.branch.element.chinese}克$lg${p.stem.element.chinese}·$f——地支作用天干，${lg}减力"
+                p.branch.element.controls == p.stem.element ->
+                    out += "$lz${p.branch.element.chinese}不克$lg${p.stem.element.chinese}——辰丑土之中藏水，不克水（第六章·5）"
                 (p.branch == EarthlyBranch.WEI || p.branch == EarthlyBranch.XU) && p.stem.element == Element.METAL ->
                     out += "${lz}克${lg}——未戌土之中藏火，克金·$f"
             }
@@ -2076,35 +2086,50 @@ object YunBoCalculator {
         val kong = kongZhiOf(bazi)
         bazi.stems.indices.filter { bazi.stems[it] == gan }.forEach { i ->
             val s = bazi.stems[i]
-            val b = bazi.branches[i]
-            val facts = mutableListOf<String>()
-            if (b.element.controls == s.element) facts += "为坐下${PillarBranchLabels[i]}${b.chinese}所克"
-            if (b.element.generates == s.element) facts += "得坐下${PillarBranchLabels[i]}${b.chinese}之生"
-            if (s.element.generates == b.element) facts += "泄于坐下${PillarBranchLabels[i]}${b.chinese}"
-            if (s.element.controls == b.element) facts += "克坐下${PillarBranchLabels[i]}${b.chinese}"
-            for (j in listOf(i - 1, i + 1).filter { it in bazi.stems.indices }) {
-                val o = bazi.stems[j]
-                val on = PillarStemLabels[j] + o.chinese
-                when {
-                    o.element.controls == s.element -> facts += "为${on}所克"
-                    o.element.generates == s.element -> facts += "得${on}之生"
-                    s.element.generates == o.element -> facts += "泄于${on}"
-                    s.element.controls == o.element -> facts += "克${on}"
-                    WU_HE[s]?.first == o -> facts += "与${on}相合（互绊）"
-                }
-            }
-            out += "$prefix${ganWhat}${s.chinese}即命局${PillarStemLabels[i]}${s.chinese}：局中${facts.joinToString("、").ifEmpty { "无克、无生" }}、季令处${stateOf(s.element, ling).chinese}之地$tail"
+            out += "$prefix${ganWhat}${s.chinese}即命局${PillarStemLabels[i]}${s.chinese}：局中${ganJuZhongFacts(bazi, i).joinToString("、").ifEmpty { "无克、无生" }}、" +
+                "季令处${stateOf(s.element, ling).chinese}之地$tail"
         }
         bazi.branches.indices.filter { bazi.branches[it] == zhi }.forEach { j ->
-            val zd = zhiLiDu[j]
-            val facts = mutableListOf<String>()
-            if (j in kong) facts += "空亡（等于没有，分析旺衰时不予考虑）"
-            if (zd.zhi > 0) facts += "受制${zd.zhi}次"
-            if (zd.zeng > 0) facts += "得生${zd.zeng}次"
-            out += "$prefix${zhiWhat}${zhi.chinese}即命局${PillarBranchLabels[j]}${zhi.chinese}：局中${facts.joinToString("、").ifEmpty { "不受制、不得生" }}、" +
+            out += "$prefix${zhiWhat}${zhi.chinese}即命局${PillarBranchLabels[j]}${zhi.chinese}：局中${zhiJuZhongFacts(j, zhiLiDu, kong).joinToString("、").ifEmpty { "不受制、不得生" }}、" +
                 "季令处${stateOf(zhi.element, ling).chinese}之地$tail"
         }
         return out
+    }
+
+    /**
+     * 命局之干（第 [i] 柱之干）在局中所受——同柱坐支之克、生、泄（支克干者，水干坐辰丑不以克论——[zhiKeGan]）、
+     * 相邻二干之克、生、泄、合（相冲之对不列于此）；社会规律之注、六亲取法之注共之。
+     */
+    private fun ganJuZhongFacts(bazi: BaziResult, i: Int): List<String> {
+        val s = bazi.stems[i]
+        val b = bazi.branches[i]
+        val facts = mutableListOf<String>()
+        if (zhiKeGan(b, s)) facts += "为坐下${PillarBranchLabels[i]}${b.chinese}所克"
+        if (b.element.generates == s.element) facts += "得坐下${PillarBranchLabels[i]}${b.chinese}之生"
+        if (s.element.generates == b.element) facts += "泄于坐下${PillarBranchLabels[i]}${b.chinese}"
+        if (s.element.controls == b.element) facts += "克坐下${PillarBranchLabels[i]}${b.chinese}"
+        for (j in listOf(i - 1, i + 1).filter { it in bazi.stems.indices }) {
+            val o = bazi.stems[j]
+            val on = PillarStemLabels[j] + o.chinese
+            when {
+                o.element.controls == s.element -> facts += "为${on}所克"
+                o.element.generates == s.element -> facts += "得${on}之生"
+                s.element.generates == o.element -> facts += "泄于${on}"
+                s.element.controls == o.element -> facts += "克${on}"
+                WU_HE[s]?.first == o -> facts += "与${on}相合（互绊）"
+            }
+        }
+        return facts
+    }
+
+    /** 命局之支（第 [j] 柱之支）在局中所受——空亡、受制之数、得生之数（力度簿）；社会规律之注、六亲取法之注共之 */
+    private fun zhiJuZhongFacts(j: Int, zhiLiDu: List<YunBoZhiLiDu>, kong: List<Int>): List<String> {
+        val zd = zhiLiDu[j]
+        val facts = mutableListOf<String>()
+        if (j in kong) facts += "空亡（等于没有，分析旺衰时不予考虑）"
+        if (zd.zhi > 0) facts += "受制${zd.zhi}次"
+        if (zd.zeng > 0) facts += "得生${zd.zeng}次"
+        return facts
     }
 
     /** 「命局中的天干地支来到这个大运流年上」——运岁之干支有与命局相同者，述其所同之位（第十章三节四）；皆不同则 null */
