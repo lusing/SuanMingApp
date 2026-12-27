@@ -3862,6 +3862,38 @@ class YunBoAnLiTest {
         )
         assertTrue("${xinSi.liuNianZhiNotes}", xinSi.liuNianZhiNotes.contains("1961辛丑：流年支丑与命局月支戌（丑戌）互刑——两方均受伤"))
         assertTrue("${xinSi.liuNianDuiYunNotes}", xinSi.liuNianDuiYunNotes.contains("1961辛丑：流年干辛帮运干辛（同属金）"))
+        // （十四）论虚实 又例 民族英雄岳飞 癸未 乙卯 甲子 己巳——**第十章三节五例、四节·（十一）论格局高低 5 之又例 同盘重出（第三见；不另计核对数）**（2026-12-28 到）：
+        //   「此命从强格。局中未土为大忌，卯木制未大吉，从强用劫力大，局中无官必为官命。甲寅、癸丑、壬子大运皆为帮身之吉运。辛亥大运，亥卯未三合绊，
+        //   从强格制其旺神必出大凶。辛酉流年，如按虚实之法为虚忌神相同为官上大吉。……又虚忌神相同应大吉，今应凶作何解释？我这样断,辛金为虚应克乙木不吉，
+        //   酉冲卯必出大凶。……实际此命局卯旺制未启了非凡作用，无官克制必为官命，就好比身弱用印局中无财为富命一个道理。」
+        val yueXuShi = BaziResult(
+            Pillar(s("癸"), b("未")), Pillar(s("乙"), b("卯")), Pillar(s("甲"), b("子")), Pillar(s("己"), b("巳")),
+            LocalDateTime.of(1103, 3, 31, 10, 0), // 同三节五例——古例，四柱直接构造（引擎历法于 1103 年节气不准），生辰为锚定之占位
+        )
+        val yYueXuShi = YunBoCalculator.analyze(yueXuShi, DaYunCalculator.compute(yueXuShi, Gender.MALE), Gender.MALE)
+        assertEquals(listOf("甲寅运", "癸丑运", "壬子运", "辛亥运"), yYueXuShi.yuns.take(4).map { it.yunName })
+        assertEquals("从强格·从比", yYueXuShi.geJu) // 「此命从强格」——同前
+        assertTrue("${yYueXuShi.queShiNotes}", yYueXuShi.queShiNotes.contains("局中无官杀（金）：无金克木（比劫：月干乙、月支卯）；无金泄土（财：年支未、时干己）；无金生水（印枭：年干癸、日支子）")) // 「局中无官」
+        // 「甲寅、癸丑、壬子大运皆为帮身之吉运」——运干支之事实（吉凶不判）：甲寅（比）帮日干、帮月干乙，运支寅帮月支卯；癸丑（印）生身；壬子（枭）生身，运支子帮日支子
+        assertTrue("${yYueXuShi.yuns[0].yunGanNotes}", yYueXuShi.yuns[0].yunGanNotes.contains("运干甲帮日干甲（同属木）"))
+        assertTrue("${yYueXuShi.yuns[0].yunZhiShengKeNotes}", yYueXuShi.yuns[0].yunZhiShengKeNotes.contains("运支寅帮命局月支卯（同属木）"))
+        assertTrue("${yYueXuShi.yuns[1].yunGanNotes}", yYueXuShi.yuns[1].yunGanNotes.contains("运干癸生日干甲·力小（异性相生力小）"))
+        assertTrue("${yYueXuShi.yuns[2].yunGanNotes}", yYueXuShi.yuns[2].yunGanNotes.contains("运干壬生日干甲·力大（同性相生力大）"))
+        assertTrue("${yYueXuShi.yuns[2].yunZhiShengKeNotes}", yYueXuShi.yuns[2].yunZhiShengKeNotes.contains("运支子帮命局日支子（同属水）"))
+        val xinHaiXuShi = yYueXuShi.yuns[3]
+        assertEquals("1133-1142", xinHaiXuShi.yearRange) // 辛酉年 1141 在其中（起运之数系于节气之算，古历存疑——同三节五例）
+        // 「辛亥大运，亥卯未三合绊」——运支亥与命局年支未、月支卯成三合木局（以绊论）；「制其旺神必出大凶」——不判
+        assertTrue("${xinHaiXuShi.yunZhiNotes}", xinHaiXuShi.yunZhiNotes.any { it.startsWith("运支亥与命局年支未、月支卯成三合木局") })
+        // 「虚忌神相同」——运干辛（正官，从强格之忌神）与流年干辛相同，运干支、流年干支皆不在命局（世俗所谓虚神）
+        assertEquals("", xinHaiXuShi.laiYunNote)
+        assertTrue("${xinHaiXuShi.liuNianDuiYunNotes}", xinHaiXuShi.liuNianDuiYunNotes.contains("1141辛酉：流年干辛帮运干辛（同属金）"))
+        assertTrue("${xinHaiXuShi.liuNianLaiYunNotes}", xinHaiXuShi.liuNianLaiYunNotes.none { it.startsWith("1141") })
+        assertTrue("${xinHaiXuShi.yunGanNotes}", xinHaiXuShi.yunGanNotes.contains("运干辛克月干乙·力大（同性相克力大）"))
+        // 「一些人在书中讲虚神不与命局发生作用」——虚神照常作用：「辛金为虚应克乙木不吉，酉冲卯必出大凶」
+        assertTrue("${xinHaiXuShi.liuNianNotes}", xinHaiXuShi.liuNianNotes.any { it.startsWith("1141辛酉：流年干辛冲命局月干乙：乙辛相冲") })
+        assertTrue("${xinHaiXuShi.liuNianGanNotes}", xinHaiXuShi.liuNianGanNotes.contains("1141辛酉：流年干辛克月干乙·力大（同性相克力大）"))
+        assertTrue("${xinHaiXuShi.liuNianZhiNotes}", xinHaiXuShi.liuNianZhiNotes.any { it.startsWith("1141辛酉：流年支酉冲命局月支卯（卯酉相冲）") })
+        // 「帮身之吉运」「必出大凶」「为官上大吉」「官方小人迫害而死」「奸臣秦会」「就好比身弱用印局中无财为富命」——运断吉凶、取象与格局高低之法，不判
         // 「被授予少将军衔」「最吉」「格局之高」「为官的原因」——运断吉凶、格局高低与应事，不判
         run {
             val old = YongShenCalculator.analyze(zhenHuan)
