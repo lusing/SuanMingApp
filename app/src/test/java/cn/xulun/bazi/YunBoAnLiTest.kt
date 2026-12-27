@@ -1289,10 +1289,14 @@ class YunBoAnLiTest {
             //   从弱格·从财（**旺衰、格局皆不合**——师以午火、寅木、巳火皆弱而断从强；此处锚引擎之旺衰；讲义未附生辰，丁巳年丑月之壬寅时见于
             //   1918-02-04、1978-01-20，皆寅时，据「学生冯某」取 1978）
             C("第十一章一节·父母 一例1 学生冯某", arrayOf("丁", "巳", "癸", "丑", "壬", "午", "壬", "寅"), M, 1978, 1978, "从强格（壬水日元从强）", "身弱", "申酉"),
+            // 第十一章一节·父母 一、例2 乾 乙亥 癸未 乙丑 己卯——「乙木日元生于未月弱，时支卯木无伤可帮扶乙木。月干癸水可生日元，乙木日元弱却不从弱，
+            //   属身弱用印比」：乙为阴干生于墓月（未为木之墓）、未为丑所冲受制一次——以弱论（「待决」之途自此决之）；年支亥净受伤一次犹可用、时支卯无伤——
+            //   身弱格（扶抑）（合；讲义未附生辰，乙亥年未月之己卯时唯 1995-08-02 卯时）
+            C("第十一章一节·父母 一例2 乾", arrayOf("乙", "亥", "癸", "未", "乙", "丑", "己", "卯"), M, 1995, 1996, "身弱用印比", "身弱", "戌亥"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百四十五盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百四十六盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 130, cases.size)
+        assertEquals("核对循环之盘数", 131, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -4458,7 +4462,7 @@ class YunBoAnLiTest {
         )
         // 六亲取法·父母（明文「以偏财为父，正印为母……正财为继父」）：父——偏财年支巳，正财（继父）年干丁、日支午；母——局中无印（「局中无印」）
         assertEquals(
-            "父——偏财为父：年支巳（用神；受制1次；季令处休之地）；继父——正财：年干丁（用神；为月干癸所克；季令处休之地）、日支午（用神；受制2次、得生1次；季令处休之地）",
+            "父——偏财为父：年支巳（用神；地支主内——内部环境；受制1次；季令处休之地）；继父——正财：年干丁（用神；天干主外——外部环境；为月干癸所克；季令处休之地）、日支午（用神；地支主内——内部环境；受制2次、得生1次；季令处休之地）",
             yFeng.liuQinNotes[1],
         )
         assertEquals("母——正印、偏印：局中无（母星不现）", yFeng.liuQinNotes[2])
@@ -4479,6 +4483,65 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母例1 学生冯某] ${feng.birthDateTime} ${feng.fullBazi}｜云博：${yFeng.wangShuai}｜${yFeng.geJu}｜${yFeng.xunKongNote}")
             println(
                 "[云博第十一章一节·父母例1 学生冯某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 一、父母有能力为官 例2 乾 乙亥 癸未 乙丑 己卯——**新盘**（讲义未附生辰——乙亥年未月之己卯时唯 1995-08-02 卯时
+        //   （1955、2035 年之未月无此日柱）；逆排——乙（阴年）生男）：
+        //   「乙木日元生于未月弱，时支卯木无伤可帮扶乙木。月干癸水可生日元，乙木日元弱却不从弱，属身弱用印比。
+        //   局中未土、丑土、己土偏财皆为父。未丑相冲，未丑偏财皆受制，卯木又克丑土，己土，偏财忌神受制父亲为官有能力。其中己土偏财代表外部环境
+        //   可断成父为官经常外出，丑未土代表内部环境，父亲在当地为官。实际此人之父为一正处级干部，很有工作能力。」
+        val yiHai = chartOf(s("乙"), b("亥"), s("癸"), b("未"), s("乙"), b("丑"), s("己"), b("卯"), fromYear = 1995, toYear = 1996)
+        val dyYiHai = DaYunCalculator.compute(yiHai, Gender.MALE)
+        val yYiHai = YunBoCalculator.analyze(yiHai, dyYiHai, Gender.MALE)
+        assertEquals("1995-08-02T05:00", yiHai.birthDateTime.toString()) // 卯时
+        assertEquals("出生后 8 年 5 个月 5 天起运", dyYiHai.qiYunText)
+        assertEquals(listOf("壬午运", "辛巳运", "庚辰运", "己卯运", "戊寅运"), yYiHai.yuns.take(5).map { it.yunName }) // 逆排——乙（阴年）生男
+        assertEquals(listOf("比肩", "偏印", "偏财"), listOf("乙", "癸", "己").map { tenGodOfStem(yiHai.dayPillar.stem, s(it)).chinese }) // 「比 枭 日元 才」
+        assertEquals("日柱乙丑属甲子旬——旬空戌亥", yYiHai.xunKongNote) // 「（戌亥空）」
+        assertEquals(listOf("年支亥虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"), yYiHai.kongWangNotes) // 年支亥不以空亡论
+        // 「乙木日元生于未月弱」「（身弱用印比）」「乙木日元弱却不从弱」——身弱·身弱格（扶抑）：乙为阴干而生于墓月（未为木之墓）、未为丑所冲受制一次——
+        //   以弱论（此前此式作「待决」——师此例决之）；「时支卯木无伤可帮扶乙木」——时支卯（生扶、无伤）；「月干癸水可生日元」——「癸生乙·力大」，
+        //   惟月干癸坐未无根，引擎列于无力之生扶（称异——结局同）
+        assertEquals("身弱", yYiHai.wangShuai)
+        assertEquals("身弱格（扶抑）", yYiHai.geJu)
+        assertTrue(
+            "${yYiHai.wangShuaiNote}",
+            yYiHai.wangShuaiNote.endsWith("仍以弱论；乙为阴干而生于墓月（未为木之墓）——四土即论土又论日主之同类：师曰「乙木日元生于未月弱」（第十一章一节一例2），以弱论；第七章例二十一「丁火日元生于戌月偏旺……月令戌土即论土也论火」为异，何以别之待师示：日主弱"),
+        )
+        assertTrue(
+            "${yYiHai.geJuNotes}",
+            yYiHai.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——年支亥（生扶、净受伤1次（犹可用））、时支卯（生扶、无伤）；无力之生扶：年干乙（不贴日干，不直接生身）、月干癸（虚浮无根（坐下未不比不生））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        assertEquals(WangXiang.QIU, yYiHai.zhiLiDu.first { it.label == "时支卯" }.state)
+        assertEquals(0, yYiHai.zhiLiDu.first { it.label == "时支卯" }.zhi) // 「无伤」
+        assertEquals(listOf("癸生乙·力大（同性相生力大）"), yYiHai.ganGuanXi[1].actions) // 「月干癸水可生日元」
+        // 「局中未土、丑土、己土偏财皆为父」——月支未、日支丑、时干己本气皆偏财；「未丑相冲，未丑偏财皆受制」；「卯木又克丑土，己土」
+        assertEquals("财·官·伤（抑制日元）：月支未（偏财）、日支丑（偏财）、时干己（偏财）", yYiHai.yongShenNotes[2])
+        assertEquals("丑未相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（二者之力均）", yYiHai.zhiYong.first { it.pair == "月支未—日支丑" }.text)
+        assertEquals(1, yYiHai.zhiLiDu.first { it.label == "月支未" }.zhi)
+        assertEquals(3, yYiHai.zhiLiDu.first { it.label == "日支丑" }.zhi) // 丑未相冲、时支卯克、日干乙克
+        assertEquals("时支卯木克日支丑土·力大（同性相克力大）", yYiHai.zhiYong.first { it.pair == "时支卯—日支丑" }.text)
+        assertTrue("${yYiHai.tongZhuNotes}", yYiHai.tongZhuNotes.contains("时支卯木克时干己土·力大（同性）——地支作用天干，时干己减力")) // 「卯木又克……己土」
+        // 六亲取法·父母：偏财之字皆为父（地支者主内、天干者主外）；母——正印年支亥，偏印月干癸（继母或干妈）
+        assertEquals(
+            "父——偏财为父：月支未（忌神；地支主内——内部环境；受制1次；季令处旺之地）、日支丑（忌神；地支主内——内部环境；受制3次；季令处旺之地）、" +
+                "时干己（忌神；天干主外——外部环境；为坐下时支卯所克、为日干乙所克；季令处旺之地）；继父——正财：局中无",
+            yYiHai.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：年支亥（用神；地支主内——内部环境；受制1次；季令处死之地）；继母或干妈——偏印：月干癸（用神；天干主外——外部环境；为坐下月支未所克、泄于年干乙、泄于日干乙；季令处死之地）",
+            yYiHai.liuQinNotes[2],
+        )
+        // 「偏财忌神受制父亲为官有能力」「父为官经常外出」「父亲在当地为官」「此人之父为一正处级干部，很有工作能力」——吉凶、取象与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(yiHai)
+            val strength = StrengthEngine.analyze(yiHai)
+            val teShu = TeShuGeJuCalculator.analyze(yiHai)
+            val jb = JinBiaoCalculator.analyze(yiHai, null, Gender.MALE)
+            println("[云博第十一章一节·父母 一例2 乾] ${yiHai.birthDateTime} ${yiHai.fullBazi}｜云博：${yYiHai.wangShuai}｜${yYiHai.geJu}｜${yYiHai.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 一例2 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
