@@ -1277,6 +1277,10 @@ class YunBoAnLiTest {
             // 第十章四节十六·信息的同步性 例2 其父 癸丑 丁巳 甲子 戊辰——「月令巳火二次受伤不旺，日支子水也受伤。综合分析此命局为身弱，取印比为用」：日支子（印）
             //   净受伤一次犹可用——身弱格（扶抑）（合；讲义未附生辰，癸丑年巳月之甲子日见于 1973-05-28、2033-05-13（皆辰时），据「甲寅大运，丁亥年」取 1973）
             C("第十章四节十六·信息的同步性 例2 其父", arrayOf("癸", "丑", "丁", "巳", "甲", "子", "戊", "辰"), M, 1973, 1974, "身弱（取印比为用）", "身弱", "戌亥"),
+            // 第十章四节十七·浅谈流月 例1 彭德怀元帅 戊戌 壬戌 庚申 戊寅——「日支申金二次受制无力，庚金日元从弱」：日支申二次受制（月支戌克、时支寅冲）；
+            //   年干戊不贴日干、时干戊为坐支所克——生扶皆无力，从弱格·从财、从食伤（从儿）（合；讲义未附生辰，戊戌年戌月之庚申日见于 1898-10-24、
+            //   1958-10-10（皆寅时），据「戊辰大运，己亥年」「庚午大运……甲寅流年」取 1898）
+            C("第十章四节十七·浅谈流月 例1 彭德怀元帅", arrayOf("戊", "戌", "壬", "戌", "庚", "申", "戊", "寅"), M, 1898, 1899, "从弱格", "身弱", "子丑"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -4194,6 +4198,85 @@ class YunBoAnLiTest {
         assertTrue("${jiMao.liuNianLaiYunNotes}", jiMao.liuNianLaiYunNotes.contains("1976丙辰：命局之干支来到流年上——流年干丙不在命局、支辰即命局年支辰"))
         assertTrue("${jiMao.liuNianDuiYunNotes}", jiMao.liuNianDuiYunNotes.contains("1976丙辰：流年支辰被运支卯所克·木克土"))
         // 「命主为官」「一代君王」「人民富足科技兴国」「年支辰土亦代表毛」「辰为至高无上之高官」「兴国安民」「辰土代表之人去世」——取象与应事（同步之验——以邓局见毛之逝），不判
+        // （十七）浅谈流月 例1 彭德怀元帅 戊戌 壬戌 庚申 戊寅——**新盘**（讲义未附生辰——戊戌年戌月之庚申日见于 1898-10-24、1958-10-10（皆寅时），
+        //   据「戊辰大运，己亥年……此年被罢免国防部长职务」「庚午大运……遇甲寅流年，彭元帅此年去世」取 1898；顺排，戊阳年生男）：
+        //   「日支申金二次受制无力，庚金日元从弱。戌土中藏火为官克申有力，此命为官。戌旺在月令官职不小为一代英雄人物。
+        //   戊辰大运，己亥年，辰冲戌为大忌，戊己混杂生身不吉。……庚午大运，从弱行比运为忌，午合绊局中二大用神戌、寅为凶，
+        //   遇甲寅流年，寅午戌正合，彭元帅此年去世。时在己亥月，亥合寅，寅弱减力为水多木漂。……」
+        val peng = chartOf(s("戊"), b("戌"), s("壬"), b("戌"), s("庚"), b("申"), s("戊"), b("寅"), fromYear = 1898, toYear = 1899)
+        val dyPeng = DaYunCalculator.compute(peng, Gender.MALE)
+        val yPeng = YunBoCalculator.analyze(peng, dyPeng, Gender.MALE)
+        assertEquals("1898-10-24T03:00", peng.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 4 年 10 个月 10 天起运", dyPeng.qiYunText)
+        assertEquals(listOf("癸亥运", "甲子运", "乙丑运", "丙寅运", "丁卯运", "戊辰运", "己巳运", "庚午运"), yPeng.yuns.take(8).map { it.yunName }) // 顺排——戊（阳年）生男
+        assertEquals(listOf("伤官", "偏财", "正财", "七杀", "正官", "偏印", "正印", "比肩"), listOf("癸", "甲", "乙", "丙", "丁", "戊", "己", "庚").map { tenGodOfStem(peng.dayPillar.stem, s(it)).chinese }) // 「伤 才 财 杀 官 枭 印 比」
+        assertEquals("日柱庚申属甲寅旬——旬空子丑", yPeng.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yPeng.kongWangNotes)
+        assertEquals("偏印", tenGodOfStem(peng.dayPillar.stem, peng.yearPillar.stem).chinese) // 「枭」
+        assertEquals("食神", tenGodOfStem(peng.dayPillar.stem, peng.monthPillar.stem).chinese) // 「才」
+        assertEquals("偏印", tenGodOfStem(peng.dayPillar.stem, peng.hourPillar.stem).chinese) // 「枭」
+        assertEquals("身弱", yPeng.wangShuai) // 「庚金日元从弱」
+        assertEquals("从弱格·从财、从食伤（从儿）", yPeng.geJu) // 「（从弱格）」——所从之名师未言
+        // 「日支申金二次受制无力」——月支戌克日支申（戌中藏火克金）、时支寅冲日支申；「戌土中藏火为官克申有力」；「戌旺在月令」
+        assertEquals(2, yPeng.zhiLiDu.first { it.label == "日支申" }.zhi)
+        assertEquals("月支戌土克日支申金·力大（同性相克力大）——未戌土之中藏火，克金", yPeng.zhiYong.first { it.pair == "月支戌—日支申" }.text)
+        assertTrue("${yPeng.zhiYong}", yPeng.zhiYong.any { it.pair == "日支申—时支寅" && it.text.startsWith("寅申相冲") })
+        assertEquals(WangXiang.WANG, yPeng.zhiLiDu.first { it.label == "月支戌" }.state)
+        assertTrue(
+            "${yPeng.geJuNotes}",
+            yPeng.geJuNotes[0].endsWith("日元弱而无有力之生扶——年干戊（不贴日干，不直接生身）、日支申（生扶、净受伤2次（无力））、时干戊（受伤（为坐支或邻干所克合冲））；克泄耗：从官杀（官杀）0字、从财（财）1字、从食伤（食伤）1字——从其旺者：从弱格·从财、从食伤（从儿）。"),
+        )
+        // 「戊辰大运，己亥年，辰冲戌为大忌，戊己混杂生身不吉」——运支辰冲年支戌、月支戌；运干戊生身，流年干己生身
+        val wuChen = yPeng.yuns[5]
+        assertEquals("1953-1962", wuChen.yearRange) // 己亥年（1959）在其中
+        assertEquals(2, wuChen.yunZhiNotes.count { it.startsWith("运支辰冲命局") && it.contains("辰戌相冲") })
+        assertTrue("${wuChen.yunGanNotes}", wuChen.yunGanNotes.contains("运干戊生日干庚·力大（同性相生力大）"))
+        assertTrue("${wuChen.liuNianGanNotes}", wuChen.liuNianGanNotes.contains("1959己亥：流年干己生日干庚·力小（异性相生力小）"))
+        assertTrue("${wuChen.liuNianGanNotes}", wuChen.liuNianGanNotes.contains("1959己亥：流年干己帮年干戊（同属土）"))
+        // 「庚午大运，从弱行比运为忌，午合绊局中二大用神戌、寅为凶，遇甲寅流年，寅午戌正合」——运干庚帮日干庚；运支午合年支戌、月支戌、时支寅；
+        //   1974 甲寅流年支寅与运支午、年支戌成三合火局
+        val gengWu = yPeng.yuns[7]
+        assertEquals("1973-1982", gengWu.yearRange) // 甲寅年（1974）在其中
+        assertTrue("${gengWu.yunGanNotes}", gengWu.yunGanNotes.contains("运干庚帮日干庚（同属金）"))
+        assertTrue("${gengWu.yunZhiNotes}", gengWu.yunZhiNotes.contains("运支午合命局年支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
+        assertTrue("${gengWu.yunZhiNotes}", gengWu.yunZhiNotes.contains("运支午合命局月支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
+        assertTrue("${gengWu.yunZhiNotes}", gengWu.yunZhiNotes.contains("运支午合命局时支寅（寅午合绊·生地半合·合化火）——午增力、寅减力"))
+        assertTrue("${gengWu.liuNianZhiNotes}", gengWu.liuNianZhiNotes.any { it.startsWith("1974甲寅：流年支寅与运支午、命局年支戌成三合火局") })
+        // 流月（「流月的断法与流年有很大的相同之处」）：甲寅年十二月——丙寅、丁卯、戊辰、己巳、庚午、辛未、壬申、癸酉、甲戌、乙亥、丙子、丁丑；
+        //   亥月为乙亥（五虎遁：甲己之年丙作首——讲义作「己亥月」，疑讹）：「亥合寅，寅弱减力为水多木漂」——流月支亥合命局时支寅，
+        //   寅在原局已受制（很弱），亦减力（水多木漂）
+        val yue1974 = YunBoCalculator.liuYue(peng, dyPeng, 1974)
+        assertEquals(listOf("正月", "二月", "三月", "四月", "五月", "六月", "七月", "八月", "九月", "十月", "十一月", "十二月"), yue1974.map { it.ming })
+        assertEquals(listOf("寅月", "卯月", "辰月", "巳月", "午月", "未月", "申月", "酉月", "戌月", "亥月", "子月", "丑月"), yue1974.map { it.zhiMing })
+        assertEquals(listOf("丙寅", "丁卯", "戊辰", "己巳", "庚午", "辛未", "壬申", "癸酉", "甲戌", "乙亥", "丙子", "丁丑"), yue1974.map { it.yueZhu })
+        assertEquals("立冬 11-08 03:18 ～ 大雪 12-07 20:05", yue1974[9].qiZhi)
+        assertTrue(
+            "${yue1974[9].zhiNotes}",
+            yue1974[9].zhiNotes.contains("十月乙亥：流月支亥合命局时支寅（寅亥合绊·六合·合化木）——寅增力、亥减力；然时支寅在原局已受制（很弱），亦减力（水多木漂）"),
+        )
+        assertTrue("${yue1974[9].duiNianNotes}", yue1974[9].duiNianNotes.contains("十月乙亥：流月支亥合流年支寅（寅亥合绊·六合·合化木）——寅增力、亥减力"))
+        assertEquals("十月乙亥：流月干乙合命局日干庚（乙庚合化金）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", yue1974[9].heNote)
+        // 流月之于大运、流年（法同流年之于大运）：正月丙寅——流月支寅合运支午、流月干丙克运干庚；十一月丙子——流月支子冲运支午、生命局时支寅
+        assertTrue("${yue1974[0].duiYunNotes}", yue1974[0].duiYunNotes.contains("正月丙寅：流月支寅合运支午（寅午合绊·生地半合·合化火）——午增力、寅减力"))
+        assertTrue("${yue1974[0].duiYunNotes}", yue1974[0].duiYunNotes.contains("正月丙寅：流月干丙克运干庚·力大（同性相克力大）"))
+        assertTrue("${yue1974[10].duiYunNotes}", yue1974[10].duiYunNotes.contains("十一月丙子：流月支子冲运支午（子午相冲）——受冲两方均减力"))
+        assertTrue("${yue1974[10].zhiShengKeNotes}", yue1974[10].zhiShengKeNotes.contains("十一月丙子：流月支子生命局时支寅·水生木"))
+        assertEquals("命局之干支来到流月上——流月干丙不在命局、支寅即命局时支寅", yue1974[0].laiYueNote)
+        // 同一条不重出（流月支与运支相同者，三合之条不两见）；该年不在大运之内——大运一侧不列
+        assertEquals(yue1974[4].zhiNotes.size, yue1974[4].zhiNotes.distinct().size)
+        assertTrue(YunBoCalculator.liuYue(peng, null, 1974).all { it.duiYunNotes.isEmpty() })
+        // 「为一代英雄人物」「被罢免国防部长职务」「此年去世」「最终因病去世」——应事与取象，不判
+        run {
+            val old = YongShenCalculator.analyze(peng)
+            val strength = StrengthEngine.analyze(peng)
+            val teShu = TeShuGeJuCalculator.analyze(peng)
+            val jb = JinBiaoCalculator.analyze(peng, null, Gender.MALE)
+            println("[云博第十章四节十七·浅谈流月 例1 彭德怀元帅] ${peng.birthDateTime} ${peng.fullBazi}｜云博：${yPeng.wangShuai}｜${yPeng.geJu}｜${yPeng.xunKongNote}")
+            println(
+                "[云博第十章四节十七·浅谈流月 例1 彭德怀元帅·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 
     @Test
