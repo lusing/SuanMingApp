@@ -1281,6 +1281,10 @@ class YunBoAnLiTest {
             //   年干戊不贴日干、时干戊为坐支所克——生扶皆无力，从弱格·从财、从食伤（从儿）（合；讲义未附生辰，戊戌年戌月之庚申日见于 1898-10-24、
             //   1958-10-10（皆寅时），据「戊辰大运，己亥年」「庚午大运……甲寅流年」取 1898）
             C("第十章四节十七·浅谈流月 例1 彭德怀元帅", arrayOf("戊", "戌", "壬", "戌", "庚", "申", "戊", "寅"), M, 1898, 1899, "从弱格", "身弱", "子丑"),
+            // 第十章四节十七·浅谈流月 例2 乾 丙申 辛丑 戊戌 癸亥——「日支戌土一次受制，戊土日元身弱不从」：日支戌受制一次（丑戌互刑）犹可用——
+            //   身弱格（扶抑）（合；讲义未附生辰，丙申年丑月之戊戌日唯 1957-01-26 亥时）；
+            //   讲义注「（午未空）」，而戊戌日在甲午旬、旬空辰巳——与讲义不合，待师示（此处锚定引擎之旬空）
+            C("第十章四节十七·浅谈流月 例2", arrayOf("丙", "申", "辛", "丑", "戊", "戌", "癸", "亥"), M, 1957, 1957, "身弱格", "身弱", "辰巳"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -1303,7 +1307,7 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
-        // 旬空与讲义不合者一：例十七讲义注「午未空」，而丁巳日在甲寅旬、旬空子丑——待师示
+        // 旬空与讲义不合者二：例十七讲义注「午未空」，而丁巳日在甲寅旬、旬空子丑；四节（十七）例2 讲义注「午未空」，而戊戌日在甲午旬、旬空辰巳——待师示
         // 年柱月柱不相配者一：例十八 丙辰年（丙年寅月应为庚寅）而月柱作戊寅——疑讲义有讹，以讲义所列四柱论（见 YunBoCalculatorTest）
         // 第七章例五：年支未与月支辰相邻，引擎依第二章·8「辰未论刑」计月支辰受伤一次——而师断「辰土在局中不受制」；辰未之刑何以不计，待师示
         // 第七章例六：月支卯为日支申所克一次、又生年支巳而泄——「卯又泄月干癸水」（月干癸生月支卯，癸被卯木旺化）
@@ -4274,6 +4278,80 @@ class YunBoAnLiTest {
             println("[云博第十章四节十七·浅谈流月 例1 彭德怀元帅] ${peng.birthDateTime} ${peng.fullBazi}｜云博：${yPeng.wangShuai}｜${yPeng.geJu}｜${yPeng.xunKongNote}")
             println(
                 "[云博第十章四节十七·浅谈流月 例1 彭德怀元帅·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十七）浅谈流月 例2 乾 丙申 辛丑 戊戌 癸亥——**新盘**（讲义未附生辰——丙申年丑月之戊戌日唯 1957-01-26 亥时（1896–1897 年之丑月无戊戌日）；
+        //   顺排，丙（阳年）生男）：
+        //   「日支戌土一次受制，戊土日元身弱不从。
+        //   丙午大运，甲申年，午火克申金必为凶。那种认为午火为虚神不与命局发生作用是错误的。午申正克，申金受伤丑土无制大凶，命主当年因病而亡。
+        //   时在壬申月己卯日寅时，寅申相冲，卯合戌。虽为申月申却不旺，己卯日为申酉空，命主在申金最弱之时而亡。」
+        val bingShen = chartOf(s("丙"), b("申"), s("辛"), b("丑"), s("戊"), b("戌"), s("癸"), b("亥"), fromYear = 1957, toYear = 1957)
+        val dyBingShen = DaYunCalculator.compute(bingShen, Gender.MALE)
+        val yBingShen = YunBoCalculator.analyze(bingShen, dyBingShen, Gender.MALE)
+        assertEquals("1957-01-26T21:00", bingShen.birthDateTime.toString()) // 亥时
+        assertEquals("出生后 2 年 10 个月 5 天起运", dyBingShen.qiYunText)
+        assertEquals(listOf("壬寅运", "癸卯运", "甲辰运", "乙巳运", "丙午运"), yBingShen.yuns.take(5).map { it.yunName }) // 顺排——丙（阳年）生男
+        assertEquals(listOf("偏财", "正财", "七杀", "正官", "偏印"), listOf("壬", "癸", "甲", "乙", "丙").map { tenGodOfStem(bingShen.dayPillar.stem, s(it)).chinese }) // 「才 财 杀 官 枭」
+        assertEquals("日柱戊戌属甲午旬——旬空辰巳", yBingShen.xunKongNote) // 讲义注「（午未空）」——戊戌日在甲午旬、旬空辰巳，与讲义不合，待师示
+        assertEquals(emptyList<String>(), yBingShen.kongWangNotes) // 局中无旬空之支
+        assertEquals("偏印", tenGodOfStem(bingShen.dayPillar.stem, bingShen.yearPillar.stem).chinese) // 「枭」
+        assertEquals("伤官", tenGodOfStem(bingShen.dayPillar.stem, bingShen.monthPillar.stem).chinese) // 「伤」
+        assertEquals("正财", tenGodOfStem(bingShen.dayPillar.stem, bingShen.hourPillar.stem).chinese) // 「财」
+        // 「日支戌土一次受制，戊土日元身弱不从」「（身弱格）」——丑戌互刑，日支戌受制一次犹可用——身弱格（扶抑）
+        assertEquals(1, yBingShen.zhiLiDu.first { it.label == "日支戌" }.zhi)
+        assertEquals("丑戌互刑——两方均受伤", yBingShen.zhiYong.first { it.pair == "月支丑—日支戌" }.text)
+        assertEquals("身弱", yBingShen.wangShuai)
+        assertEquals("身弱格（扶抑）", yBingShen.geJu)
+        assertTrue(
+            "${yBingShen.geJuNotes}",
+            yBingShen.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——日支戌（生扶、净受伤1次（犹可用））；无力之生扶：年干丙（不贴日干，不直接生身）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        // 「丙午大运，甲申年，午火克申金」「午申正克」——运支午克年支申；2004 甲申流年支申（即年支申——来到流年上）被运支午所克
+        val bingWuBingShen = yBingShen.yuns[4]
+        assertEquals("1999-2008", bingWuBingShen.yearRange) // 甲申年（2004）在其中
+        assertTrue("${bingWuBingShen.yunZhiShengKeNotes}", bingWuBingShen.yunZhiShengKeNotes.contains("运支午克命局年支申·火克金"))
+        assertTrue("${bingWuBingShen.liuNianDuiYunNotes}", bingWuBingShen.liuNianDuiYunNotes.contains("2004甲申：流年支申被运支午所克·火克金"))
+        assertTrue("${bingWuBingShen.liuNianLaiYunNotes}", bingWuBingShen.liuNianLaiYunNotes.contains("2004甲申：命局之干支来到流年上——流年干甲不在命局、支申即命局年支申"))
+        // 「那种认为午火为虚神不与命局发生作用是错误的」——运支午不在命局，其合、克、泄之条俱列（第十章四节·（十四）论虚实）
+        assertTrue("${bingWuBingShen.laiYunNote}", bingWuBingShen.laiYunNote.contains("运干丙即命局年干丙、支午不在命局"))
+        assertTrue(
+            "${bingWuBingShen.yunZhiNotes}",
+            bingWuBingShen.yunZhiNotes.contains("运支午合命局日支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力；然日支戌在原局已受制（很弱），亦减力（火多土焦）"),
+        )
+        assertTrue("${bingWuBingShen.yunZhiShengKeNotes}", bingWuBingShen.yunZhiShengKeNotes.contains("运支午泄于命局月支丑——辰丑土之中藏水，不克水、泄火（晦火）"))
+        // 「申金受伤丑土无制」——命局「月支丑土生年支申金」（丑泄于申——师所谓申「制」丑）；2004 甲申流年支申泄月支丑
+        assertEquals("月支丑土生年支申金·力小（异性相生力小）", yBingShen.zhiYong.first { it.pair == "年支申—月支丑" }.text)
+        assertTrue("${bingWuBingShen.liuNianZhiShengKeNotes}", bingWuBingShen.liuNianZhiShengKeNotes.contains("2004甲申：流年支申泄命局月支丑（命局月支丑生申）"))
+        assertTrue("${bingWuBingShen.liuNianZhiShengKeNotes}", bingWuBingShen.liuNianZhiShengKeNotes.contains("2004甲申：流年支申被命局日支戌所克——未戌土之中藏火，克金"))
+        // 「时在壬申月」——流月（甲申年十二月：丙寅、丁卯、戊辰、己巳、庚午、辛未、壬申、癸酉、甲戌、乙亥、丙子、丁丑）：七月壬申；
+        //   引擎于此月所列：流月支申即命局年支申（来到流月上），为运支午所克、为命局日支戌所克（未戌土之中藏火，克金）——师曰「虽为申月申却不旺」
+        val yue2004 = YunBoCalculator.liuYue(bingShen, dyBingShen, 2004)
+        assertEquals(listOf("丙寅", "丁卯", "戊辰", "己巳", "庚午", "辛未", "壬申", "癸酉", "甲戌", "乙亥", "丙子", "丁丑"), yue2004.map { it.yueZhu })
+        assertEquals("七月", yue2004[6].ming)
+        assertEquals("申月", yue2004[6].zhiMing)
+        assertEquals("立秋 08-07 12:20 ～ 白露 09-07 15:13", yue2004[6].qiZhi)
+        assertEquals("命局之干支来到流月上——流月干壬不在命局、支申即命局年支申", yue2004[6].laiYueNote)
+        assertTrue("${yue2004[6].duiYunNotes}", yue2004[6].duiYunNotes.contains("七月壬申：流月支申被运支午所克·火克金"))
+        assertTrue("${yue2004[6].zhiShengKeNotes}", yue2004[6].zhiShengKeNotes.contains("七月壬申：流月支申被命局日支戌所克——未戌土之中藏火，克金"))
+        assertTrue("${yue2004[6].zhiShengKeNotes}", yue2004[6].zhiShengKeNotes.contains("七月壬申：流月支申泄命局月支丑（命局月支丑生申）"))
+        // 「己卯日」「寅时」「己卯日为申酉空」——历法事实：2004-08-28 己卯日，寅时之时柱丙寅；己卯日在甲戌旬——旬空申酉。
+        //   流日、流时之作用（「寅申相冲，卯合戌」「虽为申月申却不旺」）——师于此例首及流日、流时，未言通则，引擎未开流日接口（待师授）；
+        //   同式之条引擎于流月有之（正月丙寅寅申相冲、二月丁卯卯戌合绊），姑录之以备
+        val jiMaoRi = chartOf(s("甲"), b("申"), s("壬"), b("申"), s("己"), b("卯"), s("丙"), b("寅"), fromYear = 2004, toYear = 2004)
+        assertEquals("2004-08-28T03:00", jiMaoRi.birthDateTime.toString()) // 己卯日寅时（03:00 起）
+        assertEquals(listOf("申", "酉"), YunBoCalculator.xunKongOf(jiMaoRi).map { it.chinese }) // 「己卯日为申酉空」
+        assertTrue("${yue2004[0].zhiNotes}", yue2004[0].zhiNotes.contains("正月丙寅：流月支寅冲命局年支申（寅申相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；流月冲命局，命局中之支受伤"))
+        assertTrue("${yue2004[1].zhiNotes}", yue2004[1].zhiNotes.contains("二月丁卯：流月支卯合命局日支戌（卯戌合绊·六合·合化火）——两方均减力"))
+        // 「必为凶」「大凶」「命主当年因病而亡」「命主在申金最弱之时而亡」——吉凶与应期，不判
+        run {
+            val old = YongShenCalculator.analyze(bingShen)
+            val strength = StrengthEngine.analyze(bingShen)
+            val teShu = TeShuGeJuCalculator.analyze(bingShen)
+            val jb = JinBiaoCalculator.analyze(bingShen, null, Gender.MALE)
+            println("[云博第十章四节十七·浅谈流月 例2] ${bingShen.birthDateTime} ${bingShen.fullBazi}｜云博：${yBingShen.wangShuai}｜${yBingShen.geJu}｜${yBingShen.xunKongNote}")
+            println(
+                "[云博第十章四节十七·浅谈流月 例2·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
