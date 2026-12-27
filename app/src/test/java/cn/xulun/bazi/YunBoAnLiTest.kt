@@ -1264,6 +1264,9 @@ class YunBoAnLiTest {
             // 第十章四节十四·论虚实 又例二 某书中命例 乾 辛亥 己亥 壬子 壬寅——「月干己土被年干辛金化无力，时支寅空，壬水日元从强格」：月干己泄于年干辛、虚浮无根——
             //   财官皆无力；时支寅（食神）空亡——从强格·从比（合；讲义未附生辰，辛亥年亥月之壬子日见于 1911-12-08、1971-11-23，据「84 年甲子……93 年癸酉」取 1971）
             C("第十章四节十四·论虚实 又例二 某书中命例 乾", arrayOf("辛", "亥", "己", "亥", "壬", "子", "壬", "寅"), M, 1971, 1972, "从旺格", "身旺", "寅卯"),
+            // 第十章四节十五·特殊的命局 例 乾 叔嫂同床 甲寅 庚午 己亥 乙丑——「此命局身旺格易判，日支亥水为用神」：月令午帮扶、得年支寅合绊之增力——身旺；
+            //   克泄耗犹有力（年干甲、年支寅、月干庚、日支亥、时干乙）——身旺格（扶抑）（合；讲义未附生辰，甲寅年午月之己亥日唯 1974-06-27 丑时）
+            C("第十章四节十五·特殊的命局 例 乾 叔嫂同床", arrayOf("甲", "寅", "庚", "午", "己", "亥", "乙", "丑"), M, 1974, 1975, "身旺格", "身旺", "辰巳"),
         )
         cases.forEach { c ->
             val q = c.p
@@ -3969,6 +3972,50 @@ class YunBoAnLiTest {
             println("[云博第十章四节十四·论虚实 又例二 某书中命例 乾] ${xuJi.birthDateTime} ${xuJi.fullBazi}｜云博：${yXuJi.wangShuai}｜${yXuJi.geJu}｜${yXuJi.xunKongNote}")
             println(
                 "[云博第十章四节十四·论虚实 又例二 某书中命例 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // （十五）特殊的命局 之例 乾 叔嫂同床 甲寅 庚午 己亥 乙丑——**新盘**（讲义题「乾，叔嫂同床」；未附生辰——甲寅年午月之己亥日唯 1974-06-27 丑时；
+        //   顺排，甲阳年生男；讲义未列大运）：「此命局身旺格易判，日支亥水为用神。时支丑土为兄，丑与亥为夫妻。亥为用丑不克亥，兄对其嫂好，
+        //   日干己土坐在亥水之上克之，此人与嫂子同床并对嫂子不好。其兄丑土被制，兄无能敢怒不敢言。」
+        val shuSao = chartOf(s("甲"), b("寅"), s("庚"), b("午"), s("己"), b("亥"), s("乙"), b("丑"), fromYear = 1974, toYear = 1975)
+        val dyShuSao = DaYunCalculator.compute(shuSao, Gender.MALE)
+        val yShuSao = YunBoCalculator.analyze(shuSao, dyShuSao, Gender.MALE)
+        assertEquals("1974-06-27T01:00", shuSao.birthDateTime.toString()) // 丑时
+        assertEquals(listOf("辛未运", "壬申运", "癸酉运", "甲戌运"), yShuSao.yuns.take(4).map { it.yunName }) // 顺排——甲（阳年）生男（讲义未列大运）
+        assertEquals("日柱己亥属甲午旬——旬空辰巳", yShuSao.xunKongNote) // 「（辰巳空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yShuSao.kongWangNotes)
+        assertEquals("正官", tenGodOfStem(shuSao.dayPillar.stem, shuSao.yearPillar.stem).chinese) // 「官」
+        assertEquals("伤官", tenGodOfStem(shuSao.dayPillar.stem, shuSao.monthPillar.stem).chinese) // 「伤」
+        assertEquals("七杀", tenGodOfStem(shuSao.dayPillar.stem, shuSao.hourPillar.stem).chinese) // 「杀」
+        assertEquals("正财", tenGodOfBranch(shuSao.dayPillar.stem, shuSao.dayPillar.branch).chinese) // 日支亥——财（妻星）
+        assertEquals("比肩", tenGodOfBranch(shuSao.dayPillar.stem, shuSao.hourPillar.branch).chinese) // 时支丑——「为兄」（比肩）
+        // 「此命局身旺格易判」——月令午（印）帮扶、得年支寅合绊之增力；克泄耗犹有力——身旺、身旺格（扶抑）
+        assertEquals("身旺", yShuSao.wangShuai)
+        assertEquals("身旺格（扶抑）", yShuSao.geJu)
+        assertTrue(
+            "${yShuSao.geJuNotes}",
+            yShuSao.geJuNotes[0].endsWith("日元旺而克泄耗犹有力——年干甲、年支寅、月干庚、日支亥、时干乙；生扶1字，未至重重；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。"),
+        )
+        // 「日支亥水为用神」——用神之列有日支亥（正财）；病药「病在印旺生身——首取财星为用；局中财星：日支亥」
+        assertTrue("${yShuSao.yongShenNotes}", yShuSao.yongShenNotes.contains("财·官·伤（抑制日元）：年干甲（正官）、年支寅（正官）、月干庚（伤官）、日支亥（正财）、时干乙（七杀）"))
+        assertTrue("${yShuSao.bingYaoNote}", yShuSao.bingYaoNote.endsWith("病在印旺生身——首取财星为用（财制印，又能生官）；局中财星：日支亥"))
+        // 「丑不克亥」——丑为湿土，不克水（第六章·5「辰丑土之中藏水不克水」）：日支亥—时支丑之间无克条；日支亥唯受同柱日干之克
+        assertTrue("${yShuSao.zhiYong}", yShuSao.zhiYong.none { it.pair == "日支亥—时支丑" })
+        assertEquals(listOf("日干己土克日支亥水（同柱干克支） → 受克（减力）"), yShuSao.zhiLiDu.first { it.label == "日支亥" }.events)
+        // 「日干己土坐在亥水之上克之」；「其兄丑土被制」——时干乙木克同柱时支丑
+        assertTrue(yShuSao.tongZhuNotes.contains("日干己土克日支亥水·力大（同性）——天干作用地支，日支亥减力"))
+        assertTrue(yShuSao.tongZhuNotes.contains("时干乙木克时支丑土·力大（同性）——天干作用地支，时支丑减力"))
+        assertEquals(1, yShuSao.zhiLiDu.first { it.label == "时支丑" }.zhi)
+        // 「兄对其嫂好」「与嫂子同床并对嫂子不好」「兄无能敢怒不敢言」——六亲取象与应事（变通之法），不判
+        run {
+            val old = YongShenCalculator.analyze(shuSao)
+            val strength = StrengthEngine.analyze(shuSao)
+            val teShu = TeShuGeJuCalculator.analyze(shuSao)
+            val jb = JinBiaoCalculator.analyze(shuSao, null, Gender.MALE)
+            println("[云博第十章四节十五·特殊的命局 例 乾 叔嫂同床] ${shuSao.birthDateTime} ${shuSao.fullBazi}｜云博：${yShuSao.wangShuai}｜${yShuSao.geJu}｜${yShuSao.xunKongNote}")
+            println(
+                "[云博第十章四节十五·特殊的命局 例 乾 叔嫂同床·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
