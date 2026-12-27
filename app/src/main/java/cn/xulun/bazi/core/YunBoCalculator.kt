@@ -1992,7 +1992,8 @@ object YunBoCalculator {
                 val zNotes = YunBoDiZhi.yunLiuZhi(zhi, ln.pillar.branch, bazi, pre).ifEmpty {
                     suiZhiDuiText(ln.pillar.branch, zhi, "流年支", "运支")?.let { listOf(pre + it) } ?: emptyList()
                 }
-                zNotes + (ganDuiText(ln.pillar.stem, gan, "流年干", "运干")?.let { listOf(pre + it) } ?: emptyList())
+                zNotes + (ganDuiText(ln.pillar.stem, gan, "流年干", "运干")?.let { listOf(pre + it) } ?: emptyList()) +
+                    (ganChongKeText(ln.pillar.stem, gan, "流年干", "运干")?.let { listOf(pre + it) } ?: emptyList())
             },
         )
     }
@@ -2123,6 +2124,20 @@ object YunBoCalculator {
         b.element.generates == a.element -> "${aName}${a.chinese}泄${bName}${b.chinese}（${bName}${b.chinese}生${aName}${a.chinese}）·${force(b, a, "生")}"
         a.element == b.element -> "${aName}${a.chinese}帮${bName}${b.chinese}（同属${a.element.chinese}）"
         else -> null
+    }
+
+    /**
+     * 流年干与大运干为四冲之对（甲庚、乙辛、丙壬、丁癸）者，其克与冲并陈——与运岁之干之于命局之干同法（[suiGanNotes]）：
+     * 四冲之对皆相克（庚克甲、辛克乙、壬克丙、癸克丁），师断或曰冲（三节五例 岳飞「辛金冲乙木」）、或曰克
+     * （四节·（十四）又例二 某书中命例「癸水克丁火」「流年癸水克制大运丁火」）。以克者为主述之；非四冲之对则 null（其克已见 [ganDuiText]）。
+     */
+    private fun ganChongKeText(a: HeavenlyStem, b: HeavenlyStem, aName: String, bName: String): String? {
+        if (TIAN_GAN_CHONG[a] != b) return null
+        return when {
+            a.element.controls == b.element -> "${aName}${a.chinese}克${bName}${b.chinese}·${force(a, b, "克")}"
+            b.element.controls == a.element -> "${bName}${b.chinese}克${aName}${a.chinese}·${force(b, a, "克")}"
+            else -> null
+        }
     }
 
     /** 流年支与大运支之间之克、生、泄、帮（合、冲、刑另由 YunBoDiZhi.yunLiuZhi 列；生克依力度簿之法——YunBoDiZhi.shengKeText）；无则 null */
