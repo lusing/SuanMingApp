@@ -438,6 +438,79 @@ object YunBoCalculator {
     }
 
     /**
+     * 六亲取法·父母（第十一章·一节 父母——明文）：「测算父母在八字中是以偏财为父，正印为母。无偏财正财亦为父，无正印偏印亦为母，
+     * 正财为继父，偏印也为继母或干妈」——父星：局有偏财则偏财为父、正财为继父；无偏财则正财亦为父。母星：局有正印则正印为母、
+     * 偏印为继母或干妈；无正印则偏印亦为母。以天干＋地支本气计（藏干不计）。
+     * 「财、印在命局中为用逢生或旺相吉，衰弱或逢制凶；为忌神衰弱或受制主吉，逢生或旺时主凶。具体当应何吉或当应何凶，须视命局组合而定」
+     * ——父母星之字逐一记其为用神、忌神（依格局——第八章·一、二：身旺格、从弱格用财官伤、忌印比；身弱格、从强格反之）、
+     * 在局中之得失（支：空亡、受制之数、得生之数；干：同柱坐支、相邻二干之克生泄合）、季令之地。
+     * 只列事实——父母之富贵贫贱吉凶寿夭、「父母星在八字中所起的作用大小以及对命主是吉是凶」不判。
+     * 首行为明文总说，次行父，末行母。
+     */
+    private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String): List<String> {
+        val zi = ziLeis(bazi)
+        val ling = lingOf(bazi)
+        val kong = kongZhiOf(bazi)
+        val caiGuanShang = setOf(YunBoShiShenLei.CAI, YunBoShiShenLei.GUAN_SHA, YunBoShiShenLei.SHI_SHANG)
+        val yinBi = setOf(YunBoShiShenLei.YIN_XIAO, YunBoShiShenLei.BI_JIE)
+        val yong: Set<YunBoShiShenLei>
+        val ji: Set<YunBoShiShenLei>
+        when {
+            geJu.startsWith("从弱格") || geJu.startsWith("身旺格") -> {
+                yong = caiGuanShang
+                ji = yinBi
+            }
+            geJu.startsWith("从强格") || geJu.startsWith("身弱格") -> {
+                yong = yinBi
+                ji = caiGuanShang
+            }
+            else -> {
+                yong = emptySet()
+                ji = emptySet()
+            }
+        }
+        fun text(z: ZiLei): String {
+            val i = if (z.branch == null) PillarStemLabels.indexOf(z.label) else PillarBranchLabels.indexOf(z.label)
+            val (facts, none) = if (z.branch == null) {
+                ganJuZhongFacts(bazi, i) to "无克、无生"
+            } else {
+                zhiJuZhongFacts(i, zhiLiDu, kong) to "不受制、不得生"
+            }
+            val el = if (z.branch == null) bazi.stems[i].element else z.branch.element
+            val yongJi = when {
+                z.lei in yong -> "用神"
+                z.lei in ji -> "忌神"
+                else -> "用忌未定（旺衰待决）"
+            }
+            return "${z.label}${z.name}（${yongJi}；${facts.joinToString("、").ifEmpty { none }}；季令处${stateOf(el, ling).chinese}之地）"
+        }
+        fun list(god: String) = zi.filter { it.god == god }
+        fun join(zs: List<ZiLei>) = zs.joinToString("、") { text(it) }.ifEmpty { "局中无" }
+        val pianCai = list("偏财")
+        val zhengCai = list("正财")
+        val zhengYin = list("正印")
+        val pianYin = list("偏印")
+        val fu = when {
+            pianCai.isNotEmpty() -> "父——偏财为父：${join(pianCai)}；继父——正财：${join(zhengCai)}"
+            zhengCai.isNotEmpty() -> "父——偏财：局中无；无偏财，正财亦为父：${join(zhengCai)}"
+            else -> "父——偏财、正财：局中无（父星不现）"
+        }
+        val mu = when {
+            zhengYin.isNotEmpty() -> "母——正印为母：${join(zhengYin)}；继母或干妈——偏印：${join(pianYin)}"
+            pianYin.isNotEmpty() -> "母——正印：局中无；无正印，偏印亦为母：${join(pianYin)}"
+            else -> "母——正印、偏印：局中无（母星不现）"
+        }
+        return listOf(
+            "六亲取法·父母（第十一章·第一节 父母——明文）：「测算父母在八字中是以偏财为父，正印为母。无偏财正财亦为父，无正印偏印亦为母，" +
+                "正财为继父，偏印也为继母或干妈。」「财、印在命局中为用逢生或旺相吉，衰弱或逢制凶；为忌神衰弱或受制主吉，逢生或旺时主凶。" +
+                "具体当应何吉或当应何凶，须视命局组合而定。」——以天干＋地支本气计（藏干不计）；逐字列其为用神、忌神（依格局）、" +
+                "在局中之得失与季令之地；父母之富贵贫贱吉凶寿夭不判：",
+            fu,
+            mu,
+        )
+    }
+
+    /**
      * 化格之注（第九章·三）：「化格是八字预测术中一种特殊的格局，也是一种少见的格局……其特点是在分析论断六亲等方面仍以日元
      * 所属五行旺衰而论（与扶抑格及从格没什么两样），但其行运要求不同。以行化神运和生化神运为吉运，克、泄、耗化神运为凶运。
      * 这种格局必须具备特定的条件……两干虽合，但有合化合绊之分。合而不化不算化格」「化格是对日元而言，日元与月干合化，
@@ -915,6 +988,7 @@ object YunBoCalculator {
             yongShenNotes = yongShenNotes(bazi, ws.verdict),
             bingYaoNote = bingYaoNote(bazi, ws.verdict),
             queShiNotes = queShiNotes(bazi),
+            liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first),
             geJu = gj.first,
             geJuNotes = gj.second,
             huaGeNote = huaGeNote(bazi),
@@ -979,6 +1053,8 @@ object YunBoCalculator {
                 "局中之字分扶（印比）、抑（财官伤）、另列（辰丑之于戊己、未戌之于庚辛不帮扶）三组，通根身库之日支为强根归扶组；" +
                 "用神与忌神有时会在局中启两重作用（三）；相邻二干相生者生者被化泄（三例1）。" +
                 "局中所无之十神只列所缺之克、泄、生（第十章三节·六亲作用论四、五），孰需孰忌、应吉应凶未授。" +
+                "六亲取法（第十一章·一节 父母——明文）：偏财为父、正印为母，无偏财正财亦为父、无正印偏印亦为母，正财为继父、偏印为继母或干妈；" +
+                "父母星为用逢生或旺相吉、衰弱或逢制凶，为忌神反之——应何吉凶视命局组合而定，引擎只列父母星之字与其为用为忌、在局中之得失，吉凶不判。" +
                 "扶抑格病药取用（第九章·一）：旺——病在印取财星、病在比劫取官杀；弱——病在官杀或食伤取印星、病在财取比劫；" +
                 "病以局中各字之多寡定之【基线】，相当者两存。" +
                 "空亡者出世时是空的，只在出世的这个旬中空，出旬不空。从旺、从弱之别不在其列（待授——分格最难定者为从格与抑扶格之间）。" +

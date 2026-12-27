@@ -190,6 +190,20 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 )
             }
 
+            // 六亲取法·父母（第十一章·一节：偏财为父、正印为母，无偏财正财亦为父、无正印偏印亦为母；正财为继父、偏印为继母或干妈——
+            // 列父母星之字与其为用为忌、在局中之得失、季令之地；父母之富贵贫贱吉凶寿夭不判）
+            if (result.liuQinNotes.isNotEmpty()) {
+                YunBoLabel("六亲取法（第十一章·六亲——讲义已授：父母）", Modifier.padding(top = 10.dp))
+                result.liuQinNotes.forEachIndexed { i, line ->
+                    Text(
+                        text = line,
+                        fontSize = if (i == 0) 10.sp else 11.sp,
+                        color = if (i == 0) InkMuted else InkPrimary,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+
             // 逐字衰旺之度（第七章·八：生于官杀月最衰，依次伤食月、财月，印比月最旺；余字同日主论）
             YunBoLabel("逐字衰旺之度", Modifier.padding(top = 8.dp))
             result.wangDuNotes.forEachIndexed { i, line ->
