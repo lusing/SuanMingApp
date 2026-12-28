@@ -1294,10 +1294,14 @@ class YunBoAnLiTest {
             //   属身弱用印比」：乙为阴干生于墓月（未为木之墓）、未为丑所冲受制一次——以弱论（「待决」之途自此决之）；年支亥净受伤一次犹可用、时支卯无伤——
             //   身弱格（扶抑）（合；讲义未附生辰，乙亥年未月之己卯时唯 1995-08-02 卯时）
             C("第十一章一节·父母 一例2 乾", arrayOf("乙", "亥", "癸", "未", "乙", "丑", "己", "卯"), M, 1995, 1996, "身弱用印比", "身弱", "戌亥"),
+            // 第十一章一节·父母 一、4 绥凌某局长之子 戊辰 壬戌 甲辰 甲子（讲义题作「4：绥凌某局长之子」）——「甲木日元生于戌月弱，时干甲木比肩有坐下子水相生
+            //   可帮日元甲木。日元弱取印比为用」：时干甲贴日干、坐下子水有根、无伤——有力——身弱格（扶抑）（合；讲义未附生辰与大运，戊辰年戌月之甲子时见于
+            //   1928-10-31、1988-10-16，皆子时，据「绥凌某局长之子」取 1988）
+            C("第十一章一节·父母 一例4 绥凌某局长之子", arrayOf("戊", "辰", "壬", "戌", "甲", "辰", "甲", "子"), M, 1988, 1989, "身弱用印比", "身弱", "寅卯"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百四十六盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百四十七盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 131, cases.size)
+        assertEquals("核对循环之盘数", 132, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -4585,5 +4589,69 @@ class YunBoAnLiTest {
             yJiaYin.liuQinNotes[2],
         )
         // 「父亲为官」「也可以看成己土是癸水的官星」（以父星为日主之变通取象——四节·（九）变通规律）「父为官不小」「财运很好」——取象与吉凶，不判
+        // 第十一章一节·父母 一、4 绥凌某局长之子 戊辰 壬戌 甲辰 甲子（讲义题作「4：绥凌某局长之子」）——**新盘**（讲义未附生辰与大运——戊辰年戌月之甲子时
+        //   见于 1928-10-31、1988-10-16，皆子时，据「绥凌某局长之子」取 1988；顺排——戊（阳年）生男）：
+        //   「甲木日元生于戌月弱，时干甲木比肩有坐下子水相生可帮日元甲木。日元弱取印比为用。
+        //   局中日支辰土偏财为父，辰戌相冲偏财皆受伤大吉，日支辰土被甲木日元克制，父亲为官。辰土合绊时之子水不吉，父亲虽然为官但是财运一般。
+        //   可断出父为官清正。实际此人之父为局长，清正廉洁。」
+        val juZhang = chartOf(s("戊"), b("辰"), s("壬"), b("戌"), s("甲"), b("辰"), s("甲"), b("子"), fromYear = 1988, toYear = 1989)
+        val dyJuZhang = DaYunCalculator.compute(juZhang, Gender.MALE)
+        val yJuZhang = YunBoCalculator.analyze(juZhang, dyJuZhang, Gender.MALE)
+        assertEquals("1988-10-16T00:00", juZhang.birthDateTime.toString()) // 子时
+        assertEquals("出生后 7 年 6 个月 4 天起运", dyJuZhang.qiYunText)
+        assertEquals(listOf("癸亥运", "甲子运", "乙丑运", "丙寅运", "丁卯运"), yJuZhang.yuns.take(5).map { it.yunName }) // 顺排——戊（阳年）生男
+        assertEquals(listOf("偏财", "偏印", "比肩"), listOf("戊", "壬", "甲").map { tenGodOfStem(juZhang.dayPillar.stem, s(it)).chinese }) // 「才 枭 日元 比」
+        assertEquals("日柱甲辰属甲辰旬——旬空寅卯", yJuZhang.xunKongNote) // 「（寅卯空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yJuZhang.kongWangNotes)
+        // 「甲木日元生于戌月弱」「（身弱用印比）」「日元弱取印比为用」——身弱·身弱格（扶抑）
+        assertEquals("身弱", yJuZhang.wangShuai)
+        assertEquals("身弱格（扶抑）", yJuZhang.geJu)
+        assertEquals(
+            "第七章·一：月令为命局干支旺衰之主宰——甲木生戌月，令为日主之财，本以弱论；月支戌在局中二次受制（辰戌相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（二者之力均） → 减力；" +
+                "辰戌相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（二者之力均） → 减力）——日主既无坐下强根、亦无令生印星之助——仍以弱论：日主弱",
+            yJuZhang.wangShuaiNote,
+        )
+        assertTrue(
+            "${yJuZhang.geJuNotes}",
+            yJuZhang.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——时干甲（贴日干、坐下有根、无伤——有力）；无力之生扶：月干壬（虚浮无根（坐下戌不比不生））、时支子（生扶、合绊之季令弱者受伤力重（第十章·二）——净受伤1次而无力）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        // 「时干甲木比肩有坐下子水相生可帮日元甲木」——时支子生时干甲（同柱支生干）；时干甲与日干甲比和
+        assertTrue("${yJuZhang.huaNotes}", yJuZhang.huaNotes.contains("时支子生时干甲——子水生甲木，时支子水被时干甲木化泄"))
+        assertEquals(listOf("甲甲比和（同属木，无生克合）"), yJuZhang.ganGuanXi[2].actions)
+        // 「局中日支辰土偏财为父」——甲木见辰戌皆偏财（年干戊、年支辰、月支戌、日支辰，师举日支辰）；「辰戌相冲偏财皆受伤」——年支辰—月支戌、月支戌—日支辰两冲；
+        //   「日支辰土被甲木日元克制」——日干甲克日支辰；「辰土合绊时之子水不吉」——日支辰—时支子子辰合绊，时支子为季令弱者受伤力重
+        assertEquals("财·官·伤（抑制日元）：年干戊（偏财）、年支辰（偏财）、月支戌（偏财）、日支辰（偏财）", yJuZhang.yongShenNotes[2])
+        assertEquals(2, yJuZhang.zhiYong.count { it.text.startsWith("辰戌相冲") })
+        assertEquals(2, yJuZhang.zhiLiDu.first { it.label == "月支戌" }.zhi)
+        assertEquals(3, yJuZhang.zhiLiDu.first { it.label == "日支辰" }.zhi) // 辰戌相冲、子辰合绊、日干甲克
+        assertEquals(
+            listOf(
+                "月支戌土克月干壬水·力大（同性）——地支作用天干，月干壬减力",
+                "日干甲木克日支辰土·力大（同性）——天干作用地支，日支辰减力",
+            ),
+            yJuZhang.tongZhuNotes,
+        )
+        assertEquals("子辰合绊（墓地半合·合化水）——两方均减力〔第十章·二：相合为双方均受伤，日支辰旺受伤力轻、时支子弱受伤力重〕", yJuZhang.zhiYong.first { it.pair == "日支辰—时支子" }.text)
+        // 六亲取法·父母：父——偏财年干戊（天干主外；克月干壬）、年支辰、月支戌、日支辰（地支主内）；母——正印时支子，偏印月干壬（继母或干妈）
+        assertEquals(
+            "父——偏财为父：年干戊（忌神；天干主外——外部环境；克月干壬；季令处旺之地）、年支辰（忌神；地支主内——内部环境；受制1次；季令处旺之地）、月支戌（忌神；地支主内——内部环境；受制2次；季令处旺之地）、日支辰（忌神；地支主内——内部环境；受制3次；季令处旺之地）；继父——正财：局中无",
+            yJuZhang.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：时支子（用神；地支主内——内部环境；受制1次；季令处死之地）；继母或干妈——偏印：月干壬（用神；天干主外——外部环境；为坐下月支戌所克、为年干戊所克、泄于日干甲；季令处死之地）",
+            yJuZhang.liuQinNotes[2],
+        )
+        // 「辰戌相冲偏财皆受伤大吉」「父亲为官」「父亲虽然为官但是财运一般」「可断出父为官清正」「此人之父为局长，清正廉洁」——吉凶、取象与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(juZhang)
+            val strength = StrengthEngine.analyze(juZhang)
+            val teShu = TeShuGeJuCalculator.analyze(juZhang)
+            val jb = JinBiaoCalculator.analyze(juZhang, null, Gender.MALE)
+            println("[云博第十一章一节·父母 一例4 绥凌某局长之子] ${juZhang.birthDateTime} ${juZhang.fullBazi}｜云博：${yJuZhang.wangShuai}｜${yJuZhang.geJu}｜${yJuZhang.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 一例4 绥凌某局长之子·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
