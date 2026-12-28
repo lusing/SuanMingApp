@@ -192,8 +192,9 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
 
             // 六亲取法·父母（第十一章·一节：偏财为父、正印为母，无偏财正财亦为父、无正印偏印亦为母；正财为继父、偏印为继母或干妈——
             // 列父母星之字与其为用为忌、在局中之得失、季令之地；父母之富贵贫贱吉凶寿夭不判）
+            // 六亲取法·兄弟姐妹（第十一章·二节：比肩为同性、劫财为异性，同事朋友同学亦从此论——列比肩、劫财之字；手足之数与吉凶不判）
             if (result.liuQinNotes.isNotEmpty()) {
-                YunBoLabel("六亲取法（第十一章·六亲——讲义已授：父母）", Modifier.padding(top = 10.dp))
+                YunBoLabel("六亲取法（第十一章·六亲——讲义已授：父母、兄弟姐妹）", Modifier.padding(top = 10.dp))
                 result.liuQinNotes.forEachIndexed { i, line ->
                     Text(
                         text = line,
