@@ -5795,5 +5795,62 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章二节·兄弟姐妹 一、兄弟姐妹有能力为官 例2 医院陈某 丙戌 庚子 壬申 壬寅＝第九章例一 上集镇陈某 **同盘重出（第二次，2026-12-29 到）**——
+        //   地名前后不一（上集镇、医院）；未标乾坤、未列大运、未附生辰——丙戌年子月之壬申日壬寅时见于 1946-12-24、2006-12-09，皆寅时，
+        //   据「医院陈某」「兄弟五人……其余四人皆为官」取 1946-12-24 寅时（同前锚）；大运顺排、丙（阳年）——乾造（与前锚合）。
+        //   **旺衰、格局皆合**（同盘重出，不另计；引擎无改、注文无改）：
+        //   「壬水日元生于子月旺，年支戌土官星无伤克子水比肩有力，年于丙火无伤又有根克庚金印星有力。身旺却不从旺，取财官伤为用。
+        //   此命局中月令子水，及时干壬水均受制，兄弟皆比本人强。
+        //   戌土克子水，兄弟为官。
+        //   实际此人兄弟五人，本人工作平平，其余四人皆为官。」
+        val chen2 = chartOf(s("丙"), b("戌"), s("庚"), b("子"), s("壬"), b("申"), s("壬"), b("寅"), fromYear = 1946, toYear = 1947)
+        val dyChen2 = DaYunCalculator.compute(chen2, Gender.MALE)
+        val yChen2 = YunBoCalculator.analyze(chen2, dyChen2, Gender.MALE)
+        assertEquals("1946-12-24T03:00", chen2.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 4 年 5 个月 15 天起运", dyChen2.qiYunText)
+        assertEquals(listOf("辛丑运1951-1960", "壬寅运1961-1970", "癸卯运1971-1980", "甲辰运1981-1990"), yChen2.yuns.take(4).map { it.yunName + it.yearRange }) // 顺排——丙（阳年）生男
+        assertEquals(listOf("偏财", "偏印", "比肩"), listOf("丙", "庚", "壬").map { tenGodOfStem(chen2.dayPillar.stem, s(it)).chinese }) // 「才 枭 日元 比」
+        assertEquals("日柱壬申属甲子旬——旬空戌亥", yChen2.xunKongNote) // 「（戌亥空）」——年支戌虽在旬空，太岁不能空
+        assertEquals(
+            listOf("年支戌虽在旬空——年支为太岁（黄帝、国不可一日无君），太岁不能空，不以空亡而论（空亡填实法则1）"),
+            yChen2.kongWangNotes,
+        )
+        // 「壬水日元生于子月旺」「身旺却不从旺，取财官伤为用」「（身旺用财官伤）」——身旺·身旺格（扶抑）✓
+        assertEquals("身旺", yChen2.wangShuai)
+        assertEquals("身旺格（扶抑）", yChen2.geJu)
+        assertTrue(yChen2.geJuNotes[0], yChen2.geJuNotes[0].contains("本局：日元旺而克泄耗犹有力——年干丙、年支戌、时支寅；抑得住——身旺格（扶抑格），用神取财、官、伤"))
+        // 「年支戌土官星无伤克子水比肩有力」——年支戌不受制、克月支子·力大；「官星」——戌本气戊为七杀（官杀通称）；「子水比肩」称异：子之本气癸于壬水为劫财
+        assertEquals("年支戌土克月支子水·力大（同性相克力大）", yChen2.zhiYong.first { it.pair == "年支戌—月支子" }.text)
+        assertEquals(0, yChen2.zhiLiDu.first { it.label == "年支戌" }.zhi)
+        assertEquals("七杀", tenGodOfBranch(chen2.dayPillar.stem, chen2.yearPillar.branch).chinese)
+        assertEquals("劫财", tenGodOfBranch(chen2.dayPillar.stem, chen2.monthPillar.branch).chinese)
+        // 「年于丙火无伤又有根克庚金印星有力」（「年于」疑当作「年干」）——年干丙克月干庚·力大；月干庚生身、与时干壬比和
+        assertEquals(listOf("丙克庚·力大（同性相克力大）"), yChen2.ganGuanXi[0].actions)
+        assertEquals(listOf("庚生壬·力大（同性相生力大）"), yChen2.ganGuanXi[1].actions)
+        assertEquals(listOf("壬壬比和（同属水，无生克合）"), yChen2.ganGuanXi[2].actions)
+        // 「月令子水，及时干壬水均受制」——月支子：力度簿受制一次（戌克）而得生二次（申子合绊之增力、月干庚生之），净受伤 0；
+        //   时干壬：「时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄」——师统谓之受制（称异：得生相抵者师仍言受制）
+        assertEquals(1, yChen2.zhiLiDu.first { it.label == "月支子" }.zhi)
+        assertEquals(2, yChen2.zhiLiDu.first { it.label == "月支子" }.zeng)
+        assertTrue("${yChen2.huaNotes}", yChen2.huaNotes.contains("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄"))
+        // **六亲取法之注**——比肩：时干壬；劫财：月支子（身旺格——比劫皆忌神）
+        assertTrue(
+            yChen2.liuQinNotes[3],
+            yChen2.liuQinNotes[3].contains(
+                "比肩：时干壬（忌神；天干主外——外部环境；泄于坐下时支寅；季令处旺之地）；劫财：月支子（忌神；地支主内——内部环境；受制1次、得生2次；季令处旺之地）；",
+            ),
+        )
+        // 「兄弟皆比本人强」「戌土克子水，兄弟为官」「兄弟五人，本人工作平平，其余四人皆为官」——手足之数、为官与否、本人之平，不判
+        run {
+            val old = YongShenCalculator.analyze(chen2)
+            val strength = StrengthEngine.analyze(chen2)
+            val teShu = TeShuGeJuCalculator.analyze(chen2)
+            val jb = JinBiaoCalculator.analyze(chen2, null, Gender.MALE)
+            println("[云博第十一章二节·兄弟姐妹 一例2 医院陈某（同盘重出）] ${chen2.birthDateTime} ${chen2.fullBazi}｜云博：${yChen2.wangShuai}｜${yChen2.geJu}｜${yChen2.xunKongNote}")
+            println(
+                "[云博第十一章二节·兄弟姐妹 一例2 医院陈某（同盘重出）·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
