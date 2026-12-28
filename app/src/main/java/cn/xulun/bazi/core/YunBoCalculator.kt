@@ -445,6 +445,8 @@ object YunBoCalculator {
      * ——父母星之字逐一记其为用神、忌神（依格局——第八章·一、二：身旺格、从弱格用财官伤、忌印比；身弱格、从强格反之）、
      * 在局中之得失（支：空亡、受制之数、得生之数；干：同柱坐支、相邻二干之克生泄合）、季令之地。
      * 只列事实——父母之富贵贫贱吉凶寿夭、「父母星在八字中所起的作用大小以及对命主是吉是凶」不判。
+     * 正印、偏印并见者，末行记二者生身与否（以格局之判「生扶有力与否」为据）——皆生身者合四例1「局中有正偏二印均生身，有二母之象」之式，
+     * 所应何事不判。
      * 首行为明文总说，次行父，末行母。
      */
     private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String): List<String> {
@@ -493,13 +495,29 @@ object YunBoCalculator {
         val zhengCai = list("正财")
         val zhengYin = list("正印")
         val pianYin = list("偏印")
+        // 四、命中有二母 例1 宝田村李某 丁卯 戊申 辛丑 庚寅「局中有正偏二印均生身，有二母之象。实际此人从小送人在养母家长大。
+        // 丑土偏印坐下生身，养母对他很好」——正印、偏印并见者记之：生身与否以格局之判「生扶有力与否」为据（[geJuNotes] 所记——干：贴日干而坐下有根、
+        // 无伤；支：净受伤不逾一次……；空亡、年干不贴日干、年支不邻日支、时支之印衰于季令而不得生者不然）；皆生身者记其合讲义
+        // 「有正偏二印均生身，有二母之象」之式，否则记其未合——所应何事（继母、干妈、养母……）「须视命局组合而定」，不判
+        fun geZiOf(z: ZiLei): GeZi? = shengFuZi.firstOrNull { it.label == z.label + z.name } // 位名＋字
+        fun shengShenText(z: ZiLei): String {
+            val g = geZiOf(z)
+            return if (g == null) "${z.label}${z.name}" else "${z.label}${z.name}" + (if (g.youLi) "生身" else "不生身（${g.why}）")
+        }
+        val erMu = if (zhengYin.isEmpty() || pianYin.isEmpty() || shengFuZi.isEmpty()) {
+            ""
+        } else {
+            val jieShengShen = zhengYin.any { geZiOf(it)?.youLi == true } && pianYin.any { geZiOf(it)?.youLi == true }
+            "——正印、偏印并见" + (if (jieShengShen) "且皆生身：合讲义「有正偏二印均生身，有二母之象」之式（第十一章一节·四例1）" else "：未合讲义「有正偏二印均生身」") +
+                "；本局${(zhengYin + pianYin).joinToString("、") { shengShenText(it) }}；所应何事——继母、干妈、养母——视命局组合而定，不判"
+        }
         val fu = when {
             pianCai.isNotEmpty() -> "父——偏财为父：${join(pianCai)}；继父——正财：${join(zhengCai)}"
             zhengCai.isNotEmpty() -> "父——偏财：局中无；无偏财，正财亦为父：${join(zhengCai)}"
             else -> "父——偏财、正财：局中无（父星不现）"
         }
         val mu = when {
-            zhengYin.isNotEmpty() -> "母——正印为母：${join(zhengYin)}；继母或干妈——偏印：${join(pianYin)}"
+            zhengYin.isNotEmpty() -> "母——正印为母：${join(zhengYin)}；继母或干妈——偏印：${join(pianYin)}" + erMu
             pianYin.isNotEmpty() -> "母——正印：局中无；无正印，偏印亦为母：${join(pianYin)}"
             else -> "母——正印、偏印：局中无（母星不现）"
         }
@@ -588,6 +606,12 @@ object YunBoCalculator {
      */
     private var riZhi: EarthlyBranch? = null
 
+    /**
+     * 最近一次 [geJuNotes] 所判「一字之于日主」之表（生扶与否、有力与否、所以然）——供 [liuQinNotes] 记正印、偏印之生身与否
+     * （第十一章一节·四例1「局中有正偏二印均生身，有二母之象」）；[geJuNotes] 每次调用先清后设。
+     */
+    private var shengFuZi: List<GeZi> = emptyList()
+
     private fun shengFuOf(dayEl: Element, el: Element, branch: EarthlyBranch?): Pair<YunBoShiShenLei, Boolean> {
         val lei = shiShenLeiOf(dayEl, el)
         val buBang = branch != null && (
@@ -639,6 +663,7 @@ object YunBoCalculator {
         verdict: String,
         riZhiJinShi: Boolean,
     ): Pair<String, List<String>> {
+        shengFuZi = emptyList()
         if (verdict == "待决") return "待决" to emptyList()
         val day = bazi.dayPillar.stem
         val dayEl = day.element
@@ -730,6 +755,7 @@ object YunBoCalculator {
             }
             zi += GeZi(lb, p.branch.chinese, p.branch.element, p.branch, bl, bsf, youLi, why, kong = isKong)
         }
+        shengFuZi = zi.toList()
         fun names(pred: (GeZi) -> Boolean) = zi.filter(pred).joinToString("、") { it.label }
         fun youLiNames() = zi.filter { it.shengFu && it.youLi }.joinToString("、") { "${it.label}（${it.why}）" }
         fun wuLiNames() = zi.filter { it.shengFu && !it.youLi }.joinToString("、") { "${it.label}（${it.why}）" }
