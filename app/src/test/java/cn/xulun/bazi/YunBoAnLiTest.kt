@@ -1564,7 +1564,7 @@ class YunBoAnLiTest {
         assertEquals("日柱丁酉属甲午旬——旬空辰巳", yZhou93.xunKongNote) // 「（辰巳空）」
         assertEquals("身弱", yZhou93.wangShuai) // 「此命身弱用印」
         assertEquals("身弱格（扶抑）", yZhou93.geJu)
-        assertTrue(yZhou93.geJuNotes[0], yZhou93.geJuNotes[0].contains("有力之生扶——月干甲（贴日干、坐下有根、无伤——有力）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一「年不与日直接作用」））")) // 「用印」
+        assertTrue(yZhou93.geJuNotes[0], yZhou93.geJuNotes[0].contains("有力之生扶——月干甲（贴日干、坐下有根、无伤——有力）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））")) // 「用印」
         assertEquals("日支酉金生月支子水·力小（异性相生力小）", yZhou93.zhiYong.first { it.pair == "月支子—日支酉" }.text) // 「子水泄酉金」
         // 「酉金偏财为父」「子水为酉金的伤官，伤官代表口才有关的职业……父为教师」——变通规律之取象，不判
         // 第十章四节·九例4 风尘女子 庚午 戊子 戊辰 乙卯（1990-12-29 卯时；女命；讲义未列大运）：「此命从弱格易判。年支午为忌，月令子水克之大吉，辰土制子水不吉，财发必是辰土
@@ -2752,7 +2752,7 @@ class YunBoAnLiTest {
         assertEquals("寅午合绊（生地半合·合化火）——日支寅减力、时支午增力〔第十章·二：相合为双方均受伤，日支寅旺受伤力轻、时支午弱受伤力重〕", yShuLi4.zhiYong.first { it.pair == "日支寅—时支午" }.text)
         // 「（身弱用印比）」——扶抑；月干癸（正印）虚浮无根（坐下未不比不生）而生日元——「化官生身」
         assertEquals("身弱格（扶抑）", yShuLi4.geJu)
-        assertTrue("${yShuLi4.geJuNotes}", yShuLi4.geJuNotes[0].contains("有力之生扶——日支寅（生扶、净受伤1次（犹可用））；无力之生扶：年支寅（不邻日支，不直接生身（第十章·一「年不与日直接作用」））、月干癸（虚浮无根（坐下未不比不生））"))
+        assertTrue("${yShuLi4.geJuNotes}", yShuLi4.geJuNotes[0].contains("有力之生扶——日支寅（生扶、净受伤1次（犹可用））；无力之生扶：年支寅（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））、月干癸（虚浮无根（坐下未不比不生））"))
         // 「局中关键组合月干癸水化官生身」——年干庚生月干癸、月干癸生日干甲；「癸水在局中弱又被未土克伤」——月支未克月干癸（同柱）；
         //   时干庚（杀）与日干甲相冲并克之
         assertEquals(listOf("庚生癸·力小（异性相生力小）"), yShuLi4.ganGuanXi[0].actions)
@@ -3201,7 +3201,7 @@ class YunBoAnLiTest {
         // 「甲木日元生于辰月弱」「甲木日元弱」「（身弱用印比）」
         assertEquals("身弱", yFengGd.wangShuai)
         assertEquals("身弱格（扶抑）", yFengGd.geJu)
-        assertTrue("${yFengGd.geJuNotes}", yFengGd.geJuNotes[0].contains("有力之生扶——月干壬（贴日干、坐下有根、无伤——有力）、时干癸（贴日干、坐下有根、无伤——有力）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一「年不与日直接作用」））"))
+        assertTrue("${yFengGd.geJuNotes}", yFengGd.geJuNotes[0].contains("有力之生扶——月干壬（贴日干、坐下有根、无伤——有力）、时干癸（贴日干、坐下有根、无伤——有力）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））"))
         // 「月干壬水及时干癸水……可生日干」；「年干辛金官星生壬水作用大吉」「时支酉金生癸水作用非凡」
         assertEquals(
             listOf(
@@ -3790,7 +3790,7 @@ class YunBoAnLiTest {
         // 「看似为从弱格，但局中寅、卯木旺化官有力」——年支卯、时支寅不受制而得生（有力之生扶）；官杀之化于印：年干癸化泄于年支卯、月支亥合年支卯而减力、时干壬化泄于时支寅
         assertTrue(
             "${ySong.geJuNotes}",
-            ySong.geJuNotes[0].endsWith("日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一「年不与日直接作用」））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+            ySong.geJuNotes[0].endsWith("日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
         )
         assertEquals(listOf(0, 0), ySong.zhiLiDu.filter { it.label == "年支卯" || it.label == "时支寅" }.map { it.zhi })
         assertEquals(listOf(2, 1), ySong.zhiLiDu.filter { it.label == "年支卯" || it.label == "时支寅" }.map { it.zeng })
@@ -4523,7 +4523,7 @@ class YunBoAnLiTest {
         )
         assertTrue(
             "${yYiHai.geJuNotes}",
-            yYiHai.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——时支卯（生扶、无伤）；无力之生扶：年干乙（不贴日干，不直接生身）、年支亥（不邻日支，不直接生身（第十章·一「年不与日直接作用」））、月干癸（虚浮无根（坐下未不比不生））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+            yYiHai.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——时支卯（生扶、无伤）；无力之生扶：年干乙（不贴日干，不直接生身）、年支亥（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））、月干癸（虚浮无根（坐下未不比不生））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
         )
         assertEquals(WangXiang.QIU, yYiHai.zhiLiDu.first { it.label == "时支卯" }.state)
         assertEquals(0, yYiHai.zhiLiDu.first { it.label == "时支卯" }.zhi) // 「无伤」
@@ -4781,7 +4781,7 @@ class YunBoAnLiTest {
         assertEquals("从弱格·从官杀、从财", yRenZi.geJu)
         assertTrue(
             "${yRenZi.geJuNotes}",
-            yRenZi.geJuNotes[0].endsWith("本局：日元弱而无有力之生扶——年干壬（不贴日干，不直接生身）、年支子（不邻日支，不直接生身（第十章·一「年不与日直接作用」））；克泄耗：从官杀（官杀）2字、从财（财）2字、从食伤（食伤）0字——从其旺者：从弱格·从官杀、从财。"),
+            yRenZi.geJuNotes[0].endsWith("本局：日元弱而无有力之生扶——年干壬（不贴日干，不直接生身）、年支子（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））；克泄耗：从官杀（官杀）2字、从财（财）2字、从食伤（食伤）0字——从其旺者：从弱格·从官杀、从财。"),
         )
         // 「日支未土偏财为父，未土为用被日元乙木克制」——偏财唯日支未一字，从弱格之所用；日干乙克日支未
         assertEquals("偏财", tenGodOfBranch(renZiGz3.dayPillar.stem, renZiGz3.dayPillar.branch).chinese)
