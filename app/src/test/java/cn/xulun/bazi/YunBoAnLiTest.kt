@@ -1130,7 +1130,9 @@ class YunBoAnLiTest {
             C("第八章例一（四节一例三 湖南毛某 同盘重出）", arrayOf("癸", "巳", "甲", "子", "丁", "酉", "甲", "辰"), M, 1893, 1893, "身弱用印比", "身弱", "辰巳"),
             C("第八章二例一 北京鹏某", arrayOf("甲", "寅", "己", "巳", "丙", "子", "庚", "寅"), F, 1974, 1974, "身旺用财官伤", "身旺", "申酉"),
             C("第八章二例二 医院田某", arrayOf("戊", "申", "癸", "亥", "甲", "午", "丁", "卯"), F, 1968, 1968, "身旺用财官伤", "身旺", "辰巳"),
-            C("第八章三例一 河北王某", arrayOf("戊", "申", "丁", "巳", "辛", "丑", "庚", "寅"), M, 1968, 1968, "从强格", "身旺", "辰巳"),
+            // 第八章三例一——第十一章一节·父母 四、命中有二母 例2「例2：坤、」同盘重出（2026-12-28 到）：据师题「坤」（文称「养母对她很好」）改锚女；
+            //   然前例所列大运「戊午 己未 庚申 辛酉 壬戌」为顺排、师断「辛酉大运，辛巳年」唯阳年男可锚——乾坤请师核；乾造读数见「云博案例锚点续二」
+            C("第八章三例一 河北王某", arrayOf("戊", "申", "丁", "巳", "辛", "丑", "庚", "寅"), F, 1968, 1968, "从强格", "身旺", "辰巳"),
             // 第十一章一节·父母 二、父母官灾 例1「乾、」＝此盘同盘重出（2026-12-28 到）——前未标乾坤、初锚误以坤论，据师题「乾」改锚男（阴年生男逆排——
             //   与讲义所列大运乙丑 甲子 癸亥 壬戌 辛酉合）；锚点见「云博案例锚点续二」
             C("第八章三例二", arrayOf("己", "未", "丙", "寅", "庚", "申", "癸", "未"), M, 1979, 1979, "从弱格", "身弱", "子丑"),
@@ -5018,6 +5020,78 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 四例1 宝田村李某] ${baoTian.birthDateTime} ${baoTian.fullBazi}｜云博：${yBaoTian.wangShuai}｜${yBaoTian.geJu}｜${yBaoTian.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 四例1 宝田村李某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 四、命中有二母 例2 坤 戊申 丁巳 辛丑 庚寅——**同盘重出**：第八章三例一 河北王某（第二次，2026-12-28 到；排盘 1968-05-31 寅时同前）。
+        //   **乾坤订正**：前例未标乾坤、初锚以男；今师题「例2：坤、」（文称「养母对她很好」）——改锚女。然前例所列大运「戊午 己未 庚申 辛酉 壬戌」为顺排、
+        //   师断「辛酉大运，辛巳年」——顺排者阳年男也（坤造逆排无辛酉运），乾坤请师核；乾造读数并录于下：
+        //   「月令巳火空亡，辛金日元生于申年旺，月令丁火官星被年干戊土化泄克身力微，时支寅木被庚金克制无力，辛金日元从强。
+        //   戊土为正印，丑土为偏印，此人有二母之相。丑土偏印坐下生身力大，从小送人在养母家长大，而且养母对她很好。丁火官星弱又被戊土印星化，此人为官。
+        //   时干庚金克寅木，姐妹富。丁火偏官贴身相克为忌，婚姻不顺。」
+        val heBeiK = chartOf(s("戊"), b("申"), s("丁"), b("巳"), s("辛"), b("丑"), s("庚"), b("寅"), fromYear = 1968, toYear = 1968)
+        val dyHeBeiK = DaYunCalculator.compute(heBeiK, Gender.FEMALE)
+        val yHeBeiK = YunBoCalculator.analyze(heBeiK, dyHeBeiK, Gender.FEMALE)
+        assertEquals("1968-05-31T03:00", heBeiK.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 8 年 5 个月 10 天起运", dyHeBeiK.qiYunText)
+        assertEquals(listOf("丙辰运", "乙卯运", "甲寅运", "癸丑运", "壬子运"), yHeBeiK.yuns.take(5).map { it.yunName }) // 坤造逆排——戊（阳年）生女；与前例所列大运不合
+        // 乾造读数并录——前例所列大运与「辛酉大运，辛巳年」唯此可锚
+        val dyHeBeiQ = DaYunCalculator.compute(heBeiK, Gender.MALE)
+        assertEquals("出生后 1 年 11 个月 12 天起运", dyHeBeiQ.qiYunText)
+        assertEquals(listOf("戊午", "己未", "庚申", "辛酉", "壬戌"), dyHeBeiQ.yuns.take(5).map { it.pillar.fullName }) // 顺排——与讲义前例所列大运合
+        val yHeBeiQ = YunBoCalculator.analyze(heBeiK, dyHeBeiQ, Gender.MALE)
+        val xinYouQ = yHeBeiQ.yuns.first { it.yunName.startsWith("辛酉") }
+        assertEquals("2000-2009", xinYouQ.yearRange)
+        assertTrue(
+            "${xinYouQ.liuNianZhiNotes}",
+            xinYouQ.liuNianZhiNotes.any { it.startsWith("2001辛巳：流年支巳与运支酉、命局日支丑成三合金局") }, // 「辛酉大运，辛巳年，巳火官星受制」
+        )
+        assertEquals(listOf("正印", "七杀", "劫财"), listOf("戊", "丁", "庚").map { tenGodOfStem(heBeiK.dayPillar.stem, s(it)).chinese }) // 「印 杀 日元 劫」
+        assertEquals("日柱辛丑属甲午旬——旬空辰巳（局中月支巳空亡）——月令巳空亡，以年支申为令", yHeBeiK.xunKongNote) // 「（辰巳空）」「月令巳火空亡」
+        // 「月令巳火空亡，辛金日元生于申年旺」——以年支申为令（比劫）：身旺 ✓
+        assertEquals("身旺", yHeBeiK.wangShuai)
+        assertEquals(
+            "第七章·二：月令帮扶日元——辛金以年支申为令（月令巳空亡），令为日主之比劫，决定了日干有50%的旺之可能；年支申在局中不受制——日干以旺论（第七章·二·4）：日主旺",
+            yHeBeiK.wangShuaiNote,
+        )
+        // 「月令丁火官星被年干戊土化泄克身力微」——丁为月干（讲义称「月令丁火」，疑当作「月干」）；丁之于辛为七杀（偏官——下文自作「丁火偏官」）
+        assertEquals(listOf("丁生戊·力小（异性相生力小）"), yHeBeiK.ganGuanXi[0].actions)
+        assertTrue("${yHeBeiK.ganHuaNotes}", yHeBeiK.ganHuaNotes.contains("月干丁生年干戊——丁火生戊土，月干丁火被年干戊土化泄"))
+        // 「时支寅木被庚金克制无力」
+        assertEquals(listOf("时干庚金克时支寅木·力大（同性）——天干作用地支，时支寅减力"), yHeBeiK.tongZhuNotes)
+        // 「辛金日元从强」「（从强格）」——**旺衰、格局皆合**（读数同前）
+        assertEquals("从强格·从比", yHeBeiK.geJu)
+        assertTrue(
+            yHeBeiK.geJuNotes[0],
+            yHeBeiK.geJuNotes[0].endsWith("本局：日元旺，生扶4字（年干戊、年支申、日支丑、时干庚），财官皆无力——月干丁、月支巳、时支寅——从强格·从比。"),
+        )
+        // 「丁火偏官贴身相克为忌」——月干丁贴日干、克身力大
+        assertEquals(listOf("丁克辛·力大（同性相克力大）"), yHeBeiK.ganGuanXi[1].actions)
+        // 「戊土为正印，丑土为偏印」；「丑土偏印坐下生身力大」——日支丑生同柱日干辛
+        assertEquals("正印", tenGodOfStem(heBeiK.dayPillar.stem, heBeiK.yearPillar.stem).chinese)
+        assertEquals("偏印", tenGodOfBranch(heBeiK.dayPillar.stem, heBeiK.dayPillar.branch).chinese)
+        assertTrue("${yHeBeiK.huaNotes}", yHeBeiK.huaNotes.contains("日支丑生日干辛——丑土生辛金，日支丑土被日干辛金化泄"))
+        // 六亲取法之注——「此人有二母之相」（feat eb692e7：正印、偏印并见即记二母之相——正印在年干不贴日干，师亦断二母；生身与否并列之）
+        assertEquals(
+            "父——偏财：局中无；无偏财，正财亦为父：时支寅（忌神；地支主内——内部环境；受制1次；季令处死之地）",
+            yHeBeiK.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：年干戊（用神；天干主外——外部环境；泄于坐下年支申、得月干丁之生；季令处休之地）；" +
+                "继母或干妈——偏印：日支丑（用神；地支主内——内部环境；受制1次；季令处休之地）" +
+                "——正印、偏印并见：二母之相（第十一章一节·四例1「局中有正偏二印均生身，有二母之象」、四例2「戊土为正印，丑土为偏印，此人有二母之相」）；" +
+                "生身与否（以格局之判为据）：年干戊不生身（不贴日干，不直接生身）、日支丑生身；所应何事——继母、干妈、养母——视命局组合而定，不判",
+            yHeBeiK.liuQinNotes[2],
+        )
+        // 「此人为官」「时干庚金克寅木，姐妹富」「婚姻不顺」——取象、吉凶与应事不判（兄弟、配偶之取法未授）
+        run {
+            val old = YongShenCalculator.analyze(heBeiK)
+            val strength = StrengthEngine.analyze(heBeiK)
+            val teShu = TeShuGeJuCalculator.analyze(heBeiK)
+            val jb = JinBiaoCalculator.analyze(heBeiK, null, Gender.FEMALE)
+            println("[云博第十一章一节·父母 四例2 坤（＝八章三例一 河北王某 同盘重出）] ${heBeiK.birthDateTime} ${heBeiK.fullBazi}｜云博：${yHeBeiK.wangShuai}｜${yHeBeiK.geJu}｜${yHeBeiK.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 四例2 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
