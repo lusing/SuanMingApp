@@ -1335,10 +1335,14 @@ class YunBoAnLiTest {
             // 第十一章一节·父母 六、丧父丧母 例4 坤 乙酉 甲申 甲午 己巳——「此命局为从弱格」：旺衰、格局皆合；
             //   讲义未附生辰，乙酉年申月之甲午日己巳时见于 1765-09-05、1825-08-22、2005-09-07，皆巳时，据「乙酉大运」「丁亥年」取 2005-09-07；坤造
             C("第十一章一节·父母 六例4 坤", arrayOf("乙", "酉", "甲", "申", "甲", "午", "己", "巳"), F, 2005, 2005, "从弱格", "身弱", "辰巳"),
+            // 第十一章一节·父母 六、丧父丧母 例5 乾 丙申 壬辰 戊午 壬戌——「戊土日元生于辰月弱」：旺衰合；格局不合——「时支戌土生于辰月弱难为戊土之根，戊土日元从弱」，
+            //   引擎以时支戌（无伤、得午戌合绊之增力）为有力之生扶，作身弱格（扶抑）；讲义未附生辰，丙申年辰月之戊午日壬戌时见于 1716-04-19、1956-04-21、2016-04-06，
+            //   据「丁酉大运」「壬午年」取 1956-04-21；大运顺排——丙（阳年）生男，乾造
+            C("第十一章一节·父母 六例5 乾", arrayOf("丙", "申", "壬", "辰", "戊", "午", "壬", "戌"), M, 1956, 1956, "从弱格", "身弱", "子丑"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百五十四盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百五十五盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 139, cases.size)
+        assertEquals("核对循环之盘数", 140, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -5484,6 +5488,89 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 六例4 坤] ${li4.birthDateTime} ${li4.fullBazi}｜云博：${yLi4.wangShuai}｜${yLi4.geJu}｜${yLi4.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 六例4 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 六、丧父丧母 例5 乾 丙申 壬辰 戊午 壬戌——**新盘**（讲义题「例5：乾、」——乾造；未附生辰——丙申年辰月之戊午日壬戌时见于
+        //   1716-04-19、1956-04-21、2016-04-06，皆戌时，据「丁酉大运」「壬午年」取 1956-04-21——乾造丁酉运 2001–2010 含壬午年 2002）：
+        //   「戊土日元生于辰月弱，坐下午火二次受伤无力生身，时支戌土生于辰月弱难为戊土之根，戊土日元从弱。
+        //   局中无正印，午火偏印为母。
+        //   丁酉大运，丁火印星合绊壬水不吉，申酉戌三合绊不吉，酉金合绊辰土为凶，戌土、辰土均受制。午火印星无制，此运克母。
+        //   壬午年，丁壬正合，午火忌神旺不受制，此年丧母。」
+        val li5 = chartOf(s("丙"), b("申"), s("壬"), b("辰"), s("戊"), b("午"), s("壬"), b("戌"), fromYear = 1956, toYear = 1956)
+        val dyLi5 = DaYunCalculator.compute(li5, Gender.MALE)
+        val yLi5 = YunBoCalculator.analyze(li5, dyLi5, Gender.MALE)
+        assertEquals("1956-04-21T19:00", li5.birthDateTime.toString()) // 戌时
+        assertEquals("出生后 4 年 8 个月 11 天起运", dyLi5.qiYunText)
+        assertEquals(listOf("癸巳运", "甲午运", "乙未运", "丙申运", "丁酉运"), yLi5.yuns.take(5).map { it.yunName }) // 顺排——丙（阳年）生男；与讲义所列合
+        assertEquals(listOf("偏印", "偏财", "偏财"), listOf("丙", "壬", "壬").map { tenGodOfStem(li5.dayPillar.stem, s(it)).chinese }) // 「枭 才 日元 才」
+        assertEquals("日柱戊午属甲寅旬——旬空子丑", yLi5.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yLi5.kongWangNotes)
+        // 「戊土日元生于辰月弱」——身弱 ✓；「坐下午火二次受伤无力生身」——日支午为月支辰所泄（晦）、与时支戌合绊，净受伤二次 ✓
+        assertEquals("身弱", yLi5.wangShuai)
+        assertTrue(
+            yLi5.geJuNotes[0],
+            yLi5.geJuNotes[0].contains("无力之生扶：年干丙（不贴日干，不直接生身）、日支午（生扶、净受伤2次（无力））"),
+        )
+        assertEquals(2, yLi5.zhiLiDu.first { it.label == "日支午" }.zhi)
+        assertEquals("月支辰泄日支午——辰丑土之中藏水，不克水、泄火（晦火），午火减力", yLi5.zhiYong.first { it.pair == "月支辰—日支午" }.text)
+        assertEquals("午戌合绊（墓地半合·合化火）——日支午减力、时支戌增力〔第十章·二：相合为双方均受伤，时支戌旺受伤力轻、日支午弱受伤力重〕", yLi5.zhiYong.first { it.pair == "日支午—时支戌" }.text)
+        // 「时支戌土生于辰月弱难为戊土之根，戊土日元从弱」「（从弱格）」——**格局不合**：引擎以时支戌（比肩，季令处旺之地、不受制、得午戌合绊之增力）
+        //   为有力之生扶，作身弱格（扶抑）；师曰戌「生于辰月弱」——何以致弱（辰戌相冲乎？隔位；湿土当令燥土弱乎），待师示
+        assertEquals(WangXiang.WANG, yLi5.zhiLiDu.first { it.label == "时支戌" }.state)
+        assertEquals(1, yLi5.zhiLiDu.first { it.label == "时支戌" }.zeng)
+        assertEquals("身弱格（扶抑）", yLi5.geJu)
+        assertTrue(
+            yLi5.geJuNotes[0],
+            yLi5.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——时支戌（生扶、无伤）；无力之生扶：年干丙（不贴日干，不直接生身）、日支午（生扶、净受伤2次（无力））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        // 「局中无正印，午火偏印为母」——称异：午之本气丁于戊土为正印，偏印为年干丙（局中有丙）；引擎以本气论
+        assertEquals("正印", tenGodOfBranch(li5.dayPillar.stem, li5.dayPillar.branch).chinese)
+        assertEquals("偏印", tenGodOfStem(li5.dayPillar.stem, li5.yearPillar.stem).chinese)
+        // **六亲取法之注**——父：偏财月干壬、时干壬（皆忌神）；母：正印日支午（用神；受制2次），偏印年干丙并见——注记「二母之相」（师未言二母，称异待问）
+        assertEquals(
+            "父——偏财为父：月干壬（忌神；天干主外——外部环境；克年干丙、为日干戊所克；季令处死之地）、" +
+                "时干壬（忌神；天干主外——外部环境；为坐下时支戌所克、为日干戊所克；季令处死之地）；继父——正财：局中无",
+            yLi5.liuQinNotes[1],
+        )
+        assertTrue(
+            yLi5.liuQinNotes[2],
+            yLi5.liuQinNotes[2].startsWith(
+                "母——正印为母：日支午（用神；地支主内——内部环境；受制2次；季令处休之地）；继母或干妈——偏印：年干丙（用神；天干主外——外部环境；克坐下年支申、为月干壬所克；季令处休之地）" +
+                    "——正印、偏印并见：二母之相（",
+            ),
+        )
+        // 「丁酉大运」——丁酉运 2001–2010：「丁火印星合绊壬水不吉」——运干丁合月干壬、时干壬
+        val dingYou6 = yLi5.yuns.single { it.yunName.startsWith("丁酉") }
+        assertEquals("2001-2010", dingYou6.yearRange) // 壬午年（2002）在其中
+        assertEquals("运干丁合命局月干壬、时干壬（丁壬合化木）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", dingYou6.heNote)
+        // 「申酉戌三合绊不吉」——运支酉与年支申、时支戌成西方金局（引擎作三会，讲义称「三合」——称异）；「酉金合绊辰土为凶」——辰酉合绊
+        assertEquals(
+            listOf(
+                "运支酉合命局月支辰（辰酉合绊·六合·合化金）——酉增力、辰减力",
+                "运支酉与命局年支申、时支戌成三会西方金局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论",
+            ),
+            dingYou6.yunZhiNotes,
+        )
+        // 「壬午年，丁壬正合」——2002 壬午：流年干壬合运干丁；「午火忌神旺不受制」——流年支午即日支午（来到流年上）、流年干壬即月干壬、时干壬
+        assertTrue(
+            "${dingYou6.liuNianDuiYunNotes}",
+            dingYou6.liuNianDuiYunNotes.contains("2002壬午：流年干壬合运干丁（丁壬合化木）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        assertTrue(
+            "${dingYou6.liuNianLaiYunNotes}",
+            dingYou6.liuNianLaiYunNotes.contains("2002壬午：命局之干支来到流年上——流年干壬即命局月干壬、时干壬、支午即命局日支午"),
+        )
+        assertTrue("${dingYou6.liuNianZhiShengKeNotes}", dingYou6.liuNianZhiShengKeNotes.contains("2002壬午：流年支午帮命局日支午（同属火）"))
+        // 「不吉」「为凶」「戌土、辰土均受制」「午火印星无制，此运克母」「午火忌神旺不受制，此年丧母」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(li5)
+            val strength = StrengthEngine.analyze(li5)
+            val teShu = TeShuGeJuCalculator.analyze(li5)
+            val jb = JinBiaoCalculator.analyze(li5, null, Gender.MALE)
+            println("[云博第十一章一节·父母 六例5 乾] ${li5.birthDateTime} ${li5.fullBazi}｜云博：${yLi5.wangShuai}｜${yLi5.geJu}｜${yLi5.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 六例5 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
