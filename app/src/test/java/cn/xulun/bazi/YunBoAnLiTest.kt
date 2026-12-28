@@ -1147,6 +1147,8 @@ class YunBoAnLiTest {
             C("第九章例一 上集镇陈某", arrayOf("丙", "戌", "庚", "子", "壬", "申", "壬", "寅"), M, 1946, 1946, "身旺用财官伤", "身旺", "戌亥"),
             C("第九章二例二 滴天髓", arrayOf("乙", "亥", "戊", "寅", "丙", "子", "甲", "午"), M, 1935, 1995, "从强格", "身旺", "申酉"),
             C("第十章一例一 高官林某（林彪）", arrayOf("丁", "未", "辛", "亥", "庚", "寅", "己", "卯"), M, 1907, 1907, "从弱格", "身弱", "午未"),
+            // 十章一例二（河北董某）——第十一章一节·父母 五、父母病伤 例2「例2：乾、」同盘重出（2026-12-28 到）：前未标乾坤、初锚以男，与师题「乾」合；
+            //   旺衰仍合（前例文曰「综合分析庚金日元旺」）；格局改计不合——今师曰「此命从弱格易判」（标两见皆作「从弱格」），引擎作身旺格（扶抑）
             C("第十章一例二 河北董某", arrayOf("甲", "辰", "己", "巳", "庚", "申", "丙", "戌"), M, 1964, 2024, "综合分析庚金日元旺", "身旺", "子丑"),
             C("第十章二例一 蔡成勋", arrayOf("壬", "申", "庚", "戌", "乙", "卯", "乙", "酉"), M, 1932, 1932, "从弱格", "身弱", "子丑"),
             C("第十章二例二 滴天髓", arrayOf("丙", "申", "庚", "寅", "庚", "申", "辛", "巳"), M, 1956, 1956, "身旺不从用财官", "身旺", "子丑"),
@@ -5145,6 +5147,58 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 五例1 乾（＝八章四例四 上集镇王某 同盘重出）] ${wangSz5.birthDateTime} ${wangSz5.fullBazi}｜云博：${yWangSz5.wangShuai}｜${yWangSz5.geJu}｜${yWangSz5.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 五例1 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 五、父母病伤 例2 乾 甲辰 己巳 庚申 丙戌——**同盘重出**：第十章一例二 河北董某（第二次，2026-12-28 到；排盘 1964-05-11 戌时同前；
+        //   前例未标乾坤、初锚以男，今师题「例2：乾、」合）：
+        //   「此命从弱格易判。局中甲木为父，甲弱又被己土合绊不吉，父左腿因病而残。」
+        val dongMou = chartOf(s("甲"), b("辰"), s("己"), b("巳"), s("庚"), b("申"), s("丙"), b("戌"), fromYear = 1964, toYear = 1964)
+        val dyDongMou = DaYunCalculator.compute(dongMou, Gender.MALE)
+        val yDongMou = YunBoCalculator.analyze(dongMou, dyDongMou, Gender.MALE)
+        assertEquals("1964-05-11T19:00", dongMou.birthDateTime.toString()) // 戌时
+        assertEquals("出生后 8 年 4 个月 26 天起运", dyDongMou.qiYunText)
+        assertEquals(listOf("庚午运", "辛未运", "壬申运", "癸酉运", "甲戌运"), yDongMou.yuns.take(5).map { it.yunName }) // 顺排——甲（阳年）生男
+        assertEquals(listOf("偏财", "正印", "七杀"), listOf("甲", "己", "丙").map { tenGodOfStem(dongMou.dayPillar.stem, s(it)).chinese }) // 「才 印 日元 杀」
+        assertEquals("日柱庚申属甲寅旬——旬空子丑", yDongMou.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yDongMou.kongWangNotes)
+        // 「此命从弱格」「（从弱格）」——**格局不合**（读数同前例）：引擎依「月令三次受伤——日元反旺」之基线作身旺、身旺格（扶抑）。讲义前后两断相反：前例（第十章一例二）
+        //   标「（从弱格）」而文曰「月令三次被制，局中只有时柱制身，综合分析庚金日元旺」；今标「（从弱格）」、文曰「此命从弱格易判」——从其标与今文计不合，待师示
+        assertEquals("身旺", yDongMou.wangShuai) // 前例文曰「综合分析庚金日元旺」
+        assertTrue(
+            yDongMou.wangShuaiNote,
+            yDongMou.wangShuaiNote.endsWith(
+                "不足以制身——日元反旺（第八章五例「月令辰土……三次受制已无力，丙火日元反旺必从」、第十章例2「月令三次被制……综合分析庚金日元旺」）：日主旺",
+            ),
+        )
+        assertEquals(2, yDongMou.zhiLiDu.first { it.label == "月支巳" }.zhi) // 年支辰泄（晦）、巳申合绊
+        assertEquals(1, yDongMou.zhiLiDu.first { it.label == "月支巳" }.xie) // 生同柱月干己——泄伤
+        assertEquals("身旺格（扶抑）", yDongMou.geJu)
+        // 「局中甲木为父」——偏财唯年干甲一字；「甲弱」——季令处休之地；「被己土合绊」——年干甲与月干己甲己相合为互绊
+        assertEquals("偏财", tenGodOfStem(dongMou.dayPillar.stem, dongMou.yearPillar.stem).chinese)
+        assertEquals("甲己相合·合化土（一六之合）——命局相邻二干不以化论，相合为互绊", yDongMou.ganGuanXi[0].actions[0])
+        // **六亲取法之注**——父：偏财年干甲（用神；与月干己相合互绊）；母：正印月干己、偏印年支辰、时支戌（皆忌神——引擎作身旺格）——并见，记二母之相
+        assertEquals(
+            "父——偏财为父：年干甲（用神；天干主外——外部环境；克坐下年支辰、与月干己相合（互绊）、克月干己；季令处休之地）；继父——正财：局中无",
+            yDongMou.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：月干己（忌神；天干主外——外部环境；得坐下月支巳之生、与年干甲相合（互绊）、为年干甲所克、泄于日干庚；季令处相之地）；" +
+                "继母或干妈——偏印：年支辰（忌神；地支主内——内部环境；受制1次；季令处相之地）、时支戌（忌神；地支主内——内部环境；得生1次；季令处相之地）" +
+                "——正印、偏印并见：二母之相（第十一章一节·四例1「局中有正偏二印均生身，有二母之象」、四例2「戊土为正印，丑土为偏印，此人有二母之相」）；" +
+                "生身与否（以格局之判为据）：月干己不生身（受伤（为坐支或邻干所克合冲））、年支辰不生身（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））、" +
+                "时支戌不生身（不帮扶（另列））；所应何事——继母、干妈、养母——视命局组合而定，不判",
+            yDongMou.liuQinNotes[2],
+        )
+        // 「甲弱又被己土合绊不吉，父左腿因病而残」——用神弱而受制（合绊）与总说「为用……逢制凶」同向；左腿、因病之取象与吉凶应事，不判
+        run {
+            val old = YongShenCalculator.analyze(dongMou)
+            val strength = StrengthEngine.analyze(dongMou)
+            val teShu = TeShuGeJuCalculator.analyze(dongMou)
+            val jb = JinBiaoCalculator.analyze(dongMou, null, Gender.MALE)
+            println("[云博第十一章一节·父母 五例2 乾（＝十章一例二 河北董某 同盘重出）] ${dongMou.birthDateTime} ${dongMou.fullBazi}｜云博：${yDongMou.wangShuai}｜${yDongMou.geJu}｜${yDongMou.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 五例2 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
