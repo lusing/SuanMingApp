@@ -1325,10 +1325,13 @@ class YunBoAnLiTest {
             //   辛金日元从强」：旺衰、格局皆合；讲义未附生辰，丁卯年申月之辛丑日庚寅时见于 1747-08-18、1927-09-04、1987-08-20，皆寅时，据「从小送人在养母家长大」取 1987；
             //   未标乾坤、未列大运——暂锚男
             C("第十一章一节·父母 四例1 宝田村李某", arrayOf("丁", "卯", "戊", "申", "辛", "丑", "庚", "寅"), M, 1987, 1987, "从强格", "身旺", "辰巳"),
+            // 第十一章一节·父母 六、丧父丧母 例2 医院王某 辛亥 庚寅 丁卯 辛亥——「综合平衡，丁火日元为偏旺不从旺」「（身旺用财官伤）」：旺衰、格局皆合；
+            //   讲义未附生辰，辛亥年寅月之丁卯日辛亥时见于 1731-02-09、1911-02-26、1971-02-11，据「医院王某」「雨水前」取 1971-02-11 亥时；大运顺排、文称「此女」——坤造
+            C("第十一章一节·父母 六例2 医院王某", arrayOf("辛", "亥", "庚", "寅", "丁", "卯", "辛", "亥"), F, 1971, 1971, "身旺用财官伤", "身旺", "戌亥"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百五十一盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百五十二盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 136, cases.size)
+        assertEquals("核对循环之盘数", 137, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -5267,6 +5270,91 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 六例1 上集镇牟某（＝十章四节一例1 绥凌牟某 同盘重出）] ${mouLiu.birthDateTime} ${mouLiu.fullBazi}｜云博：${yMouLiu.wangShuai}｜${yMouLiu.geJu}｜${yMouLiu.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 六例1·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 六、丧父丧母 例2 医院王某 辛亥 庚寅 丁卯 辛亥——**新盘**（讲义未标乾坤、未附生辰——大运「辛卯 壬辰 癸巳 甲午 乙未」顺排，辛（阴年）顺排为女，
+        //   文称「此女」——坤造；辛亥年寅月之丁卯日辛亥时见于 1731-02-09、1911-02-26、1971-02-11，皆亥时，据「医院王某」与「雨水前寅木弱」取 1971-02-11——
+        //   是年雨水 2 月 19 日，生于其前；1911-02-26 已过雨水）：
+        //   「雨水前寅木弱，丁火日元坐下卯木相生不弱。庚金、辛金财星虽无根但寅卯木也不旺。综合平衡，丁火日元为偏旺不从旺。
+        //   局中寅木正印为母亲，辛金偏财为父亲，庚金正财为继父。
+        //   庚金正财克正印寅木为用，偏财辛金却不克寅木正印。母有二婚之象。而且继父对母亲很好。
+        //   辛卯大运，癸亥年。辛金偏财被癸水化泄，流年亥水填实又化泄辛金偏财，偏财辛金被化之力尽失，此年父去世。
+        //   壬辰大运，乙亥年。壬水化泄庚金，乙木合绊庚金，庚金被化无力克制寅木，寅木正印无制此年丧母。
+        //   实际此女早丧父，母亲改嫁。」
+        val yiWang = chartOf(s("辛"), b("亥"), s("庚"), b("寅"), s("丁"), b("卯"), s("辛"), b("亥"), fromYear = 1971, toYear = 1971)
+        val dyYiWang = DaYunCalculator.compute(yiWang, Gender.FEMALE)
+        val yYiWang = YunBoCalculator.analyze(yiWang, dyYiWang, Gender.FEMALE)
+        assertEquals("1971-02-11T21:00", yiWang.birthDateTime.toString()) // 亥时
+        assertEquals("出生后 7 年 6 个月 23 天起运", dyYiWang.qiYunText)
+        assertEquals(listOf("辛卯运", "壬辰运", "癸巳运", "甲午运", "乙未运"), yYiWang.yuns.take(5).map { it.yunName }) // 顺排——辛（阴年）生女；与讲义所列合
+        assertEquals(listOf("偏财", "正财", "偏财"), listOf("辛", "庚", "辛").map { tenGodOfStem(yiWang.dayPillar.stem, s(it)).chinese }) // 「才 财 日元 才」
+        assertEquals("日柱丁卯属甲子旬——旬空戌亥（局中时支亥空亡）", yYiWang.xunKongNote) // 「（戌亥空）」
+        // 「丁火日元为偏旺不从旺」「（身旺用财官伤）」——**旺衰、格局皆合**：身旺·身旺格（扶抑）
+        assertEquals("身旺", yYiWang.wangShuai)
+        assertEquals("身旺格（扶抑）", yYiWang.geJu)
+        assertTrue(
+            yYiWang.geJuNotes[0],
+            yYiWang.geJuNotes[0].endsWith("本局：日元旺而克泄耗犹有力——年干辛、年支亥、月干庚、时干辛；生扶2字，未至重重；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。"),
+        )
+        // 「丁火日元坐下卯木相生不弱」——日支卯生同柱日干丁；「雨水前寅木弱」——节令先后（立春后、雨水前）之旺衰，引擎未立此法，待师示
+        assertTrue("${yYiWang.huaNotes}", yYiWang.huaNotes.contains("日支卯生日干丁——卯木生丁火，日支卯木被日干丁火化泄"))
+        // 「庚金正财克正印寅木为用，偏财辛金却不克寅木正印」——月干庚克同柱月支寅；年干辛、时干辛与月支寅异柱，不相作用
+        assertEquals(listOf("月干庚金克月支寅木·力大（同性）——天干作用地支，月支寅减力"), yYiWang.tongZhuNotes)
+        assertEquals("正印", tenGodOfBranch(yiWang.dayPillar.stem, yiWang.monthPillar.branch).chinese) // 「寅木正印为母亲」
+        // **六亲取法之注**——父：偏财年干辛、时干辛（皆用神）；继父：正财月干庚（用神；克坐下月支寅）；母：正印月支寅（忌神）、偏印日支卯并见——注记「二母之相」
+        //   （师于此例未言二母，而言「母有二婚之象」——称异待问）
+        assertEquals(
+            "父——偏财为父：年干辛（用神；天干主外——外部环境；泄于坐下年支亥；季令处囚之地）、时干辛（用神；天干主外——外部环境；泄于坐下时支亥、为日干丁所克；季令处囚之地）；" +
+                "继父——正财：月干庚（用神；天干主外——外部环境；克坐下月支寅、为日干丁所克；季令处囚之地）",
+            yYiWang.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：月支寅（忌神；地支主内——内部环境；受制1次、得生1次；季令处旺之地）；" +
+                "继母或干妈——偏印：日支卯（忌神；地支主内——内部环境；不受制、不得生；季令处旺之地）" +
+                "——正印、偏印并见：二母之相（第十一章一节·四例1「局中有正偏二印均生身，有二母之象」、四例2「戊土为正印，丑土为偏印，此人有二母之相」）；" +
+                "生身与否（以格局之判为据）：月支寅生身、日支卯生身；所应何事——继母、干妈、养母——视命局组合而定，不判",
+            yYiWang.liuQinNotes[2],
+        )
+        // 「辛卯大运，癸亥年」——辛卯运 1978–1987，1983 癸亥：「辛金偏财被癸水化泄」——流年干癸泄年干辛、时干辛；
+        //   「流年亥水填实」——流年支亥即空亡之时支亥；「又化泄辛金偏财」——辛坐亥，辛金被坐下亥水化泄
+        val xinMao6 = yYiWang.yuns.single { it.yunName.startsWith("辛卯") }
+        assertEquals("1978-1987", xinMao6.yearRange)
+        assertTrue(
+            "${xinMao6.tianShiNotes}",
+            xinMao6.tianShiNotes.contains("1983癸亥：流年支亥即命局时支亥——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"),
+        )
+        assertTrue(
+            "${xinMao6.liuNianGanNotes}",
+            xinMao6.liuNianGanNotes.containsAll(
+                listOf("1983癸亥：流年干癸泄年干辛（年干辛生流年干癸）·力大（同性相生力大）", "1983癸亥：流年干癸泄时干辛（时干辛生流年干癸）·力大（同性相生力大）"),
+            ),
+        )
+        assertTrue(
+            "${yYiWang.huaNotes}",
+            yYiWang.huaNotes.containsAll(listOf("年干辛坐年支亥——辛金生亥水，辛金被坐下亥水化泄", "时干辛坐时支亥——辛金生亥水，辛金被坐下亥水化泄")),
+        )
+        // 「壬辰大运，乙亥年」——壬辰运 1988–1997，1995 乙亥：「壬水化泄庚金」——运干壬泄月干庚；「乙木合绊庚金」——流年干乙合月干庚；流年支亥填实
+        val renChen6 = yYiWang.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1988-1997", renChen6.yearRange)
+        assertTrue("${renChen6.yunGanNotes}", renChen6.yunGanNotes.contains("运干壬泄月干庚（月干庚生运干壬）·力大（同性相生力大）"))
+        assertTrue(
+            "${renChen6.liuNianNotes}",
+            renChen6.liuNianNotes.contains("1995乙亥：流年干乙合命局月干庚（乙庚合化金）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        assertTrue(
+            "${renChen6.tianShiNotes}",
+            renChen6.tianShiNotes.contains("1995乙亥：流年支亥即命局时支亥——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"),
+        )
+        // 「此年父去世」「此年丧母」「母有二婚之象」「继父对母亲很好」「实际此女早丧父，母亲改嫁」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(yiWang)
+            val strength = StrengthEngine.analyze(yiWang)
+            val teShu = TeShuGeJuCalculator.analyze(yiWang)
+            val jb = JinBiaoCalculator.analyze(yiWang, null, Gender.FEMALE)
+            println("[云博第十一章一节·父母 六例2 医院王某] ${yiWang.birthDateTime} ${yiWang.fullBazi}｜云博：${yYiWang.wangShuai}｜${yYiWang.geJu}｜${yYiWang.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 六例2 医院王某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
