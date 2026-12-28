@@ -1134,6 +1134,7 @@ class YunBoAnLiTest {
             // 第十一章一节·父母 二、父母官灾 例1「乾、」＝此盘同盘重出（2026-12-28 到）——前未标乾坤、初锚误以坤论，据师题「乾」改锚男（阴年生男逆排——
             //   与讲义所列大运乙丑 甲子 癸亥 壬戌 辛酉合）；锚点见「云博案例锚点续二」
             C("第八章三例二", arrayOf("己", "未", "丙", "寅", "庚", "申", "癸", "未"), M, 1979, 1979, "从弱格", "身弱", "子丑"),
+            // 八章四例一（＝第九章二例1、十章三节一例 同盘）——「时支寅木印星生于午月弱又被庚金克制，而且不生日元丙火」：格局原不合，2026-12-28 据三例2 之基线转合（从弱格·从食伤（从儿））
             C("第八章四例一 上集镇张某", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 2003, 2003, "从弱格", "身弱", "子丑"),
             C("第八章四例二 上集镇章某", arrayOf("甲", "辰", "癸", "酉", "戊", "辰", "壬", "子"), M, 1964, 1964, "从弱格", "身弱", "戌亥"),
             C("第八章四例三 古代刘中堂", arrayOf("甲", "子", "丙", "寅", "己", "丑", "甲", "子"), M, 1504, 1804, "身弱（化官生身）", "身弱", "午未"),
@@ -1160,6 +1161,7 @@ class YunBoAnLiTest {
             C("第十章二节五例一 绥凌孙某", arrayOf("戊", "戌", "甲", "寅", "庚", "申", "丙", "子"), M, 1958, 1958, "身弱用印比", "身弱", "子丑"),
             C("第十章二节六例一 湖北召某", arrayOf("丙", "申", "庚", "寅", "壬", "戌", "丙", "午"), M, 1956, 1956, "从弱格", "身弱", "子丑"),
             C("第十章二节六例二 王庆提供", arrayOf("辛", "亥", "丁", "酉", "丙", "午", "乙", "未"), M, 1971, 1971, "从强格", "身旺", "寅卯"),
+            // 二节六例三——「时支丑土受伤又不生辛金」：格局原不合（时支丑一次受伤犹计可用），2026-12-28 据「日主无根者，时支之印衰于季令而不得生者不生日元」转合（从弱格·从官杀）
             C("第十章二节六例三 易友所送", arrayOf("丙", "午", "丁", "酉", "辛", "未", "己", "丑"), M, 1966, 1966, "从弱格", "身弱", "戌亥"),
             C("第十章二节七例一 绥凌粮库张某", arrayOf("辛", "卯", "戊", "戌", "己", "丑", "丙", "寅"), M, 1951, 1951, "从强格", "身旺", "午未"),
             C("第十章二节七例三 上集镇某儿童张某", arrayOf("癸", "未", "丁", "巳", "丙", "午", "戊", "戌"), M, 2003, 2003, "从强用伤食", "身旺", "寅卯"),
@@ -1309,10 +1311,15 @@ class YunBoAnLiTest {
             //   （弱不逢生）己土日元从弱」：身弱合；格局不合——时干丙（正印）贴日干、坐寅有根、无伤，引擎计为有力之生扶，作身弱格（扶抑）；讲义此盘近世无之
             //   （1700～2100 年唯 1753-07-05、2053-06-22 二见），锚于 1753-07-05 寅时；未标乾坤、未列大运——暂锚男
             C("第十一章一节·父母 三例1 绥凌田某", arrayOf("癸", "酉", "戊", "午", "己", "丑", "丙", "寅"), M, 1753, 1753, "从弱格", "身弱", "午未"),
+            // 第十一章一节·父母 三、父母离婚 例2 兰西县王某 庚申 庚辰 己酉 庚午——「时支午火不生日元己土，己土日元从弱」「此命为从儿格」：
+            //   旺衰、格局皆合——新基线「日主无根者，时支之印衰于季令而不得生者不生日元」据此盘而落（同日九章二例1、二节六例三由不合转合）；
+            //   讲义未附生辰，庚申年辰月之己酉日庚午时见于 1860-05-05、1920-04-21、1980-04-06，据「文化不高初中未毕业」取 1980；
+            //   未标乾坤、未列大运——暂锚男
+            C("第十一章一节·父母 三例2 兰西县王某", arrayOf("庚", "申", "庚", "辰", "己", "酉", "庚", "午"), M, 1980, 1980, "从弱格（从儿格）", "身弱", "寅卯"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百四十九盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百五十盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 134, cases.size)
+        assertEquals("核对循环之盘数", 135, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -4885,6 +4892,65 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 三例1 绥凌田某] ${tianMou.birthDateTime} ${tianMou.fullBazi}｜云博：${yTianMou.wangShuai}｜${yTianMou.geJu}｜${yTianMou.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 三例1 绥凌田某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 三、父母离婚 例2 兰西县王某 庚申 庚辰 己酉 庚午——**新盘**（讲义未附生辰——庚申年辰月之己酉日庚午时见于 1860-05-05、1920-04-21、1980-04-06，
+        //   皆午时，据「文化不高初中未毕业」取 1980；未标乾坤、未列大运——暂锚男；四柱自洽——己日午时为庚午）：
+        //   「时支午火不生日元己土，己土日元从弱。
+        //   此命为从儿格。时支午火正印克酉金、庚金为局中之大忌。
+        //   局中无财星克午火正印，正印为忌，财不克印父母离婚。印星为忌文化不高初中未毕业。」
+        val lanXi = chartOf(s("庚"), b("申"), s("庚"), b("辰"), s("己"), b("酉"), s("庚"), b("午"), fromYear = 1980, toYear = 1980)
+        val dyLanXi = DaYunCalculator.compute(lanXi, Gender.MALE)
+        val yLanXi = YunBoCalculator.analyze(lanXi, dyLanXi, Gender.MALE)
+        assertEquals("1980-04-06T11:00", lanXi.birthDateTime.toString()) // 午时
+        assertEquals("出生后 9 年 8 个月 29 天起运", dyLanXi.qiYunText)
+        assertEquals(listOf("辛巳运", "壬午运", "癸未运", "甲申运", "乙酉运"), yLanXi.yuns.take(5).map { it.yunName }) // 顺排——庚（阳年）生男（讲义未列大运）
+        assertEquals(listOf("伤官", "伤官", "伤官"), listOf("庚", "庚", "庚").map { tenGodOfStem(lanXi.dayPillar.stem, s(it)).chinese }) // 「伤 伤 日元 伤」
+        assertEquals("日柱己酉属甲辰旬——旬空寅卯", yLanXi.xunKongNote) // 「（寅卯空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yLanXi.kongWangNotes)
+        // 「己土日元从弱」——月令辰不帮扶戊己土（第六章·4）、日支酉为食神——日元无根：身弱 ✓
+        assertEquals("身弱", yLanXi.wangShuai)
+        assertTrue(
+            yLanXi.wangShuaiNote,
+            yLanXi.wangShuaiNote.startsWith("第七章·一：月令为命局干支旺衰之主宰——己土生辰月，令为日主之比劫——辰丑土不帮扶戊己土，不以比劫论（第六章·4），本以弱论；") &&
+                yLanXi.wangShuaiNote.endsWith("日主既无坐下强根、亦无令生印星之助——仍以弱论：日主弱"),
+        )
+        // 「时支午火不生日元己土……己土日元从弱」「（从弱格）」「此命为从儿格」——**旺衰、格局皆合**（新基线「日主无根者，时支之印衰于季令而不得生者不生日元」
+        //   据此盘而落——落地前：时支午（生扶、无伤）为有力之生扶，作身弱格（扶抑））：己土坐酉无根，时支午（偏印）生于辰月休、不得生、不受制
+        assertEquals("从弱格·从食伤（从儿）", yLanXi.geJu)
+        assertTrue(
+            yLanXi.geJuNotes[0],
+            yLanXi.geJuNotes[0].endsWith(
+                "本局：日元弱而无有力之生扶——时支午（印星在时支、衰于季令（休之地）而不得生——不生日元（第十一章一节三例2「时支午火不生日元己土」））；" +
+                    "克泄耗：从官杀（官杀）0字、从财（财）0字、从食伤（食伤）5字——从其旺者：从弱格·从食伤（从儿）。",
+            ),
+        )
+        assertEquals(WangXiang.XIU, yLanXi.zhiLiDu.first { it.label == "时支午" }.state) // 午·辰月休
+        assertEquals(0, yLanXi.zhiLiDu.first { it.label == "时支午" }.zeng) // 不得生
+        assertEquals(0, yLanXi.zhiLiDu.first { it.label == "时支午" }.zhi) // 不受制——非以伤论
+        assertEquals("偏印", tenGodOfBranch(lanXi.dayPillar.stem, lanXi.hourPillar.branch).chinese) // 「时支午火正印」——午之本气丁为偏印，正印丙局中无（称异，同一例1「午火偏财为父」）
+        // 「时支午火正印克酉金、庚金为局中之大忌」——时支午克日支酉（食神）、克时干庚（伤官）；日干己生月干庚、时干庚——满局伤食
+        assertEquals("时支午火克日支酉金·力小（异性相克力小）", yLanXi.zhiYong.first { it.pair == "时支午—日支酉" }.text)
+        assertEquals(listOf("时支午火克时干庚金·力大（同性）——地支作用天干，时干庚减力"), yLanXi.tongZhuNotes)
+        assertEquals(listOf("己生庚·力小（异性相生力小）"), yLanXi.ganGuanXi[1].actions)
+        assertEquals(listOf("己生庚·力小（异性相生力小）"), yLanXi.ganGuanXi[2].actions)
+        assertEquals("月支辰土生年支申金·力大（同性相生力大）", yLanXi.zhiYong.first { it.pair == "年支申—月支辰" }.text)
+        // 「局中无财星克午火正印」——局中无水（财）
+        assertEquals(0, yLanXi.wuXing.items.first { it.element == Element.WATER }.count)
+        assertTrue("${yLanXi.queShiNotes}", yLanXi.queShiNotes.any { it.startsWith("局中无财（水）：无水克火（印枭：时支午）") })
+        // 六亲取法之注——父：偏财、正财局中无；母：正印局中无，偏印时支午亦为母（一节总说「无正印偏印亦为母」）——从弱格，印为忌（「正印为忌」合）
+        assertEquals("父——偏财、正财：局中无（父星不现）", yLanXi.liuQinNotes[1])
+        assertEquals("母——正印：局中无；无正印，偏印亦为母：时支午（忌神；地支主内——内部环境；不受制、不得生；季令处休之地）", yLanXi.liuQinNotes[2])
+        // 「正印为忌，财不克印父母离婚」「印星为忌文化不高初中未毕业」——吉凶、应事，不判
+        run {
+            val old = YongShenCalculator.analyze(lanXi)
+            val strength = StrengthEngine.analyze(lanXi)
+            val teShu = TeShuGeJuCalculator.analyze(lanXi)
+            val jb = JinBiaoCalculator.analyze(lanXi, null, Gender.MALE)
+            println("[云博第十一章一节·父母 三例2 兰西县王某] ${lanXi.birthDateTime} ${lanXi.fullBazi}｜云博：${yLanXi.wangShuai}｜${yLanXi.geJu}｜${yLanXi.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 三例2 兰西县王某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
