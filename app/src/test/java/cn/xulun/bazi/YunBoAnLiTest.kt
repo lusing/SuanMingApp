@@ -5202,5 +5202,73 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章一节·父母 六、丧父丧母 例1 上集镇牟某 丁亥 庚戌 壬申 甲戌——**同盘重出**：第十章四节·一（一）空亡填实法则 例1 绥凌牟某（第二次，2026-12-29 到；
+        //   地名前后不一——绥凌、上集镇；讲义四柱自相矛盾〔壬日戌时为庚戌，甲戌时属甲日、己日〕——直接构造四柱、占位生辰 1947-10-20 戌时同前；
+        //   未标乾坤——大运逆排，丁（阴年）生男，与前锚合）：
+        //   「月令戌土、时支戌土皆空亡。壬水日元生于亥年旺，年干丁火弱，但时干甲木旺泄身为用壬水日元旺不从。
+        //   甲辰大运，遇流年壬午，午火合绊戌土，辰冲戌，亥旺克丁此年丧父。午火偏财启了坏作用父为凶。」
+        val mouLiu = BaziResult(
+            Pillar(s("丁"), b("亥")), Pillar(s("庚"), b("戌")), Pillar(s("壬"), b("申")), Pillar(s("甲"), b("戌")),
+            LocalDateTime.of(1947, 10, 20, 20, 0),
+        )
+        val dyMouLiu = DaYunCalculator.compute(mouLiu, Gender.MALE)
+        val yMouLiu = YunBoCalculator.analyze(mouLiu, dyMouLiu, Gender.MALE)
+        assertEquals("出生后 3 年 9 个月 12 天起运", dyMouLiu.qiYunText)
+        assertEquals(listOf("己酉运", "戊申运", "丁未运", "丙午运", "乙巳运", "甲辰运"), yMouLiu.yuns.take(6).map { it.yunName }) // 逆排——丁（阴年）生男；与讲义所列合
+        assertEquals(listOf("正财", "偏印", "食神"), listOf("丁", "庚", "甲").map { tenGodOfStem(mouLiu.dayPillar.stem, s(it)).chinese }) // 「财 枭 日元 食」
+        assertEquals("日柱壬申属甲子旬——旬空戌亥（局中月支戌、时支戌空亡）——月令戌空亡，以年支亥为令", yMouLiu.xunKongNote) // 「（戌亥空）」「月令戌土、时支戌土皆空亡」
+        assertEquals("身旺", yMouLiu.wangShuai) // 「壬水日元生于亥年旺」
+        // 「时干甲木旺泄身为用壬水日元旺不从」「（身旺格）」——**格局不合（讲义前后两断相反）**：前例（第十章四节·一例1）曰「壬水日元从强格……时干甲木生于亥年亦旺
+        //   泄身有力，从强用伤食」，引擎作从强格·从比（时干甲坐戌无根，虚浮不以力论）——与前例合；今曰「旺不从」、标「（身旺格）」——从今文计不合。
+        //   师两言时干甲「旺」（生于亥年）——干之有力可否由得令而定，待师示
+        assertEquals("从强格·从比", yMouLiu.geJu)
+        // 「年干丁火弱」——季令处死之地；「亥旺克丁」——年支亥克同柱年干丁
+        assertTrue("${yMouLiu.tongZhuNotes}", yMouLiu.tongZhuNotes.any { it.startsWith("年支亥水克年干丁火") })
+        // **六亲取法之注**——局中无偏财，正财亦为父：年干丁（忌神；为坐下年支亥所克）；无正印，偏印亦为母：月干庚、日支申
+        assertEquals(
+            "父——偏财：局中无；无偏财，正财亦为父：年干丁（忌神；天干主外——外部环境；为坐下年支亥所克、克月干庚；季令处死之地）",
+            yMouLiu.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印：局中无；无正印，偏印亦为母：月干庚（用神；天干主外——外部环境；得坐下月支戌之生、为年干丁所克、泄于日干壬；季令处休之地）、" +
+                "日支申（用神；地支主内——内部环境；不受制、不得生；季令处休之地）",
+            yMouLiu.liuQinNotes[2],
+        )
+        // 「甲辰大运，遇流年壬午」——甲辰运 2001–2010，2002 壬午
+        val mouJiaChen6 = yMouLiu.yuns.single { it.yunName.startsWith("甲辰") }
+        assertEquals("2001-2010", mouJiaChen6.yearRange)
+        // 「午火合绊戌土」——流年支午合空亡之月支戌、时支戌（填实）；「辰冲戌」——运支辰冲月支戌、时支戌
+        assertTrue(
+            "${mouJiaChen6.tianShiNotes}",
+            mouJiaChen6.tianShiNotes.contains("2002壬午：流年支午合命局月支戌、命局时支戌（午戌合绊（墓地半合））——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"),
+        )
+        assertTrue(
+            "${mouJiaChen6.yunZhiNotes}",
+            mouJiaChen6.yunZhiNotes.contains("运支辰冲命局月支戌（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        assertTrue(
+            "${mouJiaChen6.liuNianZhiNotes}",
+            mouJiaChen6.liuNianZhiNotes.contains("2002壬午：流年支午合命局月支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"),
+        )
+        // 「亥旺克丁」——年支亥克年干丁（局中）；是年流年干壬合年干丁、克年干丁；流年干壬即日干壬（来到流年上）
+        assertTrue(
+            "${mouJiaChen6.liuNianNotes}",
+            mouJiaChen6.liuNianNotes.contains("2002壬午：流年干壬合命局年干丁（丁壬合化木）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        assertTrue("${mouJiaChen6.liuNianGanNotes}", mouJiaChen6.liuNianGanNotes.contains("2002壬午：流年干壬克年干丁·力小（异性相克力小）"))
+        // 「午火偏财启了坏作用父为凶」——午之本气丁于壬水为正财，偏财丙局中亦无（称异——同一例1「午火偏财为父」而午为正财；父星之取，待问）
+        assertEquals("正财", tenGodOfBranch(mouLiu.dayPillar.stem, b("午")).chinese)
+        // 「此年丧父」「午火偏财启了坏作用父为凶」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(mouLiu)
+            val strength = StrengthEngine.analyze(mouLiu)
+            val teShu = TeShuGeJuCalculator.analyze(mouLiu)
+            val jb = JinBiaoCalculator.analyze(mouLiu, null, Gender.MALE)
+            println("[云博第十一章一节·父母 六例1 上集镇牟某（＝十章四节一例1 绥凌牟某 同盘重出）] ${mouLiu.birthDateTime} ${mouLiu.fullBazi}｜云博：${yMouLiu.wangShuai}｜${yMouLiu.geJu}｜${yMouLiu.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 六例1·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
