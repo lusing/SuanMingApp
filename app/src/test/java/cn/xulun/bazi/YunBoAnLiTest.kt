@@ -1316,10 +1316,14 @@ class YunBoAnLiTest {
             //   讲义未附生辰，庚申年辰月之己酉日庚午时见于 1860-05-05、1920-04-21、1980-04-06，据「文化不高初中未毕业」取 1980；
             //   未标乾坤、未列大运——暂锚男
             C("第十一章一节·父母 三例2 兰西县王某", arrayOf("庚", "申", "庚", "辰", "己", "酉", "庚", "午"), M, 1980, 1980, "从弱格（从儿格）", "身弱", "寅卯"),
+            // 第十一章一节·父母 四、命中有二母 例1 宝田村李某 丁卯 戊申 辛丑 庚寅——「辛金日元生于申月旺，年干丁火生月干戊土而不克身，时支寅木弱又被庚金克，
+            //   辛金日元从强」：旺衰、格局皆合；讲义未附生辰，丁卯年申月之辛丑日庚寅时见于 1747-08-18、1927-09-04、1987-08-20，皆寅时，据「从小送人在养母家长大」取 1987；
+            //   未标乾坤、未列大运——暂锚男
+            C("第十一章一节·父母 四例1 宝田村李某", arrayOf("丁", "卯", "戊", "申", "辛", "丑", "庚", "寅"), M, 1987, 1987, "从强格", "身旺", "辰巳"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百五十盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百五十一盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 135, cases.size)
+        assertEquals("核对循环之盘数", 136, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -4951,6 +4955,69 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 三例2 兰西县王某] ${lanXi.birthDateTime} ${lanXi.fullBazi}｜云博：${yLanXi.wangShuai}｜${yLanXi.geJu}｜${yLanXi.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 三例2 兰西县王某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 四、命中有二母 例1 宝田村李某 丁卯 戊申 辛丑 庚寅——**新盘**（讲义未附生辰——丁卯年申月之辛丑日庚寅时见于 1747-08-18、1927-09-04、1987-08-20，
+        //   皆寅时，据「从小送人在养母家长大」取 1987；未标乾坤、未列大运——暂锚男；四柱自洽——辛日寅时为庚寅）：
+        //   「辛金日元生于申月旺，年干丁火生月干戊土而不克身，时支寅木弱又被庚金克，辛金日元从强。
+        //   局中有正偏二印均生身，有二母之象。实际此人从小送人在养母家长大。丑土偏印坐下生身，养母对他很好。」
+        val baoTian = chartOf(s("丁"), b("卯"), s("戊"), b("申"), s("辛"), b("丑"), s("庚"), b("寅"), fromYear = 1987, toYear = 1987)
+        val dyBaoTian = DaYunCalculator.compute(baoTian, Gender.MALE)
+        val yBaoTian = YunBoCalculator.analyze(baoTian, dyBaoTian, Gender.MALE)
+        assertEquals("1987-08-20T03:00", baoTian.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 3 年 10 个月 28 天起运", dyBaoTian.qiYunText)
+        assertEquals(listOf("丁未运", "丙午运", "乙巳运", "甲辰运", "癸卯运"), yBaoTian.yuns.take(5).map { it.yunName }) // 逆排——丁（阴年）生男（讲义未列大运；女命则顺排己酉、庚戌……）
+        assertEquals(listOf("七杀", "正印", "劫财"), listOf("丁", "戊", "庚").map { tenGodOfStem(baoTian.dayPillar.stem, s(it)).chinese }) // 「杀 印 日元 劫」
+        assertEquals("日柱辛丑属甲午旬——旬空辰巳", yBaoTian.xunKongNote) // 「（辰巳空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yBaoTian.kongWangNotes)
+        // 「辛金日元生于申月旺」——月令申帮扶、不受制：身旺 ✓
+        assertEquals("身旺", yBaoTian.wangShuai)
+        assertEquals(
+            "第七章·二：月令帮扶日元——辛金生申月，令为日主之比劫，决定了日干有50%的旺之可能；月支申在局中不受制——日干以旺论（第七章·二·4）：日主旺",
+            yBaoTian.wangShuaiNote,
+        )
+        // 「年干丁火生月干戊土而不克身」——年干丁为月干戊所化泄；干关系唯相邻三条，年干丁与日干辛之间无条
+        assertEquals(listOf("丁生戊·力小（异性相生力小）"), yBaoTian.ganGuanXi[0].actions)
+        assertTrue("${yBaoTian.ganHuaNotes}", yBaoTian.ganHuaNotes.contains("年干丁生月干戊——丁火生戊土，年干丁火被月干戊土化泄"))
+        assertEquals(listOf("年干—月干", "月干—日干", "日干—时干"), yBaoTian.ganGuanXi.map { it.label })
+        // 「时支寅木弱又被庚金克」——时干庚克时支寅；时支寅季令处死之地
+        assertEquals(listOf("时干庚金克时支寅木·力大（同性）——天干作用地支，时支寅减力"), yBaoTian.tongZhuNotes)
+        assertEquals(WangXiang.SI, yBaoTian.zhiLiDu.first { it.label == "时支寅" }.state)
+        assertEquals(1, yBaoTian.zhiLiDu.first { it.label == "时支寅" }.zhi)
+        assertEquals("月支申金克年支卯木·力小（异性相克力小）", yBaoTian.zhiYong.first { it.pair == "月支申—年支卯" }.text) // 年支卯为月支申所克——师未言
+        // 「辛金日元从强」「（从强格）」——**旺衰、格局皆合**：生扶四字，财官皆无力
+        assertEquals("从强格·从比", yBaoTian.geJu)
+        assertTrue(
+            yBaoTian.geJuNotes[0],
+            yBaoTian.geJuNotes[0].endsWith("本局：日元旺，生扶4字（月干戊、月支申、日支丑、时干庚），财官皆无力——年干丁、年支卯、时支寅——从强格·从比。"),
+        )
+        assertEquals("印枭·比劫（扶持日元）：月干戊（正印）、月支申（劫财）、日支丑（偏印）、时干庚（劫财）", yBaoTian.yongShenNotes[2])
+        // 「局中有正偏二印均生身」——正印月干戊、偏印日支丑；「丑土偏印坐下生身」——日支丑生同柱日干辛
+        assertEquals("正印", tenGodOfStem(baoTian.dayPillar.stem, baoTian.monthPillar.stem).chinese)
+        assertEquals("偏印", tenGodOfBranch(baoTian.dayPillar.stem, baoTian.dayPillar.branch).chinese)
+        assertTrue("${yBaoTian.huaNotes}", yBaoTian.huaNotes.contains("日支丑生日干辛——丑土生辛金，日支丑土被日干辛金化泄"))
+        // 六亲取法之注——「有二母之象」（feat 6ea6340：正印、偏印并见者记其生身与否，皆生身者记其合讲义之式；所应何事不判）
+        assertEquals(
+            "父——偏财为父：年支卯（忌神；地支主内——内部环境；受制1次；季令处死之地）；继父——正财：时支寅（忌神；地支主内——内部环境；受制1次；季令处死之地）",
+            yBaoTian.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：月干戊（用神；天干主外——外部环境；泄于坐下月支申、得年干丁之生、泄于日干辛；季令处休之地）；" +
+                "继母或干妈——偏印：日支丑（用神；地支主内——内部环境；受制1次；季令处休之地）" +
+                "——正印、偏印并见且皆生身：合讲义「有正偏二印均生身，有二母之象」之式（第十一章一节·四例1）；本局月干戊生身、日支丑生身；" +
+                "所应何事——继母、干妈、养母——视命局组合而定，不判",
+            yBaoTian.liuQinNotes[2],
+        )
+        // 「实际此人从小送人在养母家长大」「丑土偏印坐下生身，养母对他很好」——所应何事与吉凶，不判
+        run {
+            val old = YongShenCalculator.analyze(baoTian)
+            val strength = StrengthEngine.analyze(baoTian)
+            val teShu = TeShuGeJuCalculator.analyze(baoTian)
+            val jb = JinBiaoCalculator.analyze(baoTian, null, Gender.MALE)
+            println("[云博第十一章一节·父母 四例1 宝田村李某] ${baoTian.birthDateTime} ${baoTian.fullBazi}｜云博：${yBaoTian.wangShuai}｜${yBaoTian.geJu}｜${yBaoTian.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 四例1 宝田村李某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
