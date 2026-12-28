@@ -1332,10 +1332,13 @@ class YunBoAnLiTest {
             //   讲义未附生辰，己酉年丑月之丙申日辛卯时见于 1730-01-14、1910-01-31、1970-01-16，皆卯时，据「绥凌郑某」与「己卯大运，遇己巳流年」取 1970-01-16；
             //   大运顺排——己（阴年）生女，坤造
             C("第十一章一节·父母 六例3 绥凌郑某", arrayOf("己", "酉", "丁", "丑", "丙", "申", "辛", "卯"), F, 1969, 1970, "从弱格", "身弱", "辰巳"),
+            // 第十一章一节·父母 六、丧父丧母 例4 坤 乙酉 甲申 甲午 己巳——「此命局为从弱格」：旺衰、格局皆合；
+            //   讲义未附生辰，乙酉年申月之甲午日己巳时见于 1765-09-05、1825-08-22、2005-09-07，皆巳时，据「乙酉大运」「丁亥年」取 2005-09-07；坤造
+            C("第十一章一节·父母 六例4 坤", arrayOf("乙", "酉", "甲", "申", "甲", "午", "己", "巳"), F, 2005, 2005, "从弱格", "身弱", "辰巳"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百五十三盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百五十四盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 138, cases.size)
+        assertEquals("核对循环之盘数", 139, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -5425,6 +5428,62 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 六例3 绥凌郑某] ${zhengMou.birthDateTime} ${zhengMou.fullBazi}｜云博：${yZhengMou.wangShuai}｜${yZhengMou.geJu}｜${yZhengMou.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 六例3 绥凌郑某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 六、丧父丧母 例4 坤 乙酉 甲申 甲午 己巳——**新盘**（讲义题「例4：坤：」——坤造；未附生辰——乙酉年申月之甲午日己巳时见于
+        //   1765-09-05、1825-08-22、2005-09-07，皆巳时，据「乙酉大运」「丁亥年」取 2005-09-07——坤造乙酉运 2005–2014 含丁亥年 2007）：
+        //   「此命局为从弱格。
+        //   局中己土为父。乙酉大运，酉金合巳火不吉。丁亥年，亥水冲巳火大凶，己土无生被合此年父车祸身亡。」
+        val li4 = chartOf(s("乙"), b("酉"), s("甲"), b("申"), s("甲"), b("午"), s("己"), b("巳"), fromYear = 2005, toYear = 2005)
+        val dyLi4 = DaYunCalculator.compute(li4, Gender.FEMALE)
+        val yLi4 = YunBoCalculator.analyze(li4, dyLi4, Gender.FEMALE)
+        assertEquals("2005-09-07T09:00", li4.birthDateTime.toString()) // 巳时
+        assertEquals("出生后 0 年 1 个月 30 天起运", dyLi4.qiYunText)
+        assertEquals(listOf("乙酉运", "丙戌运", "丁亥运", "戊子运", "己丑运"), yLi4.yuns.take(5).map { it.yunName }) // 顺排——乙（阴年）生女
+        assertEquals(listOf("劫财", "比肩", "正财"), listOf("乙", "甲", "己").map { tenGodOfStem(li4.dayPillar.stem, s(it)).chinese }) // 「劫 比 日元 财」
+        assertEquals("日柱甲午属甲午旬——旬空辰巳（局中时支巳空亡）", yLi4.xunKongNote) // 「（辰巳空）」
+        // 「此命局为从弱格」「（从弱格）」——**旺衰、格局皆合**：身弱·从弱格·从官杀（年干乙不贴日干、月干甲虚浮无根——生扶皆无力；时支巳空亡不计其字）
+        assertEquals("身弱", yLi4.wangShuai)
+        assertEquals("从弱格·从官杀", yLi4.geJu)
+        assertTrue(
+            yLi4.geJuNotes[0],
+            yLi4.geJuNotes[0].endsWith(
+                "本局：日元弱而无有力之生扶——年干乙（不贴日干，不直接生身）、月干甲（虚浮无根（坐下申不比不生））；" +
+                    "克泄耗：从官杀（官杀）2字、从财（财）1字、从食伤（食伤）1字——从其旺者：从弱格·从官杀。",
+            ),
+        )
+        // 「局中己土为父」——局中无偏财，正财亦为父：时干己（得坐下时支巳之生、与日干甲相合互绊）
+        assertEquals("正财", tenGodOfStem(li4.dayPillar.stem, li4.hourPillar.stem).chinese)
+        assertEquals(
+            "父——偏财：局中无；无偏财，正财亦为父：时干己（用神；天干主外——外部环境；得坐下时支巳之生、与日干甲相合（互绊）、为日干甲所克；季令处休之地）",
+            yLi4.liuQinNotes[1],
+        )
+        assertEquals("母——正印、偏印：局中无（母星不现）", yLi4.liuQinNotes[2])
+        assertEquals("时支巳生时干己——巳火生己土，时支巳火被时干己土化泄", yLi4.huaNotes.last()) // 「己土无生」之「生」——坐下巳火
+        assertEquals("甲己相合·合化土（一六之合）——命局相邻二干不以化论，相合为互绊", yLi4.ganGuanXi[2].actions[0]) // 「被合」——日干甲合时干己
+        // 「乙酉大运，酉金合巳火不吉」——乙酉运 2005–2014：运支酉合空亡之时支巳
+        val yiYou6 = yLi4.yuns.single { it.yunName.startsWith("乙酉") }
+        assertEquals("2005-2014", yiYou6.yearRange) // 丁亥年（2007）在其中
+        assertEquals(listOf("运支酉合命局时支巳（巳酉合绊·生地半合·合化金）——两方均减力"), yiYou6.yunZhiNotes)
+        // 「丁亥年，亥水冲巳火大凶」——2007 丁亥：流年支亥冲时支巳（空亡填实）
+        assertTrue(
+            "${yiYou6.liuNianZhiNotes}",
+            yiYou6.liuNianZhiNotes.contains("2007丁亥：流年支亥冲命局时支巳（巳亥相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        assertTrue(
+            "${yiYou6.tianShiNotes}",
+            yiYou6.tianShiNotes.contains("2007丁亥：流年支亥冲命局时支巳（巳亥相冲）——空亡填实：此后与正常的作用关系论（空亡填实法则5；用神被制凶、忌神被制吉——吉凶不判）"),
+        )
+        // 「不吉」「大凶」「己土无生被合此年父车祸身亡」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(li4)
+            val strength = StrengthEngine.analyze(li4)
+            val teShu = TeShuGeJuCalculator.analyze(li4)
+            val jb = JinBiaoCalculator.analyze(li4, null, Gender.FEMALE)
+            println("[云博第十一章一节·父母 六例4 坤] ${li4.birthDateTime} ${li4.fullBazi}｜云博：${yLi4.wangShuai}｜${yLi4.geJu}｜${yLi4.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 六例4 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
