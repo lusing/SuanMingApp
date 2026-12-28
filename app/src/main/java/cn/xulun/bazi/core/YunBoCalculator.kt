@@ -2248,12 +2248,14 @@ object YunBoCalculator {
         for (j in listOf(i - 1, i + 1).filter { it in bazi.stems.indices }) {
             val o = bazi.stems[j]
             val on = PillarStemLabels[j] + o.chinese
+            // 五合之对（甲己、乙庚、丙辛、丁壬、戊癸）必兼相克或相生——相合互绊别列、不为其所掩
+            // （原置于 when 之末而不可达：第十一章一节·五例2 乾 甲辰 己巳 庚申 丙戌「局中甲木为父，甲弱又被己土合绊不吉」）
+            if (WU_HE[s]?.first == o) facts += "与${on}相合（互绊）"
             when {
                 o.element.controls == s.element -> facts += "为${on}所克"
                 o.element.generates == s.element -> facts += "得${on}之生"
                 s.element.generates == o.element -> facts += "泄于${on}"
                 s.element.controls == o.element -> facts += "克${on}"
-                WU_HE[s]?.first == o -> facts += "与${on}相合（互绊）"
             }
         }
         return facts
