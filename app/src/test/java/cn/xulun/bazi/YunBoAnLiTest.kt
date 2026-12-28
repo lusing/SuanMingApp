@@ -1168,6 +1168,7 @@ class YunBoAnLiTest {
             C("第十章二节六例二 王庆提供", arrayOf("辛", "亥", "丁", "酉", "丙", "午", "乙", "未"), M, 1971, 1971, "从强格", "身旺", "寅卯"),
             // 二节六例三——「时支丑土受伤又不生辛金」：格局原不合（时支丑一次受伤犹计可用），2026-12-28 据「日主无根者，时支之印衰于季令而不得生者不生日元」转合（从弱格·从官杀）
             C("第十章二节六例三 易友所送", arrayOf("丙", "午", "丁", "酉", "辛", "未", "己", "丑"), M, 1966, 1966, "从弱格", "身弱", "戌亥"),
+            // 第十一章一节·父母 六、丧父丧母 例7「上集镇张某」＝此盘同盘重出（第二次，2026-12-29 到）——讲义列大运「丁酉 丙申 乙未 甲午 癸巳 壬辰」逆排，与此锚（男）合；新锚见「云博案例锚点续二」
             C("第十章二节七例一 绥凌粮库张某", arrayOf("辛", "卯", "戊", "戌", "己", "丑", "丙", "寅"), M, 1951, 1951, "从强格", "身旺", "午未"),
             C("第十章二节七例三 上集镇某儿童张某", arrayOf("癸", "未", "丁", "巳", "丙", "午", "戊", "戌"), M, 2003, 2003, "从强用伤食", "身旺", "寅卯"),
             C("第十章二节八例一 名模林某", arrayOf("甲", "寅", "乙", "亥", "甲", "戌", "丁", "卯"), F, 1974, 1974, "从强用伤食", "身旺", "申酉"),
@@ -5645,6 +5646,81 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 六例6 五马村李某] ${li6.birthDateTime} ${li6.fullBazi}｜云博：${yLi6.wangShuai}｜${yLi6.geJu}｜${yLi6.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 六例6 五马村李某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 六、丧父丧母 例7 上集镇张某 辛卯 戊戌 己丑 丙寅＝第十章二节七例一 绥凌粮库张某 **同盘重出（第二次，2026-12-29 到）**——
+        //   地名前后不一（绥凌粮库、上集镇）；讲义未标乾坤、未附生辰——辛卯年戌月之己丑日丙寅时见于 1711-10-14、1891-10-30、1951-10-16，皆寅时，
+        //   同前锚取 1951-10-16 寅时（壬辰年 1952 尚未行运）；今列大运「丁酉 丙申 乙未 甲午 癸巳 壬辰」逆排，辛（阴年）逆排为男——与前锚合；
+        //   乾造壬辰运 2004–2013 含丁亥年 2007（坤造顺排无壬辰运）。**旺衰、格局皆合**（同盘重出，不另计；引擎无改、注文无改）：
+        //   「日支丑土二次受制无力，年支卯木与时支寅木又不克身，己土日元只能从强。
+        //   时干丙火正印为母亲，坐下逢寅木生吉。
+        //   壬辰大运，辰土三会绊寅卯木，寅木被制不吉。壬水冲丙火，此运丧母。遇流年丁亥，亥合寅，此年丧母。」
+        val zhang7 = chartOf(s("辛"), b("卯"), s("戊"), b("戌"), s("己"), b("丑"), s("丙"), b("寅"), fromYear = 1951, toYear = 1951)
+        val dyZhang7 = DaYunCalculator.compute(zhang7, Gender.MALE)
+        val yZhang7 = YunBoCalculator.analyze(zhang7, dyZhang7, Gender.MALE)
+        assertEquals("1951-10-16T03:00", zhang7.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 2 年 2 个月 22 天起运", dyZhang7.qiYunText)
+        assertEquals(listOf("丁酉运", "丙申运", "乙未运", "甲午运", "癸巳运", "壬辰运"), yZhang7.yuns.take(6).map { it.yunName }) // 逆排——辛（阴年）生男；与讲义所列合
+        assertEquals(listOf("食神", "劫财", "正印"), listOf("辛", "戊", "丙").map { tenGodOfStem(zhang7.dayPillar.stem, s(it)).chinese }) // 「食 劫 日元 印」
+        assertEquals(
+            listOf("偏印", "正印", "七杀", "正官", "偏财", "正财"),
+            listOf("丁", "丙", "乙", "甲", "癸", "壬").map { tenGodOfStem(zhang7.dayPillar.stem, s(it)).chinese },
+        ) // 大运「枭 印 杀 官 才 财」——运干之十神
+        assertEquals("日柱己丑属甲申旬——旬空午未", yZhang7.xunKongNote) // 「（午未空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yZhang7.kongWangNotes)
+        // 「（从强格）」「己土日元只能从强」——身旺·从强格·从比✓
+        assertEquals("身旺", yZhang7.wangShuai)
+        assertEquals("从强格·从比", yZhang7.geJu)
+        // 「日支丑土二次受制无力」——丑戌互刑、时支寅木克之：二次受制（辰丑之于戊己土不帮扶，本不以生扶论）
+        assertEquals(2, yZhang7.zhiLiDu.first { it.label == "日支丑" }.zhi)
+        // 「年支卯木……不克身」——卯戌合绊（相合之季令弱者受伤力重）、年干辛金克之：二次受制；年支不邻日支，不直接克身
+        assertEquals(2, yZhang7.zhiLiDu.first { it.label == "年支卯" }.zhi)
+        // 「时支寅木……不克身」——生同柱时干丙（前例之文「通过时干丙火通关来生日元己土」）而泄、季令处囚
+        assertEquals(0, yZhang7.zhiLiDu.first { it.label == "时支寅" }.zhi)
+        assertEquals(1, yZhang7.zhiLiDu.first { it.label == "时支寅" }.xie)
+        assertTrue("${yZhang7.huaNotes}", yZhang7.huaNotes.contains("时支寅生时干丙——寅木生丙火，时支寅木被时干丙火化泄"))
+        // 「时干丙火正印为母亲，坐下逢寅木生吉」——正印为母✓；「得坐下时支寅之生」✓（用神逢生——与通则「为用逢生或旺相吉」同向；吉凶不判）
+        assertEquals("正印", tenGodOfStem(zhang7.dayPillar.stem, zhang7.hourPillar.stem).chinese)
+        assertEquals("父——偏财、正财：局中无（父星不现）", yZhang7.liuQinNotes[1])
+        assertEquals(
+            "母——正印为母：时干丙（用神；天干主外——外部环境；得坐下时支寅之生、泄于日干己；季令处休之地）；继母或干妈——偏印：局中无",
+            yZhang7.liuQinNotes[2],
+        )
+        // 「壬辰大运」——2004–2013
+        val renChen7 = yZhang7.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("2004-2013", renChen7.yearRange)
+        // 「辰土三会绊寅卯木」——运支辰与年支卯、时支寅成三会东方木局（师此曰「三会」，与引擎之名合；前例〔壬辰年〕曰「辰土冲戌土合绊寅卯木」——冲戌之条引擎亦列）
+        assertTrue(
+            "${renChen7.yunZhiNotes}",
+            renChen7.yunZhiNotes.contains("运支辰与命局年支卯、时支寅成三会东方木局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论"),
+        )
+        assertTrue(
+            "${renChen7.yunZhiNotes}",
+            renChen7.yunZhiNotes.contains("运支辰冲命局月支戌（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        // 「壬水冲丙火」——运干壬冲命局时干丙（冲、克并陈）；孰弱——引擎以字数（入运干壬则水一、火一）比季令（水死、火休）谓壬减力大，
+        //   师以此冲断母星之伤：冲之孰伤重（第十章四节·（十一）5 乾隆例）之又一证，待师示
+        assertEquals("运干壬冲命局时干丙：丙壬相冲——相冲双方均减力，旺者减力小，弱者减力大（壬之水力弱，减力大）", renChen7.chongNote)
+        assertTrue("${renChen7.yunGanNotes}", renChen7.yunGanNotes.contains("运干壬克时干丙·力大（同性相克力大）"))
+        // 「遇流年丁亥，亥合寅」——2007 丁亥在壬辰运；流年支亥合命局时支寅；是年流年干丁合运干壬（师未言，引擎并记）
+        assertTrue(
+            "${renChen7.liuNianZhiNotes}",
+            renChen7.liuNianZhiNotes.contains("2007丁亥：流年支亥合命局时支寅（寅亥合绊·六合·合化木）——寅增力、亥减力"),
+        )
+        assertTrue(
+            "${renChen7.liuNianDuiYunNotes}",
+            renChen7.liuNianDuiYunNotes.contains("2007丁亥：流年干丁合运干壬（丁壬合化木）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        // 「寅木被制不吉」「此运丧母」「此年丧母」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(zhang7)
+            val strength = StrengthEngine.analyze(zhang7)
+            val teShu = TeShuGeJuCalculator.analyze(zhang7)
+            val jb = JinBiaoCalculator.analyze(zhang7, null, Gender.MALE)
+            println("[云博第十一章一节·父母 六例7 上集镇张某（同盘重出）] ${zhang7.birthDateTime} ${zhang7.fullBazi}｜云博：${yZhang7.wangShuai}｜${yZhang7.geJu}｜${yZhang7.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 六例7 上集镇张某（同盘重出）·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
