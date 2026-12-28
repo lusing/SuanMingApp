@@ -1,5 +1,6 @@
 package cn.xulun.bazi
 
+import cn.xulun.bazi.core.BaziCalculator
 import cn.xulun.bazi.core.DaYunCalculator
 import cn.xulun.bazi.core.GeJuCalculator
 import cn.xulun.bazi.core.JinBiaoCalculator
@@ -1344,15 +1345,20 @@ class YunBoAnLiTest {
             //   旺衰、格局皆合；讲义未附生辰，丁亥年卯月之癸巳日庚申时见于 1707-03-13、1887-03-29、1947-03-15，据「五马村李某」与「戊戌大运，癸酉年」取 1947-03-15；
             //   大运逆排——丁（阴年）生男，乾造
             C("第十一章一节·父母 六例6 五马村李某", arrayOf("丁", "亥", "癸", "卯", "癸", "巳", "庚", "申"), M, 1947, 1947, "身弱用印比", "身弱", "午未"),
+            // 第十一章二节·兄弟姐妹 一、兄弟姐妹有能力为官 例1 绥凌邓某 癸卯 乙丑 甲申 甲子——「甲木日元生于丑月弱，时干甲木有坐下子水生身可帮助日元，甲木日元弱取印比为用」：
+            //   旺衰、格局皆合；讲义未附生辰——癸卯年丑月之甲申日甲子时近世唯 1964-02-05 立春前之子时（零时至一时；日柱甲申而立春在子时之后——chartOf 自 2026-12-29
+            //   起于交节当日亦逐时复查），古历另见 1724-02-03、1784-01-19（皆零时），2024-01-21 零时；未标乾坤、未列大运——「比肩为兄弟」「劫财……姐妹」
+            //   （比肩为同性），暂锚乾造
+            C("第十一章二节·兄弟姐妹 一例1 绥凌邓某", arrayOf("癸", "卯", "乙", "丑", "甲", "申", "甲", "子"), M, 1963, 1964, "身弱用印比", "身弱", "午未"),
         )
         // 核对循环之盘数——新盘入列，此数与存档之数须一并改。
-        //   存档旺衰核对所称「一百五十六盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（139——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
+        //   存档旺衰核对所称「一百五十七盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 140——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
         //   第八章四例一 上集镇张某＝第十章三节一例 重出八章四例一）＋循环外十七（YunBoCalculatorTest「旺弱核对」二表之不在本表者十三、绥凌牟某〔直接构造〕、
         //   并补锚旺衰之三盘〔第二章例二 丙子 辛丑 丙申 戊子、三节五例 岳飞、三节十例一——断言在彼〕）。旧以「此数（行数）＋循环外十五」计：
         //   循环外实为十四、行数含同盘两行，而三盘旧唯锚格局未锚旺衰——数虽同而由来不可复核（2026-12-29 以脚本逐源枚举方觉，build/yunbo_cross6.py）
-        assertEquals("核对循环之盘数", 141, cases.size)
-        assertEquals("核对循环去重之盘数", 139, cases.map { it.p.joinToString("") }.distinct().size)
-        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十七", 156, cases.map { it.p.joinToString("") }.distinct().size + 17)
+        assertEquals("核对循环之盘数", 142, cases.size)
+        assertEquals("核对循环去重之盘数", 140, cases.map { it.p.joinToString("") }.distinct().size)
+        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十七", 157, cases.map { it.p.joinToString("") }.distinct().size + 17)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -5726,6 +5732,66 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 六例7 上集镇张某（同盘重出）] ${zhang7.birthDateTime} ${zhang7.fullBazi}｜云博：${yZhang7.wangShuai}｜${yZhang7.geJu}｜${yZhang7.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 六例7 上集镇张某（同盘重出）·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章二节·兄弟姐妹 一、兄弟姐妹有能力为官 例1 绥凌邓某 癸卯 乙丑 甲申 甲子——**新盘**（2026-12-29 到；讲义未标乾坤、未列大运、未附生辰——
+        //   癸卯年丑月之甲申日甲子时：近世唯 1964-02-05 立春前之子时〔日柱甲申、立春在子时之后——零时至一时为癸卯 乙丑 甲申 甲子，正午已是甲辰 丙寅〕，
+        //   古历另见 1724-02-03、1784-01-19 零时，2024-01-21 零时；据「绥凌邓某」取 1964；「时干甲木比肩为兄弟」「月干乙木劫财……姐妹」——比肩为同性，暂锚乾造）：
+        //   「甲木日元生于丑月弱，时干甲木有坐下子水生身可帮助日元，甲木日元弱取印比为用。时干甲木比肩为兄弟，坐下逢生，兄弟有能力为官。
+        //   也可以看成申金官星生子水印星，印星又生甲木比肩，所以兄弟为官。
+        //   月干乙木劫财逢年干癸水生，姐妹、朋友均有能力。比劫贴近帮日克，朋友兄弟关系好，得兄弟朋友之助。
+        //   实际此人有一个哥哥一个弟弟和一个妹妹均有能力为官，而且此人朋友很多人缘非常好，常得兄弟，朋友之力。」
+        val deng = chartOf(s("癸"), b("卯"), s("乙"), b("丑"), s("甲"), b("申"), s("甲"), b("子"), fromYear = 1963, toYear = 1964)
+        assertEquals("1964-02-05T00:00", deng.birthDateTime.toString()) // 立春前之子时
+        assertEquals("甲辰 丙寅 甲申 庚午", BaziCalculator.calculate(LocalDateTime.of(1964, 2, 5, 12, 0)).fullBazi) // 同日正午已过立春
+        val dyDeng = DaYunCalculator.compute(deng, Gender.MALE)
+        val yDeng = YunBoCalculator.analyze(deng, dyDeng, Gender.MALE)
+        assertEquals("出生后 9 年 9 个月 13 天起运", dyDeng.qiYunText)
+        assertEquals(listOf("甲子运", "癸亥运", "壬戌运", "辛酉运"), yDeng.yuns.take(4).map { it.yunName }) // 逆排——癸（阴年）生男
+        assertEquals(listOf("甲子运1973-1982", "癸亥运1983-1992", "壬戌运1993-2002", "辛酉运2003-2012"), yDeng.yuns.take(4).map { it.yunName + it.yearRange })
+        assertEquals(listOf("正印", "劫财", "比肩"), listOf("癸", "乙", "甲").map { tenGodOfStem(deng.dayPillar.stem, s(it)).chinese }) // 「印 劫 日元 比」
+        assertEquals("日柱甲申属甲申旬——旬空午未", yDeng.xunKongNote) // 「（午未空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yDeng.kongWangNotes)
+        // 「甲木日元生于丑月弱」「甲木日元弱取印比为用」「（身弱用印比）」——**旺衰、格局皆合**：身弱·身弱格（扶抑）
+        assertEquals("身弱", yDeng.wangShuai)
+        assertEquals("身弱格（扶抑）", yDeng.geJu)
+        assertTrue(yDeng.geJuNotes[0], yDeng.geJuNotes[0].contains("有力之生扶——时干甲（贴日干、坐下有根、无伤——有力）、时支子（生扶、无伤）"))
+        // 「时干甲木有坐下子水生身可帮助日元」——时支子生同柱时干甲；时干甲与日干甲比和
+        assertTrue("${yDeng.huaNotes}", yDeng.huaNotes.contains("时支子生时干甲——子水生甲木，时支子水被时干甲木化泄"))
+        assertEquals(listOf("甲甲比和（同属木，无生克合）"), yDeng.ganGuanXi[2].actions)
+        // 「也可以看成申金官星生子水印星，印星又生甲木比肩」（以比肩甲为其「日主」之变通取象，不判）——引擎：日支申与时支子申子合绊（生地半合）——申减力、子增力；时支子生时干甲
+        assertEquals("申子合绊（生地半合·合化水）——日支申减力、时支子增力〔第十章·二：相合为双方均受伤，日支申旺受伤力轻、时支子弱受伤力重〕", yDeng.zhiYong.first { it.pair == "日支申—时支子" }.text)
+        // 「月干乙木劫财逢年干癸水生」✓；「比劫贴近帮日克」——月干乙、时干甲与日干甲皆比和（「帮日克」疑当作「帮日元」）
+        assertEquals(listOf("癸生乙·力大（同性相生力大）"), yDeng.ganGuanXi[0].actions)
+        assertEquals(listOf("乙甲比和（同属木，无生克合）"), yDeng.ganGuanXi[1].actions)
+        // **六亲取法之注**——「时干甲木比肩为兄弟，坐下逢生」「月干乙木劫财逢年干癸水生，姐妹、朋友均有能力」（feat eca1e89：末行「兄弟姐妹取法」）
+        assertEquals("父——偏财：局中无；无偏财，正财亦为父：月支丑（忌神；地支主内——内部环境；受制2次；季令处旺之地）", yDeng.liuQinNotes[1])
+        assertEquals(
+            "母——正印为母：年干癸（用神；天干主外——外部环境；泄于坐下年支卯、泄于月干乙；季令处死之地）、时支子（用神；地支主内——内部环境；得生1次；季令处死之地）；继母或干妈——偏印：局中无",
+            yDeng.liuQinNotes[2],
+        )
+        assertTrue(
+            yDeng.liuQinNotes[3],
+            yDeng.liuQinNotes[3].endsWith(
+                "比肩：时干甲（用神；天干主外——外部环境；得坐下时支子之生；季令处囚之地）；" +
+                    "劫财：年支卯（用神；地支主内——内部环境；得生1次；季令处囚之地）、月干乙（用神；天干主外——外部环境；克坐下月支丑、得年干癸之生；季令处囚之地）；" +
+                    "同事、朋友、同学亦从比肩劫财论；" +
+                    "「简单归纳为一句话看命局中比肩劫财所启的作用大小及好坏作用而断」——手足情深、得朋友之力，抑兄弟反目、常犯小人，不判",
+            ),
+        )
+        // 坤造读数并录（讲义未标乾坤）：顺排——丙寅 1964–1973
+        val dyDengF = DaYunCalculator.compute(deng, Gender.FEMALE)
+        assertEquals(listOf("丙寅运1964-1973", "丁卯运1974-1983"), YunBoCalculator.analyze(deng, dyDengF, Gender.FEMALE).yuns.take(2).map { it.yunName + it.yearRange })
+        // 「兄弟有能力为官」「姐妹、朋友均有能力」「实际此人有一个哥哥一个弟弟和一个妹妹」「人缘非常好」——手足之数、为官与否、得力与否，不判
+        run {
+            val old = YongShenCalculator.analyze(deng)
+            val strength = StrengthEngine.analyze(deng)
+            val teShu = TeShuGeJuCalculator.analyze(deng)
+            val jb = JinBiaoCalculator.analyze(deng, null, Gender.MALE)
+            println("[云博第十一章二节·兄弟姐妹 一例1 绥凌邓某] ${deng.birthDateTime} ${deng.fullBazi}｜云博：${yDeng.wangShuai}｜${yDeng.geJu}｜${yDeng.xunKongNote}")
+            println(
+                "[云博第十一章二节·兄弟姐妹 一例1 绥凌邓某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }

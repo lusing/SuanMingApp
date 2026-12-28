@@ -35,10 +35,15 @@ fun chartOf(
         val idx = Math.floorMod(55 + ChronoUnit.DAYS.between(anchor, date).toInt(), 60)
         if (idx == targetDayIdx) {
             val noon = BaziCalculator.calculate(LocalDateTime.of(date, LocalTime.NOON))
-            if (noon.yearPillar.stem == yStem && noon.yearPillar.branch == yBranch &&
-                noon.monthPillar.stem == mStem && noon.monthPillar.branch == mBranch &&
-                noon.dayPillar.stem == dStem && noon.dayPillar.branch == dBranch
-            ) {
+            fun BaziResult.matchesYue() =
+                yearPillar.stem == yStem && yearPillar.branch == yBranch && monthPillar.stem == mStem && monthPillar.branch == mBranch
+            val noonOk = noon.matchesYue() && noon.dayPillar.stem == dStem && noon.dayPillar.branch == dBranch
+            // 交节当日而正午不合（如 1964-02-05 立春在子时之后——第十一章二节一例1 癸卯 乙丑 甲申 甲子唯零时至一时为此盘）：
+            //   前一日或后一日之正午合于所求之年月柱者，仍逐时复查（2026-12-29 补——此前唯正午合者复查，交节当日清晨之盘排不出）
+            val beside = !noonOk && listOf(date.minusDays(1), date.plusDays(1)).any { d2 ->
+                BaziCalculator.calculate(LocalDateTime.of(d2, LocalTime.NOON)).matchesYue()
+            }
+            if (noonOk || beside) {
                 for (hour in 0..23) {
                     val b = BaziCalculator.calculate(LocalDateTime.of(date, LocalTime.of(hour, 0)))
                     // 交节当日（如1718-02-04立春在07-12时之间）：正午已过节气而清晨未过——年月柱随时刻而变，须复查
