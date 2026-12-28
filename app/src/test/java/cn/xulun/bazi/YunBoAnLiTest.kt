@@ -1301,10 +1301,14 @@ class YunBoAnLiTest {
             //   可帮日元甲木。日元弱取印比为用」：时干甲贴日干、坐下子水有根、无伤——有力——身弱格（扶抑）（合；讲义未附生辰与大运，戊辰年戌月之甲子时见于
             //   1928-10-31、1988-10-16，皆子时，据「绥凌某局长之子」取 1988）
             C("第十一章一节·父母 一例4 绥凌某局长之子", arrayOf("戊", "辰", "壬", "戌", "甲", "辰", "甲", "子"), M, 1988, 1989, "身弱用印比", "身弱", "寅卯"),
+            // 第十一章一节·父母 二、父母官灾 例3 乾 壬子 戊申 乙未 辛巳——「年干支壬子水不生日元乙木，乙木日元从弱格」：年干壬不贴日干、年支子不邻日支——
+            //   皆不直接生身（【基线】据此一例，2026-12-28 落）——从弱格·从官杀、从财（合；讲义未附生辰，壬子年申月之辛巳时见于 1972-09-01、2032-08-17，皆巳时，
+            //   据「辛亥大运……流年己卯」取 1972；顺排，壬（阳年）生男）
+            C("第十一章一节·父母 二例3 乾", arrayOf("壬", "子", "戊", "申", "乙", "未", "辛", "巳"), M, 1972, 1973, "从弱格", "身弱", "辰巳"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百四十七盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百四十八盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 132, cases.size)
+        assertEquals("核对循环之盘数", 133, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -1560,7 +1564,7 @@ class YunBoAnLiTest {
         assertEquals("日柱丁酉属甲午旬——旬空辰巳", yZhou93.xunKongNote) // 「（辰巳空）」
         assertEquals("身弱", yZhou93.wangShuai) // 「此命身弱用印」
         assertEquals("身弱格（扶抑）", yZhou93.geJu)
-        assertTrue(yZhou93.geJuNotes[0], yZhou93.geJuNotes[0].contains("年支卯（生扶、无伤）、月干甲（贴日干、坐下有根、无伤——有力）")) // 「用印」
+        assertTrue(yZhou93.geJuNotes[0], yZhou93.geJuNotes[0].contains("有力之生扶——月干甲（贴日干、坐下有根、无伤——有力）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一「年不与日直接作用」））")) // 「用印」
         assertEquals("日支酉金生月支子水·力小（异性相生力小）", yZhou93.zhiYong.first { it.pair == "月支子—日支酉" }.text) // 「子水泄酉金」
         // 「酉金偏财为父」「子水为酉金的伤官，伤官代表口才有关的职业……父为教师」——变通规律之取象，不判
         // 第十章四节·九例4 风尘女子 庚午 戊子 戊辰 乙卯（1990-12-29 卯时；女命；讲义未列大运）：「此命从弱格易判。年支午为忌，月令子水克之大吉，辰土制子水不吉，财发必是辰土
@@ -2748,7 +2752,7 @@ class YunBoAnLiTest {
         assertEquals("寅午合绊（生地半合·合化火）——日支寅减力、时支午增力〔第十章·二：相合为双方均受伤，日支寅旺受伤力轻、时支午弱受伤力重〕", yShuLi4.zhiYong.first { it.pair == "日支寅—时支午" }.text)
         // 「（身弱用印比）」——扶抑；月干癸（正印）虚浮无根（坐下未不比不生）而生日元——「化官生身」
         assertEquals("身弱格（扶抑）", yShuLi4.geJu)
-        assertTrue("${yShuLi4.geJuNotes}", yShuLi4.geJuNotes[0].contains("年支寅（生扶、净受伤1次（犹可用））、日支寅（生扶、净受伤1次（犹可用））；无力之生扶：月干癸（虚浮无根（坐下未不比不生））"))
+        assertTrue("${yShuLi4.geJuNotes}", yShuLi4.geJuNotes[0].contains("有力之生扶——日支寅（生扶、净受伤1次（犹可用））；无力之生扶：年支寅（不邻日支，不直接生身（第十章·一「年不与日直接作用」））、月干癸（虚浮无根（坐下未不比不生））"))
         // 「局中关键组合月干癸水化官生身」——年干庚生月干癸、月干癸生日干甲；「癸水在局中弱又被未土克伤」——月支未克月干癸（同柱）；
         //   时干庚（杀）与日干甲相冲并克之
         assertEquals(listOf("庚生癸·力小（异性相生力小）"), yShuLi4.ganGuanXi[0].actions)
@@ -3197,7 +3201,7 @@ class YunBoAnLiTest {
         // 「甲木日元生于辰月弱」「甲木日元弱」「（身弱用印比）」
         assertEquals("身弱", yFengGd.wangShuai)
         assertEquals("身弱格（扶抑）", yFengGd.geJu)
-        assertTrue("${yFengGd.geJuNotes}", yFengGd.geJuNotes[0].contains("有力之生扶——年支卯（生扶、净受伤1次（犹可用））、月干壬（贴日干、坐下有根、无伤——有力）、时干癸（贴日干、坐下有根、无伤——有力）"))
+        assertTrue("${yFengGd.geJuNotes}", yFengGd.geJuNotes[0].contains("有力之生扶——月干壬（贴日干、坐下有根、无伤——有力）、时干癸（贴日干、坐下有根、无伤——有力）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一「年不与日直接作用」））"))
         // 「月干壬水及时干癸水……可生日干」；「年干辛金官星生壬水作用大吉」「时支酉金生癸水作用非凡」
         assertEquals(
             listOf(
@@ -3786,7 +3790,7 @@ class YunBoAnLiTest {
         // 「看似为从弱格，但局中寅、卯木旺化官有力」——年支卯、时支寅不受制而得生（有力之生扶）；官杀之化于印：年干癸化泄于年支卯、月支亥合年支卯而减力、时干壬化泄于时支寅
         assertTrue(
             "${ySong.geJuNotes}",
-            ySong.geJuNotes[0].endsWith("日元弱而犹有力之生扶——年支卯（生扶、无伤）、时支寅（生扶、无伤）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+            ySong.geJuNotes[0].endsWith("日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一「年不与日直接作用」））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
         )
         assertEquals(listOf(0, 0), ySong.zhiLiDu.filter { it.label == "年支卯" || it.label == "时支寅" }.map { it.zhi })
         assertEquals(listOf(2, 1), ySong.zhiLiDu.filter { it.label == "年支卯" || it.label == "时支寅" }.map { it.zeng })
@@ -4519,7 +4523,7 @@ class YunBoAnLiTest {
         )
         assertTrue(
             "${yYiHai.geJuNotes}",
-            yYiHai.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——年支亥（生扶、净受伤1次（犹可用））、时支卯（生扶、无伤）；无力之生扶：年干乙（不贴日干，不直接生身）、月干癸（虚浮无根（坐下未不比不生））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+            yYiHai.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——时支卯（生扶、无伤）；无力之生扶：年干乙（不贴日干，不直接生身）、年支亥（不邻日支，不直接生身（第十章·一「年不与日直接作用」））、月干癸（虚浮无根（坐下未不比不生））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
         )
         assertEquals(WangXiang.QIU, yYiHai.zhiLiDu.first { it.label == "时支卯" }.state)
         assertEquals(0, yYiHai.zhiLiDu.first { it.label == "时支卯" }.zhi) // 「无伤」
@@ -4757,5 +4761,70 @@ class YunBoAnLiTest {
         assertEquals("母——正印为母：时干甲（忌神；天干主外——外部环境；克坐下时支辰、泄于日干丁；季令处死之地）；继母或干妈——偏印：局中无", yMianZhang.liuQinNotes[2])
         // 「父亲易有官灾」「父在外有能力」「父亦有官灾」「此年父亲因官司入狱」「父出狱」——吉凶与应事，不判；
         //   「甲木正印与庚金正财为偏配，母找二婚之人，实际情况是父亲离婚后与母亲结婚」——父母之配（偏配）之法未授，不判
+        // 第十一章一节·父母 二、父母官灾 例3 乾 壬子 戊申 乙未 辛巳——**新盘**（讲义未附生辰——壬子年申月之辛巳时见于 1972-09-01、2032-08-17，皆巳时，
+        //   据「辛亥大运……遇流年己卯」取 1972；顺排——壬（阳年）生男）：
+        //   「年干支壬子水不生日元乙木，乙木日元从弱格。
+        //   日支未土偏财为父，未土为用被日元乙木克制不吉，父有官灾。未土偏财不克子水正印，父母感情一般，但未土克申金间接使子水印星减弱，父母不会离婚。
+        //   戊土正财克正印壬水母有外遇。
+        //   辛亥大运，亥水合而待用，遇流年己卯，亥卯未三合绊，未土偏财被卯木制，（卯木是未土的官星）父有官灾入狱。」
+        val renZiGz3 = chartOf(s("壬"), b("子"), s("戊"), b("申"), s("乙"), b("未"), s("辛"), b("巳"), fromYear = 1972, toYear = 1973)
+        val dyRenZi = DaYunCalculator.compute(renZiGz3, Gender.MALE)
+        val yRenZi = YunBoCalculator.analyze(renZiGz3, dyRenZi, Gender.MALE)
+        assertEquals("1972-09-01T09:00", renZiGz3.birthDateTime.toString()) // 巳时
+        assertEquals("出生后 2 年 2 个月 1 天起运", dyRenZi.qiYunText)
+        assertEquals(listOf("己酉运", "庚戌运", "辛亥运", "壬子运", "癸丑运"), yRenZi.yuns.take(5).map { it.yunName }) // 顺排——壬（阳年）生男
+        assertEquals(listOf("偏财", "正官", "七杀", "正印", "偏印"), listOf("己", "庚", "辛", "壬", "癸").map { tenGodOfStem(renZiGz3.dayPillar.stem, s(it)).chinese }) // 「才 官 杀 印 枭」
+        assertEquals(listOf("正印", "正财", "七杀"), listOf("壬", "戊", "辛").map { tenGodOfStem(renZiGz3.dayPillar.stem, s(it)).chinese }) // 「印 财 日元 杀」
+        assertEquals("日柱乙未属甲午旬——旬空辰巳（局中时支巳空亡）", yRenZi.xunKongNote) // 「（辰巳空）」——时支巳空亡
+        // 「年干支壬子水不生日元乙木，乙木日元从弱格」——身弱·从弱格（基线：年干不贴日干、年支不邻日支，皆不直接生身——据此例而落，2026-12-28）
+        assertEquals("身弱", yRenZi.wangShuai)
+        assertEquals("从弱格·从官杀、从财", yRenZi.geJu)
+        assertTrue(
+            "${yRenZi.geJuNotes}",
+            yRenZi.geJuNotes[0].endsWith("本局：日元弱而无有力之生扶——年干壬（不贴日干，不直接生身）、年支子（不邻日支，不直接生身（第十章·一「年不与日直接作用」））；克泄耗：从官杀（官杀）2字、从财（财）2字、从食伤（食伤）0字——从其旺者：从弱格·从官杀、从财。"),
+        )
+        // 「日支未土偏财为父，未土为用被日元乙木克制」——偏财唯日支未一字，从弱格之所用；日干乙克日支未
+        assertEquals("偏财", tenGodOfBranch(renZiGz3.dayPillar.stem, renZiGz3.dayPillar.branch).chinese)
+        assertEquals("财·官·伤（抑制日元）：月干戊（正财）、月支申（正官）、日支未（偏财）、时干辛（七杀）、时支巳（伤官）", yRenZi.yongShenNotes[2])
+        assertEquals("日干乙木克日支未土·力大（同性）——天干作用地支，日支未减力", yRenZi.tongZhuNotes[0])
+        // 「未土偏财不克子水正印」——年支子与日支未隔位，不相作用；「但未土克申金间接使子水印星减弱」——日支未克月支申，而月支申与年支子申子合绊
+        assertEquals("日支未土克月支申金·力小（异性相克力小）——未戌土之中藏火，克金", yRenZi.zhiYong.first { it.pair == "日支未—月支申" }.text)
+        assertEquals("申子合绊（生地半合·合化水）——年支子增力、月支申减力〔第十章·二：相合为双方均受伤，月支申旺受伤力轻、年支子弱受伤力重〕", yRenZi.zhiYong.first { it.pair == "年支子—月支申" }.text)
+        assertTrue("${yRenZi.zhiYong}", yRenZi.zhiYong.none { it.pair == "年支子—日支未" })
+        // 「戊土正财克正印壬水」——月干戊克年干壬
+        assertEquals(listOf("戊克壬·力大（同性相克力大）"), yRenZi.ganGuanXi[0].actions)
+        // 「辛亥大运，亥水合而待用」——1994–2003；运支亥与日支未不成半合（待卯）；「遇流年己卯，亥卯未三合绊」——1999 己卯：
+        //   流年支卯与运支亥、命局日支未成三合木局；「未土偏财被卯木制，（卯木是未土的官星）」——木克土
+        val xinHaiGz3 = yRenZi.yuns[2]
+        assertEquals("1994-2003", xinHaiGz3.yearRange) // 己卯年（1999）在其中
+        assertTrue("${xinHaiGz3.yunZhiNotes}", xinHaiGz3.yunZhiNotes.none { it.contains("命局日支未") })
+        assertTrue(
+            "${xinHaiGz3.liuNianZhiNotes}",
+            xinHaiGz3.liuNianZhiNotes.contains("1999己卯：流年支卯与运支亥、命局日支未成三合木局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）"),
+        )
+        assertTrue("${xinHaiGz3.liuNianZhiNotes}", xinHaiGz3.liuNianZhiNotes.contains("1999己卯：流年支卯合命局日支未（卯未合绊·墓地半合·合化木）——两方均减力"))
+        assertTrue("${xinHaiGz3.liuNianDuiYunNotes}", xinHaiGz3.liuNianDuiYunNotes.contains("1999己卯：流年支卯合运支亥（亥卯合绊·生地半合·合化木）——卯增力、亥减力"))
+        assertTrue("${xinHaiGz3.liuNianGanNotes}", xinHaiGz3.liuNianGanNotes.contains("1999己卯：流年干己克年干壬·力小（异性相克力小）"))
+        // 六亲取法·父母：父——偏财日支未（用神；地支主内；受制1次），正财月干戊（继父；天干主外；克年干壬）；母——正印年干壬（忌神；为月干戊所克），偏印年支子（继母或干妈）
+        assertEquals(
+            "父——偏财为父：日支未（用神；地支主内——内部环境；受制1次；季令处休之地）；继父——正财：月干戊（用神；天干主外——外部环境；泄于坐下月支申、克年干壬、为日干乙所克；季令处休之地）",
+            yRenZi.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：年干壬（忌神；天干主外——外部环境；为月干戊所克；季令处相之地）；继母或干妈——偏印：年支子（忌神；地支主内——内部环境；得生1次；季令处相之地）",
+            yRenZi.liuQinNotes[2],
+        )
+        // 「父有官灾」「父母感情一般」「父母不会离婚」「母有外遇」「父有官灾入狱」——吉凶、取象与应事，不判；「卯木是未土的官星」——变通取象，不判
+        run {
+            val old = YongShenCalculator.analyze(renZiGz3)
+            val strength = StrengthEngine.analyze(renZiGz3)
+            val teShu = TeShuGeJuCalculator.analyze(renZiGz3)
+            val jb = JinBiaoCalculator.analyze(renZiGz3, null, Gender.MALE)
+            println("[云博第十一章一节·父母 二例3 乾] ${renZiGz3.birthDateTime} ${renZiGz3.fullBazi}｜云博：${yRenZi.wangShuai}｜${yRenZi.geJu}｜${yRenZi.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 二例3 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
