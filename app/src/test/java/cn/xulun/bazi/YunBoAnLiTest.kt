@@ -1130,7 +1130,9 @@ class YunBoAnLiTest {
             C("第八章二例一 北京鹏某", arrayOf("甲", "寅", "己", "巳", "丙", "子", "庚", "寅"), F, 1974, 1974, "身旺用财官伤", "身旺", "申酉"),
             C("第八章二例二 医院田某", arrayOf("戊", "申", "癸", "亥", "甲", "午", "丁", "卯"), F, 1968, 1968, "身旺用财官伤", "身旺", "辰巳"),
             C("第八章三例一 河北王某", arrayOf("戊", "申", "丁", "巳", "辛", "丑", "庚", "寅"), M, 1968, 1968, "从强格", "身旺", "辰巳"),
-            C("第八章三例二", arrayOf("己", "未", "丙", "寅", "庚", "申", "癸", "未"), F, 1979, 1979, "从弱格", "身弱", "子丑"),
+            // 第十一章一节·父母 二、父母官灾 例1「乾、」＝此盘同盘重出（2026-12-28 到）——前未标乾坤、初锚误以坤论，据师题「乾」改锚男（阴年生男逆排——
+            //   与讲义所列大运乙丑 甲子 癸亥 壬戌 辛酉合）；锚点见「云博案例锚点续二」
+            C("第八章三例二", arrayOf("己", "未", "丙", "寅", "庚", "申", "癸", "未"), M, 1979, 1979, "从弱格", "身弱", "子丑"),
             C("第八章四例一 上集镇张某", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 2003, 2003, "从弱格", "身弱", "子丑"),
             C("第八章四例二 上集镇章某", arrayOf("甲", "辰", "癸", "酉", "戊", "辰", "壬", "子"), M, 1964, 1964, "从弱格", "身弱", "戌亥"),
             C("第八章四例三 古代刘中堂", arrayOf("甲", "子", "丙", "寅", "己", "丑", "甲", "子"), M, 1504, 1804, "身弱（化官生身）", "身弱", "午未"),
@@ -4653,5 +4655,53 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章一节·父母 二、父母官灾 例1 乾 己未 丙寅 庚申 癸未——**同盘重出**（第八章三例二 易友提供一命例〔两重作用〕；讲义前未标乾坤、
+        //   初锚误以坤论，今据题「乾」改锚乾造——逆排，与讲义所列大运乙丑 甲子 癸亥 壬戌 辛酉合；1979-02-22 未时，同柱另见 2039-02-07；核对数不另计）：
+        //   「日支申金二次受制无力帮身，庚金日元从弱。
+        //   局中年干己土正印为母，在局中有月干丙火生身不吉。月令寅木为己土的官星，寅木不克己土反而通过丙火相生使己土更旺。也就是对己土来说为印化官生身不吉，
+        //   母亲有官灾。局中日支申金可克制寅木使己土之力变弱，一但申金受伤寅木无制母必应官灾。
+        //   甲子大运，庚辰流年，申子辰三合绊不吉，母入狱。实际此人之母当年入狱。」
+        val guanZai = chartOf(s("己"), b("未"), s("丙"), b("寅"), s("庚"), b("申"), s("癸"), b("未"), fromYear = 1979, toYear = 1980)
+        val dyGuanZai = DaYunCalculator.compute(guanZai, Gender.MALE)
+        val yGuanZai = YunBoCalculator.analyze(guanZai, dyGuanZai, Gender.MALE)
+        assertEquals("1979-02-22T13:00", guanZai.birthDateTime.toString()) // 未时
+        assertEquals("出生后 5 年 11 个月 4 天起运", dyGuanZai.qiYunText)
+        assertEquals(listOf("乙丑运", "甲子运", "癸亥运", "壬戌运", "辛酉运"), yGuanZai.yuns.take(5).map { it.yunName }) // 逆排——己（阴年）生男
+        assertEquals(listOf("正财", "偏财", "伤官", "食神", "劫财"), listOf("乙", "甲", "癸", "壬", "辛").map { tenGodOfStem(guanZai.dayPillar.stem, s(it)).chinese }) // 「财 才 伤 食 劫」
+        assertEquals(listOf("正印", "七杀", "伤官"), listOf("己", "丙", "癸").map { tenGodOfStem(guanZai.dayPillar.stem, s(it)).chinese }) // 「印 杀 日元 伤」
+        assertEquals("日柱庚申属甲寅旬——旬空子丑", yGuanZai.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yGuanZai.kongWangNotes)
+        // 「日支申金二次受制无力帮身，庚金日元从弱」「（从弱格）」——身弱·从弱格（前例已合）：日支申受制二次（寅申相冲、时支未克）
+        assertEquals("身弱", yGuanZai.wangShuai)
+        assertEquals("从弱格·从官杀、从财、从食伤（从儿）", yGuanZai.geJu)
+        assertEquals(2, yGuanZai.zhiLiDu.first { it.label == "日支申" }.zhi)
+        assertTrue("${yGuanZai.zhiYong}", yGuanZai.zhiYong.any { it.pair == "月支寅—日支申" && it.text.startsWith("寅申相冲") })
+        assertEquals("时支未土克日支申金·力小（异性相克力小）——未戌土之中藏火，克金", yGuanZai.zhiYong.first { it.pair == "时支未—日支申" }.text)
+        // 「局中年干己土正印为母，在局中有月干丙火生身不吉」——「丙生己·力小」；母星为从弱格之所忌，逢生
+        assertEquals(listOf("丙生己·力小（异性相生力小）"), yGuanZai.ganGuanXi[0].actions)
+        assertTrue("${yGuanZai.ganHuaNotes}", yGuanZai.ganHuaNotes.contains("月干丙生年干己——丙火生己土，月干丙火被年干己土化泄"))
+        // 「月令寅木为己土的官星，寅木不克己土反而通过丙火相生使己土更旺」——年干己与月支寅异柱，干支不相作用；寅生丙（同柱支生干）、丙生己
+        assertTrue("${yGuanZai.huaNotes}", yGuanZai.huaNotes.contains("月支寅生月干丙——寅木生丙火，月支寅木被月干丙火化泄"))
+        assertEquals(listOf("年干—月干", "月干—日干", "日干—时干"), yGuanZai.ganGuanXi.map { it.label })
+        // 「局中日支申金可克制寅木」——寅申相冲（见上）；「甲子大运，庚辰流年，申子辰三合绊」——2000 庚辰在甲子运 1995–2004
+        val jiaZi = yGuanZai.yuns[1]
+        assertEquals("1995-2004", jiaZi.yearRange)
+        assertEquals("运支子虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", jiaZi.yunKongNote) // 运支子在旬空而不空
+        assertTrue("${jiaZi.yunZhiNotes}", jiaZi.yunZhiNotes.contains("运支子合命局日支申（申子合绊·生地半合·合化水）——子增力、申减力"))
+        assertTrue(
+            "${jiaZi.liuNianZhiNotes}",
+            jiaZi.liuNianZhiNotes.contains("2000庚辰：流年支辰与运支子、命局日支申成三合水局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）"),
+        )
+        assertTrue("${jiaZi.liuNianDuiYunNotes}", jiaZi.liuNianDuiYunNotes.contains("2000庚辰：流年支辰合运支子（子辰合绊·墓地半合·合化水）——两方均减力"))
+        assertTrue("${jiaZi.liuNianLaiYunNotes}", jiaZi.liuNianLaiYunNotes.contains("2000庚辰：命局之干支来到流年上——流年干庚即命局日干庚、支辰不在命局"))
+        // 六亲取法·父母：父——偏财月支寅（用神）；母——正印年干己（忌神；得月干丙之生）、年支未、时支未
+        assertEquals("父——偏财为父：月支寅（用神；地支主内——内部环境；受制1次；季令处旺之地）；继父——正财：局中无", yGuanZai.liuQinNotes[1])
+        assertEquals(
+            "母——正印为母：年干己（忌神；天干主外——外部环境；得月干丙之生；季令处死之地）、年支未（忌神；地支主内——内部环境；受制1次；季令处死之地）、时支未（忌神；地支主内——内部环境；不受制、不得生；季令处死之地）；继母或干妈——偏印：局中无",
+            yGuanZai.liuQinNotes[2],
+        )
+        assertEquals("另列（五行之名虽为比劫、印枭而不帮扶）：年支未（正印——未戌不生金）、时支未（正印——未戌不生金）", yGuanZai.yongShenNotes[3])
+        // 「母亲有官灾」「母必应官灾」「申子辰三合绊不吉，母入狱」「实际此人之母当年入狱」——吉凶与应事，不判；
+        //   「对己土来说为印化官生身」「月令寅木为己土的官星」——以母星为日主之变通取象，不判
     }
 }
