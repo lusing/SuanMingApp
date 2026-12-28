@@ -1140,6 +1140,7 @@ class YunBoAnLiTest {
             C("第八章四例一 上集镇张某", arrayOf("癸", "未", "戊", "午", "丙", "辰", "庚", "寅"), M, 2003, 2003, "从弱格", "身弱", "子丑"),
             C("第八章四例二 上集镇章某", arrayOf("甲", "辰", "癸", "酉", "戊", "辰", "壬", "子"), M, 1964, 1964, "从弱格", "身弱", "戌亥"),
             C("第八章四例三 古代刘中堂", arrayOf("甲", "子", "丙", "寅", "己", "丑", "甲", "子"), M, 1504, 1804, "身弱（化官生身）", "身弱", "午未"),
+            // 四例四（上集镇王某）——第十一章一节·父母 五、父母病伤 例1「例1：乾、」同盘重出（第三次，2026-12-28 到）：前未标乾坤、初锚以男，与师题「乾」合
             C("第八章四例四 上集镇王某", arrayOf("壬", "子", "壬", "寅", "辛", "卯", "庚", "寅"), M, 1972, 1972, "从弱格", "身弱", "午未"),
             C("第八章五例", arrayOf("丁", "酉", "甲", "辰", "丙", "寅", "乙", "未"), F, 1957, 1957, "反旺必从（讲义标身弱格）", "身旺", "戌亥"),
             C("第八章六例一 上集镇占某", arrayOf("癸", "丑", "甲", "寅", "己", "丑", "甲", "子"), M, 1973, 1973, "从弱格", "身弱", "午未"),
@@ -5092,6 +5093,58 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 四例2 坤（＝八章三例一 河北王某 同盘重出）] ${heBeiK.birthDateTime} ${heBeiK.fullBazi}｜云博：${yHeBeiK.wangShuai}｜${yHeBeiK.geJu}｜${yHeBeiK.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 四例2 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 五、父母病伤 例1 乾 壬子 壬寅 辛卯 庚寅——**同盘重出**：第八章四例四 上集镇王某（第三次：八章四例四→十章四节·（十一）论格局高低 1 之例→此；
+        //   2026-12-28 到；排盘 1972-03-01 寅时同前；前例未标乾坤、初锚以男，今师题「例1：乾、」合）：
+        //   「此命从弱格。
+        //   此人 04 年找我测算婚姻，我当时断婚姻不吉，且不富，父右上肢轻度残疾而且无头发，果然。我今年想写这本书时才记起此例。
+        //   局中卯为父，被日元辛金克制不吉，卯代表上肢，卯为阴为右所以右上肢残疾，辛弱克力，轻残疾为轻度。卯木被辛金盖头克故为无发。」
+        val wangSz5 = chartOf(s("壬"), b("子"), s("壬"), b("寅"), s("辛"), b("卯"), s("庚"), b("寅"), fromYear = 1972, toYear = 1972)
+        val dyWangSz5 = DaYunCalculator.compute(wangSz5, Gender.MALE)
+        val yWangSz5 = YunBoCalculator.analyze(wangSz5, dyWangSz5, Gender.MALE)
+        assertEquals("1972-03-01T03:00", wangSz5.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 1 年 6 个月 22 天起运", dyWangSz5.qiYunText)
+        assertEquals(listOf("癸卯运", "甲辰运", "乙巳运", "丙午运", "丁未运"), yWangSz5.yuns.take(5).map { it.yunName }) // 顺排——壬（阳年）生男
+        assertEquals(listOf("伤官", "伤官", "劫财"), listOf("壬", "壬", "庚").map { tenGodOfStem(wangSz5.dayPillar.stem, s(it)).chinese }) // 「伤 伤 日元 劫」
+        assertEquals("日柱辛卯属甲申旬——旬空午未", yWangSz5.xunKongNote) // 「（午未空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yWangSz5.kongWangNotes)
+        // 「此命从弱格」——读数同前：身弱·从弱格·从财、从食伤（从儿）
+        assertEquals("身弱", yWangSz5.wangShuai)
+        assertEquals("从弱格·从财、从食伤（从儿）", yWangSz5.geJu)
+        // 「局中卯为父」——偏财唯日支卯一字；「被日元辛金克制」「卯木被辛金盖头克」——日干克同柱坐支
+        assertEquals("偏财", tenGodOfBranch(wangSz5.dayPillar.stem, wangSz5.dayPillar.branch).chinese)
+        assertEquals("日干辛金克日支卯木·力大（同性）——天干作用地支，日支卯减力", yWangSz5.tongZhuNotes.first { it.startsWith("日干辛") })
+        assertEquals(1, yWangSz5.zhiLiDu.first { it.label == "日支卯" }.zhi)
+        // 「辛弱克力」——日主弱（引擎之「力大」唯别同性、异性——第二章；师以克者之旺衰言其轻重，称异待问）
+        assertEquals("辛弱克力之日主：身弱", "辛弱克力之日主：" + yWangSz5.wangShuai)
+        // 「卯为阴为右」——卯为阴支；「卯代表上肢」——引擎四支类象（第二章·十二地支）作「日支卯：指·肝」，称异待问
+        assertEquals("日支卯：指·肝", yWangSz5.zhiLeiXiang[2])
+        // **六亲取法之注**——父：偏财日支卯（用神；受制1次——为日干所克），正财（继父）月支寅、时支寅；母：局中无
+        assertEquals(
+            "父——偏财为父：日支卯（用神；地支主内——内部环境；受制1次；季令处旺之地）；" +
+                "继父——正财：月支寅（用神；地支主内——内部环境；得生2次；季令处旺之地）、时支寅（用神；地支主内——内部环境；受制1次；季令处旺之地）",
+            yWangSz5.liuQinNotes[1],
+        )
+        assertEquals("母——正印、偏印：局中无（母星不现）", yWangSz5.liuQinNotes[2])
+        // 「此人 04 年找我测算婚姻」——2004 甲申在丙午运（2003–2012）
+        val bingWu5 = yWangSz5.yuns.first { it.yunName.startsWith("丙午") }
+        assertEquals("2003-2012", bingWu5.yearRange)
+        assertTrue("${bingWu5.liuNianZhiNotes}", bingWu5.liuNianZhiNotes.any { it.startsWith("2004甲申：流年支申冲命局月支寅") })
+        assertTrue(
+            "${bingWu5.liuNianNotes}",
+            bingWu5.liuNianNotes.contains("2004甲申：流年干甲冲命局时干庚：甲庚相冲——相冲双方均减力，旺者减力小，弱者减力大（庚之金力弱，减力大）"),
+        )
+        // 「婚姻不吉，且不富」「父右上肢轻度残疾而且无头发」——婚姻之取法未授；病伤之取象（卯为上肢、阴为右、克者弱则轻、盖头克则无发）与吉凶应事，不判
+        run {
+            val old = YongShenCalculator.analyze(wangSz5)
+            val strength = StrengthEngine.analyze(wangSz5)
+            val teShu = TeShuGeJuCalculator.analyze(wangSz5)
+            val jb = JinBiaoCalculator.analyze(wangSz5, null, Gender.MALE)
+            println("[云博第十一章一节·父母 五例1 乾（＝八章四例四 上集镇王某 同盘重出）] ${wangSz5.birthDateTime} ${wangSz5.fullBazi}｜云博：${yWangSz5.wangShuai}｜${yWangSz5.geJu}｜${yWangSz5.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 五例1 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
