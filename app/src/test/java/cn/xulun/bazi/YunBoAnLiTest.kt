@@ -1095,6 +1095,7 @@ class YunBoAnLiTest {
             C("例十五 上集镇战某", arrayOf("癸", "丑", "甲", "寅", "己", "丑", "甲", "子"), M, 1973, 1973, "从弱格；日支丑二次受制，此命克兄弟", "身弱", "午未"),
             C("例十六 郑孝胥", arrayOf("庚", "申", "庚", "辰", "丙", "午", "戊", "戌"), M, 1860, 1860, "身弱格（丙火日元弱不从）", "身弱", "寅卯"),
             // 例十七：讲义注「午未空」，而丁巳日在甲寅旬、旬空子丑——与讲义不合，待师示（此处锚定引擎之旬空）
+            // 第十一章一节·父母 二、例2「绥凌张某」＝此盘同盘重出（第三次，2026-12-28 到）——讲义首列大运「辛酉 壬戌 癸亥 甲子 乙丑」，顺排，与此锚（男）合；新锚见「云博案例锚点续二」
             C("例十七 上集张某", arrayOf("戊", "午", "庚", "申", "丁", "巳", "甲", "辰"), M, 1978, 1978, "身旺格", "身旺", "子丑"),
             C("例十九 冯玉祥", arrayOf("壬", "午", "庚", "戌", "己", "酉", "庚", "午"), M, 1882, 1882, "从旺格", "身旺", "寅卯"),
             // 例二十 王市长＝第八章例二＝第十章四节·三 干支学说例1（2026-12-25 重出，讲义附大运「戊寅 己卯 庚辰 辛巳 壬午」顺排）：坤造——前二例初到时讲义未列大运，锚作男，今从讲义改女
@@ -4703,5 +4704,58 @@ class YunBoAnLiTest {
         assertEquals("另列（五行之名虽为比劫、印枭而不帮扶）：年支未（正印——未戌不生金）、时支未（正印——未戌不生金）", yGuanZai.yongShenNotes[3])
         // 「母亲有官灾」「母必应官灾」「申子辰三合绊不吉，母入狱」「实际此人之母当年入狱」——吉凶与应事，不判；
         //   「对己土来说为印化官生身」「月令寅木为己土的官星」——以母星为日主之变通取象，不判
+        // 第十一章一节·父母 二、父母官灾 例2 绥凌张某 戊午 庚申 丁巳 甲辰——**同盘重出**（第六章·5 例十七 上集张某、第七章七例六——第三次；
+        //   1978-08-23 辰时，同柱另见 2038-08-08；讲义首列大运「辛酉 壬戌 癸亥 甲子 乙丑」——顺排，戊（阳年）生男，与前锚合；核对数不另计）：
+        //   「此八字定格局有一定难度。日支巳火与年支午火夹克月支申金，丁火坐巳为根又有甲木生为身旺格。戊、庚、申、辰为用，申虽两次受克但其根不拨。
+        //   局中财星申金为用受伤父亲易有官灾。
+        //   局中无偏财，申金正财为父。年干戊土泄年支午火生月干庚金大吉，父在外有能力。午火、巳火克申金不吉，父亦有官灾。
+        //   壬戌流年，命主尚未行大运。戌土冲时支辰土，辰土被制不泄日支巳火大凶，巳火有力克申金财星，此年父亲因官司入狱。
+        //   此命局为辰土克巳火对父亲吉，父有能力。辰土受伤不克巳火，财星被制父应官灾。
+        //   辛酉大运，丁卯年。酉金合绊巳火，丁火生年干戊土父出狱。
+        //   甲木正印与庚金正财为偏配，母找二婚之人，实际情况是父亲离婚后与母亲结婚。」
+        val mianZhang = chartOf(s("戊"), b("午"), s("庚"), b("申"), s("丁"), b("巳"), s("甲"), b("辰"), fromYear = 1978, toYear = 1979)
+        val dyMianZhang = DaYunCalculator.compute(mianZhang, Gender.MALE)
+        val yMianZhang = YunBoCalculator.analyze(mianZhang, dyMianZhang, Gender.MALE)
+        assertEquals("1978-08-23T07:00", mianZhang.birthDateTime.toString()) // 辰时
+        assertEquals("出生后 5 年 4 个月 5 天起运", dyMianZhang.qiYunText)
+        assertEquals(listOf("辛酉运", "壬戌运", "癸亥运", "甲子运", "乙丑运"), yMianZhang.yuns.take(5).map { it.yunName }) // 顺排——戊（阳年）生男
+        assertEquals(listOf("偏财", "正官", "七杀", "正印", "偏印"), listOf("辛", "壬", "癸", "甲", "乙").map { tenGodOfStem(mianZhang.dayPillar.stem, s(it)).chinese }) // 「才 官 杀 印 枭」
+        assertEquals(listOf("伤官", "正财", "正印"), listOf("戊", "庚", "甲").map { tenGodOfStem(mianZhang.dayPillar.stem, s(it)).chinese }) // 「伤 财 日元 印」
+        assertEquals("日柱丁巳属甲寅旬——旬空子丑", yMianZhang.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yMianZhang.kongWangNotes)
+        // 「丁火坐巳为根又有甲木生为身旺格」（讲义标「（从弱格）」与文不合，从其文——前例已合）；「戊、庚、申、辰为用」
+        assertEquals("身旺", yMianZhang.wangShuai)
+        assertEquals("身旺格（扶抑）", yMianZhang.geJu)
+        assertEquals("财·官·伤（抑制日元）：年干戊（伤官）、月干庚（正财）、月支申（正财）、时支辰（伤官）", yMianZhang.yongShenNotes[1])
+        // 「申虽两次受克但其根不拨」——月支申受制二次（年支午克、巳申合绊；师曰「巳火克申金」，引擎依六合之表作合绊）；
+        //   「辰土克巳火」「辰土被制不泄日支巳火」——引擎作「辰泄巳」（晦火）：师于同段兼言克、泄
+        assertEquals(2, yMianZhang.zhiLiDu.first { it.label == "月支申" }.zhi)
+        assertEquals("年支午火克月支申金·力大（同性相克力大）", yMianZhang.zhiYong.first { it.pair == "年支午—月支申" }.text)
+        assertEquals("巳申合绊（六合·合化水）——两方均减力〔第十章·二：相合为双方均受伤，月支申旺受伤力轻、日支巳弱受伤力重〕", yMianZhang.zhiYong.first { it.pair == "月支申—日支巳" }.text)
+        assertEquals("时支辰泄日支巳——辰丑土之中藏水，不克水、泄火（晦火），巳火减力", yMianZhang.zhiYong.first { it.pair == "日支巳—时支辰" }.text)
+        // 「年干戊土泄年支午火生月干庚金」——年支午生年干戊（同柱支生干）、年干戊生月干庚
+        assertTrue("${yMianZhang.huaNotes}", yMianZhang.huaNotes.contains("年支午生年干戊——午火生戊土，年支午火被年干戊土化泄"))
+        assertEquals(listOf("戊生庚·力大（同性相生力大）"), yMianZhang.ganGuanXi[0].actions)
+        // 「壬戌流年，命主尚未行大运。戌土冲时支辰土」——1982 壬戌在起运前（首运自 1983 起）
+        assertTrue(
+            "${yMianZhang.qiYunQianLiuNianZhi}",
+            yMianZhang.qiYunQianLiuNianZhi.contains("1982壬戌：流年支戌冲命局时支辰（辰戌相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        // 「辛酉大运，丁卯年。酉金合绊巳火，丁火生年干戊土」——1987 丁卯在辛酉运 1983–1992
+        val xinYou = yMianZhang.yuns[0]
+        assertEquals("1983-1992", xinYou.yearRange)
+        assertTrue("${xinYou.yunZhiNotes}", xinYou.yunZhiNotes.contains("运支酉合命局日支巳（巳酉合绊·生地半合·合化金）——两方均减力"))
+        assertTrue("${xinYou.yunZhiNotes}", xinYou.yunZhiNotes.contains("运支酉合命局时支辰（辰酉合绊·六合·合化金）——酉增力、辰减力"))
+        assertTrue("${xinYou.liuNianGanNotes}", xinYou.liuNianGanNotes.contains("1987丁卯：流年干丁生年干戊·力小（异性相生力小）"))
+        assertTrue("${xinYou.liuNianGanNotes}", xinYou.liuNianGanNotes.contains("1987丁卯：流年干丁帮日干丁（同属火）"))
+        assertTrue("${xinYou.liuNianDuiYunNotes}", xinYou.liuNianDuiYunNotes.contains("1987丁卯：流年支卯冲运支酉（卯酉相冲）——受冲两方均减力；运与年相冲，大运之支受伤"))
+        // 六亲取法·父母：「局中无偏财，申金正财为父」——无偏财，正财亦为父：月干庚（天干主外）、月支申（地支主内），皆为用神；母——正印时干甲
+        assertEquals(
+            "父——偏财：局中无；无偏财，正财亦为父：月干庚（用神；天干主外——外部环境；得年干戊之生、为日干丁所克；季令处旺之地）、月支申（用神；地支主内——内部环境；受制2次；季令处旺之地）",
+            yMianZhang.liuQinNotes[1],
+        )
+        assertEquals("母——正印为母：时干甲（忌神；天干主外——外部环境；克坐下时支辰、泄于日干丁；季令处死之地）；继母或干妈——偏印：局中无", yMianZhang.liuQinNotes[2])
+        // 「父亲易有官灾」「父在外有能力」「父亦有官灾」「此年父亲因官司入狱」「父出狱」——吉凶与应事，不判；
+        //   「甲木正印与庚金正财为偏配，母找二婚之人，实际情况是父亲离婚后与母亲结婚」——父母之配（偏配）之法未授，不判
     }
 }
