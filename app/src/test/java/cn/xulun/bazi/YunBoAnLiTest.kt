@@ -1339,10 +1339,14 @@ class YunBoAnLiTest {
             //   引擎以时支戌（无伤、得午戌合绊之增力）为有力之生扶，作身弱格（扶抑）；讲义未附生辰，丙申年辰月之戊午日壬戌时见于 1716-04-19、1956-04-21、2016-04-06，
             //   据「丁酉大运」「壬午年」取 1956-04-21；大运顺排——丙（阳年）生男，乾造
             C("第十一章一节·父母 六例5 乾", arrayOf("丙", "申", "壬", "辰", "戊", "午", "壬", "戌"), M, 1956, 1956, "从弱格", "身弱", "子丑"),
+            // 第十一章一节·父母 六、丧父丧母 例6 五马村李某 丁亥 癸卯 癸巳 庚申——「癸水日元生于卯月弱，时干庚金以时支申金为根（一次受伤）可生身为用。属身弱用印比」：
+            //   旺衰、格局皆合；讲义未附生辰，丁亥年卯月之癸巳日庚申时见于 1707-03-13、1887-03-29、1947-03-15，据「五马村李某」与「戊戌大运，癸酉年」取 1947-03-15；
+            //   大运逆排——丁（阴年）生男，乾造
+            C("第十一章一节·父母 六例6 五马村李某", arrayOf("丁", "亥", "癸", "卯", "癸", "巳", "庚", "申"), M, 1947, 1947, "身弱用印比", "身弱", "午未"),
         )
-        // 核对循环之盘数——存档旺衰核对所称「一百五十五盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
+        // 核对循环之盘数——存档旺衰核对所称「一百五十六盘」＝此数＋循环外逐盘锚定之十五盘（二数之差十五，自始恒定——2026-12-28 以逐提交比对核之）；
         //   新盘入列，此数与存档之数须一并改
-        assertEquals("核对循环之盘数", 140, cases.size)
+        assertEquals("核对循环之盘数", 141, cases.size)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -5571,6 +5575,76 @@ class YunBoAnLiTest {
             println("[云博第十一章一节·父母 六例5 乾] ${li5.birthDateTime} ${li5.fullBazi}｜云博：${yLi5.wangShuai}｜${yLi5.geJu}｜${yLi5.xunKongNote}")
             println(
                 "[云博第十一章一节·父母 六例5 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章一节·父母 六、丧父丧母 例6 五马村李某 丁亥 癸卯 癸巳 庚申——**新盘**（讲义未标乾坤、未附生辰——大运「壬寅 辛丑 庚子 己亥 戊戌」逆排，丁（阴年）逆排为男——乾造；
+        //   丁亥年卯月之癸巳日庚申时见于 1707-03-13、1887-03-29、1947-03-15，皆申时，据「五马村李某」与「戊戌大运，癸酉年」取 1947-03-15——乾造戊戌运 1990–1999 含癸酉年 1993）：
+        //   「癸水日元生于卯月弱，时干庚金以时支申金为根（一次受伤）可生身为用。属身弱用印比。
+        //   日支巳火偏财为父，时支申金正印为母。
+        //   戊戌大运，癸酉年。戊土合绊癸水日元，日元癸水受伤不克偏财巳火。申酉戌三会绊不吉，时支申金被绊也不制偏财巳火，
+        //   与此同时申金正印也被重伤。此年父母双双去世。」
+        val li6 = chartOf(s("丁"), b("亥"), s("癸"), b("卯"), s("癸"), b("巳"), s("庚"), b("申"), fromYear = 1947, toYear = 1947)
+        val dyLi6 = DaYunCalculator.compute(li6, Gender.MALE)
+        val yLi6 = YunBoCalculator.analyze(li6, dyLi6, Gender.MALE)
+        assertEquals("1947-03-15T15:00", li6.birthDateTime.toString()) // 申时
+        assertEquals("出生后 2 年 11 个月 14 天起运", dyLi6.qiYunText)
+        assertEquals(listOf("壬寅运", "辛丑运", "庚子运", "己亥运", "戊戌运"), yLi6.yuns.take(5).map { it.yunName }) // 逆排——丁（阴年）生男；与讲义所列合
+        assertEquals(listOf("偏财", "比肩", "正印"), listOf("丁", "癸", "庚").map { tenGodOfStem(li6.dayPillar.stem, s(it)).chinese }) // 「才 比 日元 印」
+        assertEquals("日柱癸巳属甲申旬——旬空午未", yLi6.xunKongNote) // 「（午未空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yLi6.kongWangNotes)
+        // 「癸水日元生于卯月弱」「属身弱用印比」「（身弱用印比）」——**旺衰、格局皆合**：身弱·身弱格（扶抑）
+        assertEquals("身弱", yLi6.wangShuai)
+        assertEquals("身弱格（扶抑）", yLi6.geJu)
+        assertTrue(
+            yLi6.geJuNotes[0],
+            yLi6.geJuNotes[0].endsWith(
+                "本局：日元弱而犹有力之生扶——时干庚（贴日干、坐下有根、无伤——有力）；" +
+                    "无力之生扶：年支亥（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））、月干癸（虚浮无根（坐下卯不比不生））、" +
+                    "时支申（生扶、合绊之季令弱者受伤力重（第十章·二）——净受伤1次而无力）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。",
+            ),
+        )
+        // 「时干庚金以时支申金为根（一次受伤）可生身为用」——时干庚坐申有根；时支申与日支巳合绊一次（相合之季令弱者受伤力重）
+        assertEquals("巳申合绊（六合·合化水）——两方均减力〔第十章·二：相合为双方均受伤，日支巳旺受伤力轻、时支申弱受伤力重〕", yLi6.zhiYong.first { it.pair == "日支巳—时支申" }.text)
+        assertEquals(1, yLi6.zhiLiDu.first { it.label == "时支申" }.zhi)
+        assertEquals("庚生癸·力小（异性相生力小）", yLi6.ganGuanXi[2].actions[0]) // 「可生身为用」
+        // 「日支巳火偏财为父，时支申金正印为母」——称异：癸水见巳（本气丙）为正财，偏财为年干丁；时支申（本气庚）为正印✓
+        assertEquals("正财", tenGodOfBranch(li6.dayPillar.stem, li6.dayPillar.branch).chinese) // 「日支巳火偏财」——巳之本气丙为正财
+        assertEquals("偏财", tenGodOfStem(li6.dayPillar.stem, li6.yearPillar.stem).chinese) // 局中偏财——年干丁
+        assertEquals("正印", tenGodOfBranch(li6.dayPillar.stem, li6.hourPillar.branch).chinese) // 「时支申金正印」
+        // **六亲取法之注**——父：偏财年干丁（忌神）；继父：正财日支巳（忌神）；母：正印时干庚、时支申（皆用神）
+        assertEquals(
+            "父——偏财为父：年干丁（忌神；天干主外——外部环境；为坐下年支亥所克、为月干癸所克；季令处相之地）；" +
+                "继父——正财：日支巳（忌神；地支主内——内部环境；受制2次、得生1次；季令处相之地）",
+            yLi6.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：时干庚（用神；天干主外——外部环境；泄于日干癸；季令处囚之地）、时支申（用神；地支主内——内部环境；受制1次；季令处囚之地）；继母或干妈——偏印：局中无",
+            yLi6.liuQinNotes[2],
+        )
+        // 「戊戌大运，癸酉年」——戊戌运 1990–1999，1993 癸酉
+        val wuXu6 = yLi6.yuns.single { it.yunName.startsWith("戊戌") }
+        assertEquals("1990-1999", wuXu6.yearRange)
+        // 「戊土合绊癸水日元」——运干戊合月干癸、日干癸；是年流年干癸又合运干戊
+        assertEquals("运干戊合命局月干癸、日干癸（戊癸合化火）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", wuXu6.heNote)
+        assertTrue(
+            "${wuXu6.liuNianDuiYunNotes}",
+            wuXu6.liuNianDuiYunNotes.contains("1993癸酉：流年干癸合运干戊（戊癸合化火）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        // 「申酉戌三会绊不吉」——流年支酉与运支戌、命局时支申成三会西方金局
+        assertTrue(
+            "${wuXu6.liuNianZhiNotes}",
+            wuXu6.liuNianZhiNotes.contains("1993癸酉：流年支酉与运支戌、命局时支申成三会西方金局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论"),
+        )
+        // 「时支申金被绊也不制偏财巳火」——命局申、巳本相合绊（两方均减力）；「申金正印也被重伤」「日元癸水受伤不克偏财巳火」「此年父母双双去世」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(li6)
+            val strength = StrengthEngine.analyze(li6)
+            val teShu = TeShuGeJuCalculator.analyze(li6)
+            val jb = JinBiaoCalculator.analyze(li6, null, Gender.MALE)
+            println("[云博第十一章一节·父母 六例6 五马村李某] ${li6.birthDateTime} ${li6.fullBazi}｜云博：${yLi6.wangShuai}｜${yLi6.geJu}｜${yLi6.xunKongNote}")
+            println(
+                "[云博第十一章一节·父母 六例6 五马村李某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
