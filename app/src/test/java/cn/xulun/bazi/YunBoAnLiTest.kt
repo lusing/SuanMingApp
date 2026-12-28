@@ -1178,6 +1178,7 @@ class YunBoAnLiTest {
             C("第十章三节六亲作用论例3 绥凌荣某", arrayOf("癸", "卯", "庚", "申", "庚", "寅", "庚", "辰"), F, 1963, 1963, "身旺用财官伤", "身旺", "午未"),
             C("第十章三节六亲作用论例4 一书中命例", arrayOf("丙", "申", "庚", "子", "辛", "酉", "戊", "戌"), M, 1956, 1956, "身弱而不从（讲义标从强格）", "身弱", "子丑"),
             C("第十章三节六亲作用论例5 长山彤某", arrayOf("壬", "子", "丙", "午", "癸", "巳", "庚", "申"), M, 1972, 1972, "从强格", "身旺", "午未"),
+            // 第十一章一节·父母 一、例3「北京某市长之子」＝此盘同盘重出（2026-12-28 到）——前未标乾坤，据题「之子」定乾造；锚点见「云博案例锚点续二」
             C("第十章三节六亲作用论例6 王吉海提供", arrayOf("甲", "寅", "丁", "卯", "己", "巳", "癸", "酉"), M, 1974, 1974, "身弱用印比", "身弱", "戌亥"),
             C("第十章三节六亲作用论例7 乾", arrayOf("壬", "子", "壬", "寅", "辛", "巳", "乙", "未"), M, 1972, 1972, "从弱格", "身弱", "申酉"),
             C("第十章三节六亲作用论例8 乾", arrayOf("己", "卯", "甲", "戌", "丙", "戌", "戊", "子"), M, 1900, 2050, "身弱（讲义标从强格）", "身弱", "午未"),
@@ -4545,5 +4546,44 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章一节·父母 一、父母有能力为官 例3 北京某市长之子 甲寅 丁卯 己巳 癸酉——**同盘重出**（第十章三节·六亲作用论例六 易友王吉海提供一命例；
+        //   1974-03-29 酉时，同柱另见 2034-03-14；前未标乾坤，今据题「……之子」锚乾造——顺排；核对数不另计）：
+        //   「己土日元生于卯月弱，月干丁火印星与日支巳火印星均可化官生身为用神。身弱用印比。
+        //   局中时干癸水偏财忌神为父亲，在局中被日元己土克制大吉，父亲为官。也可以看成己土是癸水的官星，日元己土又有丁、巳火生身不弱克癸水偏财有力，
+        //   父为官不小。癸水不克丁火吉，父亲不但为官而且财运很好。」
+        val jiaYin = chartOf(s("甲"), b("寅"), s("丁"), b("卯"), s("己"), b("巳"), s("癸"), b("酉"), fromYear = 1974, toYear = 1975)
+        val dyJiaYin = DaYunCalculator.compute(jiaYin, Gender.MALE)
+        val yJiaYin = YunBoCalculator.analyze(jiaYin, dyJiaYin, Gender.MALE)
+        assertEquals("1974-03-29T17:00", jiaYin.birthDateTime.toString()) // 酉时
+        assertEquals("出生后 2 年 3 个月 5 天起运", dyJiaYin.qiYunText)
+        assertEquals(listOf("戊辰运", "己巳运", "庚午运", "辛未运", "壬申运"), yJiaYin.yuns.take(5).map { it.yunName }) // 顺排——甲（阳年）生男
+        assertEquals(listOf("正官", "偏印", "偏财"), listOf("甲", "丁", "癸").map { tenGodOfStem(jiaYin.dayPillar.stem, s(it)).chinese }) // 「官 枭 日元 才」
+        assertEquals("日柱己巳属甲子旬——旬空戌亥", yJiaYin.xunKongNote) // 「（戌亥空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yJiaYin.kongWangNotes)
+        // 「己土日元生于卯月弱」「身弱用印比」——身弱·身弱格（扶抑）（前例已合）；「月干丁火印星与日支巳火印星均可化官生身为用神」——月干丁、日支巳皆有力之印
+        assertEquals("身弱", yJiaYin.wangShuai)
+        assertEquals("身弱格（扶抑）", yJiaYin.geJu)
+        assertTrue(
+            "${yJiaYin.geJuNotes}",
+            yJiaYin.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——月干丁（贴日干、坐下有根、无伤——有力）、日支巳（生扶、无伤）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"),
+        )
+        assertEquals("印枭·比劫（扶持日元）：月干丁（偏印）、日支巳（正印）", yJiaYin.yongShenNotes[1])
+        assertEquals(listOf("甲生丁·力小（异性相生力小）"), yJiaYin.ganGuanXi[0].actions) // 年干甲生月干丁——官生印
+        assertEquals(listOf("丁生己·力大（同性相生力大）"), yJiaYin.ganGuanXi[1].actions) // 「丁……火生身」
+        assertEquals("财·官·伤（抑制日元）：年干甲（正官）、年支寅（正官）、月支卯（七杀）、时干癸（偏财）、时支酉（食神）", yJiaYin.yongShenNotes[2])
+        assertEquals(listOf("己克癸·力大（同性相克力大）"), yJiaYin.ganGuanXi[2].actions) // 「时干癸水偏财忌神为父亲，在局中被日元己土克制」
+        assertTrue("${yJiaYin.huaNotes}", yJiaYin.huaNotes.contains("时支酉生时干癸——酉金生癸水，时支酉金被时干癸水化泄")) // 前例「癸水偏财坐下逢生不弱」
+        // 「癸水不克丁火」——天干以相邻论：时干癸与月干丁隔位，不相作用（局中干关系唯年干—月干、月干—日干、日干—时干三条）
+        assertEquals(listOf("年干—月干", "月干—日干", "日干—时干"), yJiaYin.ganGuanXi.map { it.label })
+        // 六亲取法·父母：父——偏财时干癸（忌神；天干主外；得坐下时支酉之生、为日干己所克）；母——正印日支巳，偏印月干丁（继母或干妈）
+        assertEquals(
+            "父——偏财为父：时干癸（忌神；天干主外——外部环境；得坐下时支酉之生、为日干己所克；季令处休之地）；继父——正财：局中无",
+            yJiaYin.liuQinNotes[1],
+        )
+        assertEquals(
+            "母——正印为母：日支巳（用神；地支主内——内部环境；受制1次、得生1次；季令处相之地）；继母或干妈——偏印：月干丁（用神；天干主外——外部环境；得坐下月支卯之生、得年干甲之生、泄于日干己；季令处相之地）",
+            yJiaYin.liuQinNotes[2],
+        )
+        // 「父亲为官」「也可以看成己土是癸水的官星」（以父星为日主之变通取象——四节·（九）变通规律）「父为官不小」「财运很好」——取象与吉凶，不判
     }
 }
