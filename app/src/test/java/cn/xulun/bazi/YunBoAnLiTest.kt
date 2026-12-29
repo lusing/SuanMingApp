@@ -7040,5 +7040,56 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章三节·婚姻 七、婚姻不顺例 1）上集镇王某 壬子 壬寅 辛卯 庚寅——**同盘重出**（第八章四例四「例4；上集镇王某」、第十章四节·（十一）论格局高低 1 之例、
+        //   第十一章一节五之例1——第四次，2026-12-29 到；讲义题「七、婚姻不顺例」「1）、上集镇王某」——「七」之目自此开讲；未题乾坤——同前锚（1972-03-01 寅时，乾造；
+        //   一节五之例1 师题「乾」）；核对数不另计。**旺衰、格局皆合**（同前）：
+        //   「辛金日元从弱格。局中财星旺又逢生，本为富命，但此人贫穷，婚姻不顺。只因局中唯一化泄日元的壬水的用神被寅木正财化泄不吉，财星未启好作用，何来之富。
+        //   卯木偏财与时干庚金为正配，结婚之人必为二婚之人。卯木偏财为父，受日元辛金克制不吉父亲有一上臂受伤轻度残疾。实际此人现在至令未婚，处一对象为离婚之人，不富。」
+        val shangJiWang7 = chartOf(s("壬"), b("子"), s("壬"), b("寅"), s("辛"), b("卯"), s("庚"), b("寅"), fromYear = 1972, toYear = 1972)
+        val yShangJiWang7 = YunBoCalculator.analyze(shangJiWang7, DaYunCalculator.compute(shangJiWang7, Gender.MALE), Gender.MALE)
+        assertEquals("1972-03-01T03:00", shangJiWang7.birthDateTime.toString()) // 寅时
+        assertEquals(listOf("伤官", "伤官", "劫财"), listOf("壬", "壬", "庚").map { tenGodOfStem(shangJiWang7.dayPillar.stem, s(it)).chinese }) // 「伤 伤 日元 劫」
+        assertEquals("日柱辛卯属甲申旬——旬空午未", yShangJiWang7.xunKongNote) // 「（午未空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yShangJiWang7.kongWangNotes)
+        // 「辛金日元从弱格」「（从弱格）」——身弱·从弱格·从财、从食伤（从儿）
+        assertEquals("身弱", yShangJiWang7.wangShuai)
+        assertEquals("从弱格·从财、从食伤（从儿）", yShangJiWang7.geJu)
+        // 「局中财星旺又逢生」——月支寅季令处旺之地、得生二次（年支子、月干壬）；「局中唯一化泄日元的壬水」——日干辛生月干壬（伤官）；
+        //   「用神被寅木正财化泄」——「月干壬坐月支寅——壬水生寅木，寅木当令旺，壬水被寅木旺化」（引擎自「被旺化」一面言之——第十章四节·五例5 同式）；
+        //   「本为富命，但此人贫穷」「财星未启好作用，何来之富」——吉凶与应事，不判
+        assertEquals(2, yShangJiWang7.zhiLiDu.first { it.label == "月支寅" }.zeng)
+        assertEquals(
+            listOf("年支子水生月支寅木·力大（同性相生力大） → 得生", "月干壬水生月支寅木（同柱干生支） → 得生"),
+            yShangJiWang7.zhiLiDu.first { it.label == "月支寅" }.events,
+        )
+        assertTrue("${yShangJiWang7.ganHuaNotes}", yShangJiWang7.ganHuaNotes.contains("日干辛生月干壬——辛金生壬水，日干辛金被月干壬水化泄"))
+        assertEquals(listOf("月干壬坐月支寅——壬水生寅木，寅木当令旺，壬水被寅木旺化"), yShangJiWang7.huaNotes)
+        // 「卯木偏财与时干庚金为正配，结婚之人必为二婚之人」——卯本气乙于辛金为偏财✓；「正配」——配偶之「配」之法未授（同节六 卫生张某「午火与酉金为正配」、
+        //   一节二之例2「甲木正印与庚金正财为偏配」），不判；**六亲取法之注（配偶）**——「男命：妻——正财为妻：月支寅（……得生2次……）、时支寅（……受制1次……）；
+        //   妾、情人——偏财：日支卯（……受制1次……）」——师以偏财卯言其「配」
+        assertEquals("偏财", tenGodOfBranch(shangJiWang7.dayPillar.stem, shangJiWang7.dayPillar.branch).chinese)
+        assertTrue(
+            yShangJiWang7.liuQinNotes[4],
+            yShangJiWang7.liuQinNotes[4].contains(
+                "男命：妻——正财为妻：月支寅（用神；地支主内——内部环境；得生2次；季令处旺之地）、时支寅（用神；地支主内——内部环境；受制1次；季令处旺之地）；" +
+                    "妾、情人——偏财：日支卯（用神；地支主内——内部环境；受制1次；季令处旺之地）；"
+            ),
+        )
+        // 「卯木偏财为父，受日元辛金克制不吉」——同第十一章一节五之例1「局中卯为父，被日元辛金克制不吉」：「日干辛金克日支卯木·力大（同性）」✓；
+        //   「父亲有一上臂受伤轻度残疾」——对一节五之例1「父右上肢轻度残疾而且无头发」——取象与应事，不判；
+        //   「实际此人现在至令未婚，处一对象为离婚之人，不富」——「至令」疑当作「至今」；对第八章四例四「实际上此人之妻为二婚之人，与前夫已生有一子。与命主结婚后避孕不要孩子」——
+        //   婚否前后不合（彼曰已结婚、此曰至今未婚），待师示；「不富」——应事，不判
+        assertEquals("日干辛金克日支卯木·力大（同性）——天干作用地支，日支卯减力", yShangJiWang7.tongZhuNotes.first { it.startsWith("日干辛") })
+        run {
+            val old = YongShenCalculator.analyze(shangJiWang7)
+            val strength = StrengthEngine.analyze(shangJiWang7)
+            val teShu = TeShuGeJuCalculator.analyze(shangJiWang7)
+            val jb = JinBiaoCalculator.analyze(shangJiWang7, null, Gender.MALE)
+            println("[云博第十一章三节七·婚姻不顺例 1）上集镇王某] ${shangJiWang7.birthDateTime} ${shangJiWang7.fullBazi}｜云博：${yShangJiWang7.wangShuai}｜${yShangJiWang7.geJu}｜${yShangJiWang7.xunKongNote}")
+            println(
+                "[云博第十一章三节七·婚姻不顺例 1）上集镇王某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
