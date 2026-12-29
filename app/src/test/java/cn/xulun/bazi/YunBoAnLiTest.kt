@@ -1097,7 +1097,9 @@ class YunBoAnLiTest {
             C("例十六 郑孝胥", arrayOf("庚", "申", "庚", "辰", "丙", "午", "戊", "戌"), M, 1860, 1860, "身弱格（丙火日元弱不从）", "身弱", "寅卯"),
             // 例十七：讲义注「午未空」，而丁巳日在甲寅旬、旬空子丑——与讲义不合，待师示（此处锚定引擎之旬空）
             // 第十一章一节·父母 二、例2「绥凌张某」＝此盘同盘重出（第三次，2026-12-28 到）——讲义首列大运「辛酉 壬戌 癸亥 甲子 乙丑」，顺排，与此锚（男）合；新锚见「云博案例锚点续二」
-            C("例十七 上集张某", arrayOf("戊", "午", "庚", "申", "丁", "巳", "甲", "辰"), M, 1978, 1978, "身旺格", "身旺", "子丑"),
+            // 第十一章三节·婚姻 四、结婚应期例 2）乾造＝同盘重出（第四次，2026-12-29 到）——**讲义前后两断相反**：前三见皆曰「丁火坐巳为根又有甲木生为身旺格」（与此行同），
+            //   今曰「（从弱格）」「丁火日元生于申月弱……丁火日元从弱」——从今文计，旺衰、格局皆改计不合（见 YunBoCalculatorTest 旺弱核对、格局核对之「不合」）；此行仍从例十七之文
+            C("例十七 上集张某（三节四之例2 重出曰从弱——今文计不合）", arrayOf("戊", "午", "庚", "申", "丁", "巳", "甲", "辰"), M, 1978, 1978, "身旺格", "身旺", "子丑"),
             C("例十九 冯玉祥", arrayOf("壬", "午", "庚", "戌", "己", "酉", "庚", "午"), M, 1882, 1882, "从旺格", "身旺", "寅卯"),
             // 例二十 王市长＝第八章例二＝第十章四节·三 干支学说例1（2026-12-25 重出，讲义附大运「戊寅 己卯 庚辰 辛巳 壬午」顺排）：坤造——前二例初到时讲义未列大运，锚作男，今从讲义改女
             C("例二十 王市长", arrayOf("己", "亥", "丁", "丑", "丁", "未", "壬", "寅"), F, 1959, 1960, "身弱用印比", "身弱", "寅卯"),
@@ -6591,6 +6593,76 @@ class YunBoAnLiTest {
             println("[云博第十一章三节四·结婚应期例 泥尔河刘某] ${liuMou.birthDateTime} ${liuMou.fullBazi}｜云博：${yLiuMou.wangShuai}｜${yLiuMou.geJu}｜${yLiuMou.xunKongNote}")
             println(
                 "[云博第十一章三节四·结婚应期例 泥尔河刘某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章三节·婚姻 四、结婚应期例 2）乾造 戊午 庚申 丁巳 甲辰——**同盘重出**（第六章·5 例十七 上集张某、第七章七例六 张某、第十一章一节二之例2 绥凌张某——第四次，
+        //   2026-12-29 到；讲义明题「乾造」——与锚合；1978-08-23 辰时同前锚；大运「辛酉 壬戌 癸亥 甲子 乙丑」与讲义所列合，壬戌运 1993–2002 含壬午年 2002；核对之盘数不另计——
+        //   **然讲义前后两断相反，从今文计：旺衰、格局皆改计不合**）：前三见皆曰「丁火坐巳为根又有甲木生为身旺格」（标「（从弱格）」与文不合，从其文——此前相合）；
+        //   今曰「（从弱格）」「丁火日元生于申月弱……丁火日元从弱」——
+        //   「丁火日元生于申月弱，年支午火被年干戊土化泄无力，日支巳火二次受伤已无力帮身，时干甲木生于申月弱又无根，丁火日元从弱，辰土晦巳火作用非凡。
+        //   申金正财为妻，临月令旺妻长相漂亮。结婚必在申金财星不受伤之年，日支巳火被辰土重克几平无克申之力，年支午虽被年干戊土泄，但戊土生于申月弱又被庚金旺泄，
+        //   戊土泄午火力微，制住午火时财星无伤才能结婚。壬戌大运，壬午年。二壬水合绊丁火，戌土合绊年支午火大吉，申金正财无伤，此年结婚。」
+        val jieHun2 = chartOf(s("戊"), b("午"), s("庚"), b("申"), s("丁"), b("巳"), s("甲"), b("辰"), fromYear = 1978, toYear = 1979)
+        val dyJieHun2 = DaYunCalculator.compute(jieHun2, Gender.MALE)
+        val yJieHun2 = YunBoCalculator.analyze(jieHun2, dyJieHun2, Gender.MALE)
+        assertEquals("1978-08-23T07:00", jieHun2.birthDateTime.toString()) // 辰时
+        assertEquals("日柱丁巳属甲寅旬——旬空子丑", yJieHun2.xunKongNote) // 「（子丑空）」——局中无空亡之支
+        // 「丁火日元生于申月弱」——**旺衰不合（从今文计）**：引擎依前三见之文以身旺论——日支巳火为日主坐下之根，二次受伤而制神皆受伤、力未尽失（第七章·七例3），又得时干甲生身
+        assertEquals("身旺", yJieHun2.wangShuai)
+        assertTrue(yJieHun2.wangShuaiNote, yJieHun2.wangShuaiNote.endsWith("以身旺论（例十七「丁火坐巳为根又有甲木生为身旺格」）：日主旺"))
+        // 「年支午火被年干戊土化泄无力」——「年支午生年干戊——午火生戊土，年支午火被年干戊土化泄」✓
+        assertTrue("${yJieHun2.huaNotes}", yJieHun2.huaNotes.contains("年支午生年干戊——午火生戊土，年支午火被年干戊土化泄"))
+        // 「日支巳火二次受伤已无力帮身」「辰土晦巳火作用非凡」「日支巳火被辰土重克」——日支巳受制二次（巳申合绊、时支辰泄巳〔晦火〕）✓；「已无力帮身」——称异：
+        //   引擎「日支虽二次受伤仍有生身之力（第七章·七例3）」（制神月支申为年支午所克、时支辰为时干甲所克——受伤则不任制）
+        assertEquals(
+            listOf("巳申合绊（六合·合化水）——两方均减力 → 减力", "时支辰泄日支巳——辰丑土之中藏水，不克水、泄火（晦火），巳火减力 → 减力（被泄晦）"),
+            yJieHun2.zhiLiDu.first { it.label == "日支巳" }.events,
+        )
+        assertEquals("时支辰泄日支巳——辰丑土之中藏水，不克水、泄火（晦火），巳火减力", yJieHun2.zhiYong.first { it.pair == "日支巳—时支辰" }.text)
+        assertTrue(yJieHun2.riZhiNote, yJieHun2.riZhiNote.contains("然制神月支申、时支辰皆受伤——受伤则不任制，日支虽二次受伤仍有生身之力（第七章·七例3）"))
+        // 「时干甲木生于申月弱又无根」——称异：引擎以甲坐辰藏干乙为根（贴日干、坐下有根、无伤——有力；第八章例一 癸巳 甲子 丁酉 甲辰「甲木生身为用神」同式）
+        // 「丁火日元从弱」「（从弱格）」——**格局不合（从今文计）**：引擎身旺格（扶抑）
+        assertEquals("身旺格（扶抑）", yJieHun2.geJu)
+        assertTrue(
+            yJieHun2.geJuNotes[0],
+            yJieHun2.geJuNotes[0].endsWith("本局：日元旺而克泄耗犹有力——年干戊、月干庚、月支申、时支辰；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。"),
+        )
+        // 「戊土生于申月弱又被庚金旺泄，戊土泄午火力微」——「年干戊生月干庚——戊土生庚金，年干戊土被月干庚金化泄」✓、「戊生庚·力大（同性相生力大）」
+        assertTrue("${yJieHun2.ganHuaNotes}", yJieHun2.ganHuaNotes.contains("年干戊生月干庚——戊土生庚金，年干戊土被月干庚金化泄"))
+        assertEquals(listOf("戊生庚·力大（同性相生力大）"), yJieHun2.ganGuanXi[0].actions)
+        // 「申金正财为妻，临月令旺」——月支申本气庚于丁火为正财✓、季令处旺之地；**六亲取法之注（配偶）**——「男命：妻——正财为妻：月干庚（用神；……）、月支申（用神；……受制2次；
+        //   季令处旺之地）；妾、情人——偏财：局中无」（引擎身旺格、师今文从弱格——财皆为用神，此注不随格局之不合而异）；「妻长相漂亮」「结婚必在申金财星不受伤之年」
+        //   「制住午火时财星无伤才能结婚」——取象与应期，不判
+        assertEquals("正财", tenGodOfBranch(jieHun2.dayPillar.stem, jieHun2.monthPillar.branch).chinese)
+        assertTrue(
+            yJieHun2.liuQinNotes[4],
+            yJieHun2.liuQinNotes[4].contains(
+                "男命：妻——正财为妻：月干庚（用神；天干主外——外部环境；得年干戊之生、为日干丁所克；季令处旺之地）、" +
+                    "月支申（用神；地支主内——内部环境；受制2次；季令处旺之地）；妾、情人——偏财：局中无；"
+            ),
+        )
+        // 「壬戌大运，壬午年。二壬水合绊丁火」——壬戌运 1993–2002：「运干壬合命局日干丁（丁壬合化木）」、2002「流年干壬合命局日干丁（丁壬合化木）」✓；
+        //   「戌土合绊年支午火」——「运支戌合命局年支午（午戌合绊·墓地半合·合化火）——戌增力、午减力」✓（2002 流年支午即命局年支午、合运支戌）；
+        //   「申金正财无伤」——引擎并列「流年支午克命局月支申·火克金」、运「运支戌克命局月支申——未戌土之中藏火，克金」，师谓无伤（午为戌所合绊）——推断，不判；
+        //   「大吉」「此年结婚」——吉凶与应事，不判
+        val renXu = yJieHun2.yuns.single { it.yunName.startsWith("壬戌") }
+        assertEquals("1993-2002", renXu.yearRange)
+        assertEquals("运干壬合命局日干丁（丁壬合化木）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", renXu.heNote)
+        assertTrue("${renXu.yunZhiNotes}", renXu.yunZhiNotes.contains("运支戌合命局年支午（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
+        assertTrue("${renXu.yunZhiShengKeNotes}", renXu.yunZhiShengKeNotes.contains("运支戌克命局月支申——未戌土之中藏火，克金"))
+        assertTrue("${renXu.liuNianNotes}", renXu.liuNianNotes.contains("2002壬午：流年干壬合命局日干丁（丁壬合化木）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertTrue("${renXu.liuNianDuiYunNotes}", renXu.liuNianDuiYunNotes.contains("2002壬午：流年支午合运支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力"))
+        assertTrue("${renXu.liuNianLaiYunNotes}", renXu.liuNianLaiYunNotes.contains("2002壬午：命局之干支来到流年上——流年干壬不在命局、支午即命局年支午"))
+        assertTrue("${renXu.liuNianZhiShengKeNotes}", renXu.liuNianZhiShengKeNotes.contains("2002壬午：流年支午克命局月支申·火克金"))
+        run {
+            val old = YongShenCalculator.analyze(jieHun2)
+            val strength = StrengthEngine.analyze(jieHun2)
+            val teShu = TeShuGeJuCalculator.analyze(jieHun2)
+            val jb = JinBiaoCalculator.analyze(jieHun2, null, Gender.MALE)
+            println("[云博第十一章三节四·结婚应期例 乾造 戊午 庚申 丁巳 甲辰] ${jieHun2.birthDateTime} ${jieHun2.fullBazi}｜云博：${yJieHun2.wangShuai}｜${yJieHun2.geJu}｜${yJieHun2.xunKongNote}")
+            println(
+                "[云博第十一章三节四·结婚应期例 乾造 戊午 庚申 丁巳 甲辰·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
