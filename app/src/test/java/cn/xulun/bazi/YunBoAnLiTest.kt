@@ -1284,6 +1284,7 @@ class YunBoAnLiTest {
             C("第十章四节十五·特殊的命局 例 乾 叔嫂同床", arrayOf("甲", "寅", "庚", "午", "己", "亥", "乙", "丑"), M, 1974, 1975, "身旺格", "身旺", "辰巳"),
             // 第十章四节十五·特殊的命局 又例 乙巳 癸未 癸未 丙辰——「此命局从弱格，时干丙火正财为用神」：时支辰为官杀而非生扶（辰丑之于壬癸水唯日支论通根身库——
             //   2026-12-28 收窄），月干癸虚浮无根——从弱格·从官杀（合；讲义未附生辰，乙巳年未月之癸未日见于 1965-07-28、2025-07-13（皆辰时），据「上中学」取 1965）
+            //   〔2026-12-30：第十一章三节·八 克妻二婚例「绥凌张某」＝此盘同盘重出（第二次）——「辰土虽为湿土却不为癸水之根」（他位之辰于壬癸日主不为根——明文）；新锚见「云博案例锚点续四」〕
             C("第十章四节十五·特殊的命局 又例", arrayOf("乙", "巳", "癸", "未", "癸", "未", "丙", "辰"), M, 1965, 1966, "从弱格", "身弱", "申酉"),
             // 第十章四节十六·信息的同步性 例 小男孩 丁丑 辛亥 甲子 癸酉——「月令戌空〔当作月令亥空〕，以年支丑土为令，甲木日元生于丑年弱……此甲木日元必弱」：
             //   月支亥空亡以年支丑为令；日支子、时干癸为有力之生扶——身弱格（扶抑）（旺衰合；讲义未注格局之名；讲义未附生辰，丁丑年亥月之甲子日见于 1937-12-03、
@@ -7288,6 +7289,72 @@ class YunBoAnLiTest {
             println("[云博第十一章三节七·婚姻不顺例 3）海伦周某] ${zhouMou.birthDateTime} ${zhouMou.fullBazi}｜云博：${yZhouMou.wangShuai}｜${yZhouMou.geJu}｜${yZhouMou.xunKongNote}")
             println(
                 "[云博第十一章三节七·婚姻不顺例 3）海伦周某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章三节·婚姻 八、克妻二婚例 绥凌张某 乙巳 癸未 癸未 丙辰（**同盘重出第二次**，2026-12-30 到；讲义题「八、克妻二婚例」「绥凌张某」——「八」之目自此开讲；
+        //   ＝第十章四节·（十五）特殊的命局 又例（2026-12-28 到）；未附生辰——乙巳年未月之癸未日丙辰时见于 1965-07-28、2025-07-13（皆辰时；1905 之未月无此日），
+        //   据「上中学」取 1965；「其妻」「命主会有二婚命」——男命；同前锚 1965-07-28 辰时，乾造。**旺衰、格局皆合**（读数同前，核对数不另计）：
+        //   「癸水日元生于未月弱，月令癸水无根又受制，辰土虽为湿土却不为癸水之根，癸水日元从弱。辰土偏官晦丙火正财为凶，辰土又不受制，断其妻结婚之前受过男人污辱。
+        //   未土坐下克身此人为老板命。实际此人之妻在上中学时被男人污辱。我断此人之妻会亡于己前，命主会有二婚命。」）
+        val zhangKeQi = chartOf(s("乙"), b("巳"), s("癸"), b("未"), s("癸"), b("未"), s("丙"), b("辰"), fromYear = 1965, toYear = 1966)
+        val dyZhangKeQi = DaYunCalculator.compute(zhangKeQi, Gender.MALE)
+        val yZhangKeQi = YunBoCalculator.analyze(zhangKeQi, dyZhangKeQi, Gender.MALE)
+        assertEquals("1965-07-28T07:00", zhangKeQi.birthDateTime.toString()) // 辰时
+        assertEquals("出生后 6 年 10 个月 13 天起运", dyZhangKeQi.qiYunText)
+        assertEquals(listOf("壬午运", "辛巳运", "庚辰运", "己卯运", "戊寅运"), yZhangKeQi.yuns.take(5).map { it.yunName }) // 逆排——乙（阴年）生男（讲义未列大运）
+        assertEquals("日柱癸未属甲戌旬——旬空申酉", yZhangKeQi.xunKongNote) // 「（申酉空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yZhangKeQi.kongWangNotes)
+        assertEquals(listOf("食神", "比肩", "正财"), listOf("乙", "癸", "丙").map { tenGodOfStem(zhangKeQi.dayPillar.stem, s(it)).chinese }) // 「食 比 日元 财」
+        // 「癸水日元生于未月弱」——身弱✓；「月令癸水无根又受制」——「月令」当作「月干」（月支为未；同三节续例 绥凌石某）：月干癸虚浮无根（坐下未不比不生）、
+        //   为坐下月支未所克、泄于年干乙✓
+        assertEquals("身弱", yZhangKeQi.wangShuai)
+        assertTrue(
+            yZhangKeQi.wangShuaiNote,
+            yZhangKeQi.wangShuaiNote.startsWith("第七章·一：月令为命局干支旺衰之主宰——癸水生未月，令为日主之官杀，以弱论") && yZhangKeQi.wangShuaiNote.endsWith("：日主弱"),
+        )
+        assertEquals(
+            listOf("月支未土克月干癸水·力大（同性）——地支作用天干，月干癸减力", "日支未土克日干癸水·力大（同性）——地支作用天干，日干癸减力"),
+            yZhangKeQi.tongZhuNotes,
+        ) // 「月干癸水……受制」「未土坐下克身」
+        assertEquals(listOf("月干癸生年干乙——癸水生乙木，月干癸水被年干乙木化泄"), yZhangKeQi.ganHuaNotes)
+        // 「辰土虽为湿土却不为癸水之根」「癸水日元从弱」「（从弱格）」——格局合（同前锚）：时支辰为官杀、不入生扶（辰丑之于壬癸水唯日支论通根身库——2026-12-28 收窄；
+        //   今师明文「辰土虽为湿土却不为癸水之根」——他位之辰于壬癸日主不为根），月干癸虚浮无根——从弱格·从官杀
+        assertEquals("从弱格·从官杀", yZhangKeQi.geJu)
+        assertTrue(
+            yZhangKeQi.geJuNotes[0],
+            yZhangKeQi.geJuNotes[0].endsWith("本局：日元弱而无有力之生扶——月干癸（虚浮无根（坐下未不比不生））；克泄耗：从官杀（官杀）3字、从财（财）2字、从食伤（食伤）1字——从其旺者：从弱格·从官杀。"),
+        )
+        assertEquals("印枭·比劫（扶持日元）：月干癸（比肩）", yZhangKeQi.yongShenNotes[1]) // 生扶之列无时支辰——「不为癸水之根」
+        assertEquals("正官", tenGodOfBranch(zhangKeQi.dayPillar.stem, zhangKeQi.hourPillar.branch).chinese) // 「辰土偏官」——称异：辰本气戊为正官
+        // 「辰土偏官晦丙火正财为凶」——时干丙正财✓；「晦」——时干丙坐时支辰，丙火被坐下辰土晦伤✓（前见〔四节·（十五）又例〕曰「重克」，今曰「晦」——与引擎同）；
+        //   「为凶」——吉凶不判
+        assertEquals("正财", tenGodOfStem(zhangKeQi.dayPillar.stem, zhangKeQi.hourPillar.stem).chinese) // 「丙火正财」
+        assertTrue(
+            "${yZhangKeQi.huaNotes}",
+            yZhangKeQi.huaNotes.contains("时干丙坐时支辰——丙火生辰土，辰丑土之中藏水、泄火（晦火），丙火被坐下辰土晦伤"),
+        )
+        // 「辰土又不受制」——**称异**：引擎依第二章·8「辰未论刑」记日支未—时支辰相刑、时支辰受伤一次；师曰不受制（第七章例五「辰土在局中不受制」——年支未、月支辰相邻，
+        //   同此）——待师示，判法不改
+        assertEquals("辰未相刑——两方受伤", yZhangKeQi.zhiYong.first { it.pair == "日支未—时支辰" }.text)
+        assertEquals(1, yZhangKeQi.zhiLiDu[3].zhi) // 时支辰受制一次（相刑）
+        // 「丙火为妻」「晦丙火正财」——**六亲取法之注（配偶）**：妻星（正财）年支巳、时干丙并见（引擎并列），师独举时干丙（一节四之例1「偏财四字师独举日支辰」同）；
+        //   从弱格：财官为用神——「时干丙（用神；……泄于坐下时支辰、为日干癸所克……）」；「妾、情人——偏财：局中无」
+        assertTrue(
+            yZhangKeQi.liuQinNotes[4],
+            yZhangKeQi.liuQinNotes[4].contains(
+                "男命：妻——正财为妻：年支巳（用神；地支主内——内部环境；得生1次；季令处休之地）、时干丙（用神；天干主外——外部环境；泄于坐下时支辰、为日干癸所克；季令处休之地）；妾、情人——偏财：局中无；",
+            ),
+        )
+        // 「断其妻结婚之前受过男人污辱」「此人为老板命」「此人之妻会亡于己前」「命主会有二婚命」——取象、吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(zhangKeQi)
+            val strength = StrengthEngine.analyze(zhangKeQi)
+            val teShu = TeShuGeJuCalculator.analyze(zhangKeQi)
+            val jb = JinBiaoCalculator.analyze(zhangKeQi, null, Gender.MALE)
+            println("[云博第十一章三节八·克妻二婚例 绥凌张某] ${zhangKeQi.birthDateTime} ${zhangKeQi.fullBazi}｜云博：${yZhangKeQi.wangShuai}｜${yZhangKeQi.geJu}｜${yZhangKeQi.xunKongNote}")
+            println(
+                "[云博第十一章三节八·克妻二婚例 绥凌张某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
