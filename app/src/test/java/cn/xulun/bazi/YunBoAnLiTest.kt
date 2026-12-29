@@ -6141,5 +6141,85 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章三节·婚姻 二、丈夫为官克夫例 绥凌宋某 癸卯 癸亥 丁丑 壬寅＝第十章四节·（十二）序延性 例二 绥棱宋某 **同盘重出（第二次，2026-12-29 到）**——
+        //   地名前后不一（绥棱、绥凌）；未标乾坤、未附生辰——癸卯年亥月之丁丑日壬寅时见于 1963-11-30、2023-11-15，皆寅时，同前锚取 1963-11-30 寅时
+        //   （坤造丁卯运 1996–2005 含庚辰年 2000）；大运「甲子 乙丑 丙寅 丁卯 戊辰」顺排，癸（阴年）——坤造，与前锚合。
+        //   **旺衰、格局皆合**（同盘重出，不另计；引擎无改、注文无改）：
+        //   「丁火日元生于亥月弱，年支卯木及时支寅木生于亥月旺又逢生，寅卯木虽然不生日元丁火但是在局中很旺又逢生。丁火日元不从弱，身弱用印比。
+        //   壬水为正官，癸水为偏官，身弱正偏官贴近克身，命主必婚姻不顺有情人。壬水正官合身夫妻感情不好，壬水坐下寅木旺泄，丈夫有能力为官。
+        //   丁卯大运，庚辰年。寅卯辰三会绊，寅木被绊不制壬水，庚金又生壬水正官，壬水正官无制又逢生大凶，丈夫溺水身亡。」
+        val songKe = chartOf(s("癸"), b("卯"), s("癸"), b("亥"), s("丁"), b("丑"), s("壬"), b("寅"), fromYear = 1963, toYear = 1963)
+        val dySongKe = DaYunCalculator.compute(songKe, Gender.FEMALE)
+        val ySongKe = YunBoCalculator.analyze(songKe, dySongKe, Gender.FEMALE)
+        assertEquals("1963-11-30T03:00", songKe.birthDateTime.toString()) // 寅时
+        assertEquals("出生后 2 年 8 个月 6 天起运", dySongKe.qiYunText)
+        assertEquals(
+            listOf("甲子运1966-1975", "乙丑运1976-1985", "丙寅运1986-1995", "丁卯运1996-2005", "戊辰运2006-2015"),
+            ySongKe.yuns.take(5).map { it.yunName + it.yearRange },
+        ) // 顺排——癸（阴年）生女；与讲义所列合
+        assertEquals(listOf("七杀", "七杀", "正官"), listOf("癸", "癸", "壬").map { tenGodOfStem(songKe.dayPillar.stem, s(it)).chinese }) // 「杀 杀 日元 官」
+        assertEquals(
+            listOf("正印", "偏印", "劫财", "比肩", "伤官"),
+            listOf("甲", "乙", "丙", "丁", "戊").map { tenGodOfStem(songKe.dayPillar.stem, s(it)).chinese },
+        ) // 大运「印 枭 劫 比 伤」——运干之十神
+        assertEquals("日柱丁丑属甲戌旬——旬空申酉", ySongKe.xunKongNote) // 「（申酉空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), ySongKe.kongWangNotes)
+        // 「丁火日元生于亥月弱」「丁火日元不从弱，身弱用印比」「（身弱用印比）」——**旺衰、格局皆合**：身弱·身弱格（扶抑）
+        assertEquals("身弱", ySongKe.wangShuai)
+        assertEquals("身弱格（扶抑）", ySongKe.geJu)
+        assertTrue(
+            ySongKe.geJuNotes[0],
+            ySongKe.geJuNotes[0].contains(
+                "本局：日元弱而犹有力之生扶——时支寅（生扶、无伤）；无力之生扶：年支卯（不邻日支，不直接生身（第十章·一 4「年干年支不与日干日支发生直接作用」））；" +
+                    "弱而扶得起——身弱格（扶抑格）",
+            ),
+        )
+        // 「年支卯木及时支寅木生于亥月旺又逢生」——卯、寅季令处相之地；卯得生二次（亥卯合绊之增力、年干癸之生），寅得生一次（时干壬之生）、皆不受制；
+        //   「寅卯木虽然不生日元丁火但是在局中很旺又逢生」——称异：引擎以时支寅（邻日支、无伤）为有力之生扶、年支卯不直接生身；师谓寅卯皆不生日元而以「很旺又逢生」断不从弱——结局同
+        assertEquals("亥卯合绊（生地半合·合化木）——年支卯增力、月支亥减力〔第十章·二：相合为双方均受伤，月支亥旺受伤力轻、年支卯弱受伤力重〕", ySongKe.zhiYong.first { it.pair == "年支卯—月支亥" }.text)
+        assertEquals(2, ySongKe.zhiLiDu.first { it.label == "年支卯" }.zeng)
+        assertEquals(1, ySongKe.zhiLiDu.first { it.label == "时支寅" }.zeng)
+        assertEquals(0, ySongKe.zhiLiDu.first { it.label == "时支寅" }.zhi)
+        // 「壬水为正官，癸水为偏官，身弱正偏官贴近克身」——月干癸贴日干克身（年干癸不贴）；「壬水正官合身」——日干丁—时干壬丁壬相合互绊（并壬克丁）
+        assertEquals(
+            listOf("丁癸相冲——相冲双方均减力，旺者减力小，弱者减力大（丁之火力弱，减力大）", "癸克丁·力大（同性相克力大）"),
+            ySongKe.ganGuanXi[1].actions,
+        )
+        assertEquals(
+            listOf("丁壬相合·合化木（四九之合）——命局相邻二干不以化论，相合为互绊", "壬克丁·力小（异性相克力小）"),
+            ySongKe.ganGuanXi[2].actions,
+        )
+        // 「壬水坐下寅木旺泄」——「时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄」
+        assertTrue("${ySongKe.huaNotes}", ySongKe.huaNotes.contains("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄"))
+        // **六亲取法之注（配偶）**——夫：正官 月支亥（本气壬）、时干壬；偏夫、情人：偏官（七杀）年干癸、月干癸（皆忌神——身弱格）——「命主必婚姻不顺有情人」之情人即偏官
+        assertTrue(
+            ySongKe.liuQinNotes[4],
+            ySongKe.liuQinNotes[4].contains(
+                "女命：夫——正官为夫：月支亥（忌神；地支主内——内部环境；受制1次；季令处旺之地）、时干壬（忌神；天干主外——外部环境；泄于坐下时支寅、与日干丁相合（互绊）、克日干丁；季令处旺之地）；" +
+                    "偏夫、情人——偏官（七杀）：年干癸（忌神；天干主外——外部环境；泄于坐下年支卯；季令处旺之地）、月干癸（忌神；天干主外——外部环境；克日干丁；季令处旺之地）；",
+            ),
+        )
+        // 「丁卯大运」——1996–2005；「庚辰年」——2000 在其中；「寅卯辰三会绊」——流年支辰与年支卯、时支寅成三会东方木局（前例〔四节十二例二〕曰「三合绊」——今曰三会，与引擎之名合）；
+        //   「庚金又生壬水正官」——流年干庚生时干壬·力大
+        val dingMaoKe = ySongKe.yuns.single { it.yunName.startsWith("丁卯") }
+        assertEquals("1996-2005", dingMaoKe.yearRange)
+        assertEquals("运干丁合命局时干壬（丁壬合化木）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", dingMaoKe.heNote)
+        assertTrue(
+            "${dingMaoKe.liuNianZhiNotes}",
+            dingMaoKe.liuNianZhiNotes.contains("2000庚辰：流年支辰与命局年支卯、时支寅成三会东方木局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论"),
+        )
+        assertTrue("${dingMaoKe.liuNianGanNotes}", dingMaoKe.liuNianGanNotes.contains("2000庚辰：流年干庚生时干壬·力大（同性相生力大）"))
+        // 「寅木被绊不制壬水」「壬水正官无制又逢生大凶，丈夫溺水身亡」——推断与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(songKe)
+            val strength = StrengthEngine.analyze(songKe)
+            val teShu = TeShuGeJuCalculator.analyze(songKe)
+            val jb = JinBiaoCalculator.analyze(songKe, null, Gender.FEMALE)
+            println("[云博第十一章三节·婚姻 二 丈夫为官克夫例 绥凌宋某（同盘重出）] ${songKe.birthDateTime} ${songKe.fullBazi}｜云博：${ySongKe.wangShuai}｜${ySongKe.geJu}｜${ySongKe.xunKongNote}")
+            println(
+                "[云博第十一章三节·婚姻 二 丈夫为官克夫例 绥凌宋某（同盘重出）·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
