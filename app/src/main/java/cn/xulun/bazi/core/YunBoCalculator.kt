@@ -451,9 +451,13 @@ object YunBoCalculator {
      * 六亲取法·兄弟姐妹（第十一章·第二节 兄弟姐妹——明文，2026-12-29 到）：「测算兄弟姐妹，在命局中看比肩劫财。比肩为同性，劫财为异性。
      * 看同事，朋友，同学也是从命局中的比肩劫财来论。」「简单归纳为一句话看命局中比肩劫财所启的作用大小及好坏作用而断」
      * ——比肩、劫财之字同父母星之例列其为用神、忌神、内外、得失、季令；所应兄弟抑姐妹，讲义二例不一（一例1：比肩为兄弟、劫财为姐妹；
-     * 二之例〔乾〕：劫财〔月令申金〕为兄弟——哥哥），不别男女、只并列二例，待师示；手足之数与吉凶不判。末行。
+     * 二之例〔乾〕：劫财〔月令申金〕为兄弟——哥哥），不别男女、只并列二例，待师示；手足之数与吉凶不判。四行。
+     * 六亲取法·配偶（第十一章·第三节 婚姻——明文，2026-12-29 到）：「测算婚姻男命以正财为妻，无正财以偏财为妻，偏财亦为妾、情人；
+     * 女命以正官为夫，无正官以偏官为夫，偏官亦为偏夫、情人。」「财官在局中在启作用大小及所启的作用好坏决定婚姻配偶能力。
+     * 夫妻感情是财或官与日元的作用关系来定」——配偶星之字同上列其用忌、内外、得失、季令；乾坤依 [gender]（界面恒传之），未传者两读并列；
+     * 配偶之能力、夫妻之感情不判。末行。
      */
-    private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String): List<String> {
+    private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String, gender: Gender?): List<String> {
         val zi = ziLeis(bazi)
         val ling = lingOf(bazi)
         val kong = kongZhiOf(bazi)
@@ -501,6 +505,8 @@ object YunBoCalculator {
         val pianYin = list("偏印")
         val biJian = list("比肩")
         val jieCai = list("劫财")
+        val zhengGuan = list("正官")
+        val pianGuan = list("七杀")
         // 四、命中有二母 例1 宝田村李某 丁卯 戊申 辛丑 庚寅「局中有正偏二印均生身，有二母之象。实际此人从小送人在养母家长大。
         // 丑土偏印坐下生身，养母对他很好」、例2 坤 戊申 丁巳 辛丑 庚寅「戊土为正印，丑土为偏印，此人有二母之相。丑土偏印坐下生身力大，
         // 从小送人在养母家长大，而且养母对她很好」——正印、偏印并见者记「二母之相」；例2 之正印在年干（不贴日干）而师亦断二母，
@@ -529,6 +535,30 @@ object YunBoCalculator {
             pianYin.isNotEmpty() -> "母——正印：局中无；无正印，偏印亦为母：${join(pianYin)}"
             else -> "母——正印、偏印：局中无（母星不现）"
         }
+        // 第十一章·第三节 婚姻（明文——2026-12-29 到）：「测算婚姻男命以正财为妻，无正财以偏财为妻，偏财亦为妾、情人；女命以正官为夫，
+        // 无正官以偏官为夫，偏官亦为偏夫、情人。」「财官在局中在启作用大小及所启的作用好坏决定婚姻配偶能力。夫妻感情是财或官与日元的作用关系来定。」
+        // ——配偶星之字同父母星之例列其为用神、忌神、内外、得失、季令；配偶之能力、夫妻之感情不判。
+        // 乾坤依调用方所传入者（界面恒传之）；未传入者两读并列。
+        fun qi() = when {
+            zhengCai.isNotEmpty() -> "妻——正财为妻：${join(zhengCai)}；妾、情人——偏财：${join(pianCai)}"
+            pianCai.isNotEmpty() -> "妻——正财：局中无；无正财，偏财亦为妻：${join(pianCai)}"
+            else -> "妻星（正财、偏财）：局中不现"
+        }
+        fun fu() = when {
+            zhengGuan.isNotEmpty() -> "夫——正官为夫：${join(zhengGuan)}；偏夫、情人——偏官（七杀）：${join(pianGuan)}"
+            pianGuan.isNotEmpty() -> "夫——正官：局中无；无正官，偏官（七杀）亦为夫：${join(pianGuan)}"
+            else -> "夫星（正官、偏官）：局中不现"
+        }
+        val peiOuBody = when (gender) {
+            Gender.MALE -> "男命：${qi()}"
+            Gender.FEMALE -> "女命：${fu()}"
+            else -> "乾坤未定——男命：${qi()}；女命：${fu()}"
+        }
+        val peiOu =
+            "配偶取法（第十一章·第三节 婚姻——明文）：「测算婚姻男命以正财为妻，无正财以偏财为妻，偏财亦为妾、情人；女命以正官为夫，" +
+                "无正官以偏官为夫，偏官亦为偏夫、情人。」「财官在局中在启作用大小及所启的作用好坏决定婚姻配偶能力。夫妻感情是财或官与日元的作用关系来定。」" +
+                "——以天干＋地支本气计（藏干不计），同父母星之例列其为用神、忌神（依格局）、在天干主外抑在地支主内、在局中之得失与季令之地；${peiOuBody}；" +
+                "配偶之能力、夫妻之感情——视财官所启作用之大小好坏、财官与日元之作用关系而定，不判"
         return listOf(
             "六亲取法·父母（第十一章·第一节 父母——明文）：「测算父母在八字中是以偏财为父，正印为母。无偏财正财亦为父，无正印偏印亦为母，" +
                 "正财为继父，偏印也为继母或干妈。」「财、印在命局中为用逢生或旺相吉，衰弱或逢制凶；为忌神衰弱或受制主吉，逢生或旺时主凶。" +
@@ -548,6 +578,7 @@ object YunBoCalculator {
                 "二节一例1「时干甲木比肩为兄弟」「月干乙木劫财逢年干癸水生，姐妹、朋友均有能力」，二之例（乾）「月令申金为兄弟」（申为劫财）「哥哥入狱」——待师示；" +
                 "比肩：${join(biJian)}；劫财：${join(jieCai)}；同事、朋友、同学亦从比肩劫财论；" +
                 "「简单归纳为一句话看命局中比肩劫财所启的作用大小及好坏作用而断」——手足情深、得朋友之力，抑兄弟反目、常犯小人，不判",
+            peiOu,
         )
     }
 
@@ -1039,7 +1070,7 @@ object YunBoCalculator {
 
     // ── 总入口 ──
 
-    @Suppress("UNUSED_PARAMETER") // gender：格局／大运章待师传档后启用，先与老引擎、金镖门入口签名保持一致
+    /** [gender]——六亲取法·配偶（男命以财为妻、女命以官为夫——第十一章·第三节）依之取读；未传入者两读并列。 */
     fun analyze(baziRaw: BaziResult, daYun: DaYunInfo?, gender: Gender? = null): YunBoResult {
         val (bazi, paiPanNote) = ziShiRiJie(baziRaw)
         val yinYang = yinYangPart(bazi)
@@ -1064,7 +1095,7 @@ object YunBoCalculator {
             yongShenNotes = yongShenNotes(bazi, ws.verdict),
             bingYaoNote = bingYaoNote(bazi, ws.verdict),
             queShiNotes = queShiNotes(bazi),
-            liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first),
+            liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first, gender),
             geJu = gj.first,
             geJuNotes = gj.second,
             huaGeNote = huaGeNote(bazi),
