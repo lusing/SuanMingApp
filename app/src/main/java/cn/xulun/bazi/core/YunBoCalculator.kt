@@ -705,7 +705,9 @@ object YunBoCalculator {
      *   例八「丑戌互刑均受伤」、例十九「局中伤食被制已经担不起命局用神之力」；得令者虽伤犹有力——例十七「申虽两次受克但其根不拨」；
      *   **克泄耗之干坐于衰于月令而又受伤、不得生之支者，其根无力、干亦无力**——第十一章三节 续例 绥凌丁某「年支卯木生于申月很弱又被申金克伤，
      *   甲乙木自然无力耗身」；**月支（不空）即日主之禄刃而日元旺、财官皆无力者，不设「不啻三」之限**——同例「甲乙木自然无力耗身，庚金日元只能从强」（生扶唯月支申〔禄〕一字）；
-     *   二者皆【基线·唯此一例所本，待师示】，唯施于从强之判）。
+     *   二者皆【基线·唯此一例所本，待师示】，唯施于从强之判；
+     *   **与邻干相合（互绊）之干，其生坐支之得生不计**——第十一章三节·五 离婚 乙巳 庚辰 庚寅 甲申「年干乙木被月干庚金合绊无力，年支巳火生于辰月弱又被辰土晦伤，
+     *   庚金日元从强格」（不受制之支不以此论——第八章二例二 医院田某；【基线·唯此一例所本，待师示】，唯施于从强之判）。
      * - 余为扶抑格（「日元要么是旺，要么是弱，但都不至于太旺、太弱」）。
      * 返回（格局之名，判语诸行）；旺衰待决者（「待决」，空）。
      */
@@ -868,6 +870,13 @@ object YunBoCalculator {
         // 身旺（空亡之月支、时支等于没有——不计其字，不以力论）
         val shengFuN = zi.count { it.shengFu && !it.kong }
         val keXie = zi.filter { !it.shengFu && shiShenKeXie(it.lei) }
+        // 【基线·待师示】与邻干五合（互绊）之干，其生坐支之得生不计——唯施于从强之判「财官支有力与否」：第十一章三节·五 离婚 乙巳 庚辰 庚寅 甲申
+        // 「年干乙木被月干庚金合绊无力，年支巳火生于辰月弱又被辰土晦伤，庚金日元从强格」——年支巳（七杀）为月支辰所晦一次、得年干乙之生一次（同柱干生支），
+        // 引擎原以相抵（净受伤 0）计为有力之官而碍从强；乙既与庚合绊，其生巳之力不计——巳净受伤一次、不得生而无力。不受制之支不以此论（第八章二例二 医院田某
+        // 戊申 癸亥 甲午 丁卯——年干戊与月干癸合绊，年支申「泄戊土不吉为用神启了忌神作用」：申不受制，仍有力而碍从强）；干自身无伤者自不在此例；
+        // 从弱之判（生扶之支得生）亦不涉。力度簿、旺衰不改。全量：已授诸盘之格局无一翻动。【基线所本唯此一例，请师核】
+        val heBanGan = { i: Int -> listOf(i - 1, i + 1).any { j -> j in 0..3 && WU_HE[bazi.stems[i]]?.first == bazi.stems[j] } }
+        val zengXiaoOf = { i: Int -> if (heBanGan(i)) zhiLiDu[i].events.count { it.contains("（同柱干生支）") } else 0 }
         val netOf = { g: GeZi ->
             if (g.branch == null) {
                 -1
@@ -875,13 +884,17 @@ object YunBoCalculator {
                 val i = PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }
                 val zd = zhiLiDu[i]
                 val s = bazi.pillars[i].stem
-                maxOf(0, zd.zhi + (if (s != day && s.element != dayEl && zhiShengGan(g.branch, s)) 1 else 0) - zd.zeng)
+                maxOf(0, zd.zhi + (if (s != day && s.element != dayEl && zhiShengGan(g.branch, s)) 1 else 0) - zd.zeng + zengXiaoOf(i))
             }
         }
         // 既逢生又受制者相抵——得生之支犹有力（第十章例1 绥凌庄某「坐下申金与时干庚金耗身为用，此命身旺不从」）
         val zhiWuLi = { g: GeZi ->
-            g.branch != null && netOf(g) >= 1 && zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zeng == 0 &&
-                wangDuOfZhi(g.el, lingBranch) < 3
+            if (g.branch == null) {
+                false
+            } else {
+                val i = PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }
+                zhiLiDu[i].zeng - zengXiaoOf(i) == 0 && netOf(g) >= 1 && wangDuOfZhi(g.el, lingBranch) < 3
+            }
         }
         // 【基线·待师示】克泄耗之干，其根（坐下之支）衰于月令而又受伤、不得生者——根无力，干亦无力（「虚浮无根」之延伸；判式同克泄耗之支之「不得令而净受伤」）：
         // 第十一章三节 续例 绥凌丁某 乙卯 甲申 庚子 壬午「时支午火官星被二次克伤无力，年支卯木生于申月很弱又被申金克伤，甲乙木自然无力耗身，
@@ -1008,8 +1021,21 @@ object YunBoCalculator {
                 } else {
                     ""
                 }
+            // 财官支所得之生出自相合互绊之干者——述其不计之由（【基线·待师示】）
+            val zengXiaoZi = caiGuan.filter { it.branch != null && zengXiaoOf(PillarBranchLabels.indexOfFirst { l -> it.label.startsWith(l) }) > 0 }
+            val zengXiaoText =
+                if (zengXiaoZi.isEmpty()) {
+                    ""
+                } else {
+                    zengXiaoZi.joinToString("；", prefix = "；", postfix = "——其得生出自相合互绊之干，不计（【基线·待师示】）") { g ->
+                        val i = PillarBranchLabels.indexOfFirst { l -> g.label.startsWith(l) }
+                        val partner = listOf(i - 1, i + 1).first { j -> j in 0..3 && WU_HE[bazi.stems[i]]?.first == bazi.stems[j] }
+                        "${g.label}之得生（${PillarStemLabels[i]}${bazi.pillars[i].stem.chinese}生${bazi.pillars[i].branch.chinese}）——" +
+                            "${PillarStemLabels[i]}${bazi.pillars[i].stem.chinese}与${PillarStemLabels[partner]}${bazi.pillars[partner].stem.chinese}相合互绊"
+                    }
+                }
             return "从强格·$sub" to listOf(
-                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}）$luRenText，$keXieText$shangShiText——从强格·$sub。",
+                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}）$luRenText，$keXieText$zengXiaoText$shangShiText——从强格·$sub。",
                 "用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
                     "有食伤者行食伤运亦吉，食伤生财者行财运亦吉；" +
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。") +
@@ -1177,7 +1203,8 @@ object YunBoCalculator {
                 "令生印而印生身者六例3断反旺、余二例断身弱，待师示。" +
                 "衰旺之度（第八章·八）：生于官杀月最衰，依次伤食月、财月，印比月最旺，余字同日主论；" +
                 "格局（第九章）【基线】：从弱＝日元弱而无有力之生扶（支净受伤不逾一次、干须贴身有根无伤者为有力，年干、年支不直接生身），所从取财官伤之最多者；" +
-                "从强＝日元旺而生扶不啻三字而财官伤不见或皆无力（克泄耗之干坐于衰于月令而又受伤、不得生之支者无力；月支即日元之禄刃而财官皆无力者，生扶虽未至三字亦从强）；余为扶抑格——师断从格者尚有与引擎不合者，详见存档；" +
+                "从强＝日元旺而生扶不啻三字而财官伤不见或皆无力（克泄耗之干坐于衰于月令而又受伤、不得生之支者无力；月支即日元之禄刃而财官皆无力者，生扶虽未至三字亦从强；" +
+                "财官支所得之生出自相合互绊之干者不计）；余为扶抑格——师断从格者尚有与引擎不合者，详见存档；" +
                 "月令不帮扶而净受伤三次（月令之力小于30%）——日元反旺（第八章五例、第十章例2）；命局作用之法（第十章·一）：年与月、月与日、日与时直接作用，" +
                 "年不与日、月不与时直接作用（可经邻干支或大运流年间接作用），同柱干支互相作用、其力均等——引擎以相邻论与此合；" +
                 "干支相合、相冲、相刑皆为双方均受伤，旺者受伤力轻、弱者受伤力重（第十章·二）；日元也和其它干支一样作用（第十章·三）；" +
