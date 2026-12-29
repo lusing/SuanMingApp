@@ -1374,15 +1374,22 @@ class YunBoAnLiTest {
             //   辛巳运 2000–2009 含癸未年 2003、丙戌年 2006；1915-09-06 之乾造运年亦合（壬午运 1935–1944、辛巳运 1945–1954）——以「参加工作在银行上班」「提升为银行行长」
             //   取近世 1975-08-22，生年请师核
             C("第十一章三节·婚姻 续例 绥凌丁某", arrayOf("乙", "卯", "甲", "申", "庚", "子", "壬", "午"), M, 1975, 1975, "从强用伤食", "身旺", "辰巳"),
+            // 第十一章三节·婚姻 四、结婚应期例 1）泥尔河刘某 甲子 乙亥 乙丑 丙子——「月令亥水空亡，乙木生于子年旺，坐下丑土、时干丙火均一次受伤可用，
+            //   乙木日元旺却不从旺，属身旺用财、伤」「（身旺用财官伤）」：
+            //   旺衰合（身旺）；格局不合——师身旺格，引擎以日支丑（偏财——子丑合绊、日干乙克，受制二次）为无力之财，作从强格·从印
+            //   （同式之四节四例4 河北李某 癸丑 甲子 乙未 丙子「（身旺用财官伤）」亦不合——「丑土合绊子水」有力抑或无力，待师示）；
+            //   未标乾坤、未附生辰——「以丑土偏财为妻」「妻子能干」「此年结婚」、大运顺排，甲（阳年）生男——乾造；
+            //   甲子年亥月之乙丑日丙子时近世（1900～2043）唯 1984-11-27 零时，下一次见 2044-11-12——乾造丁丑运 1998–2007 含壬午年 2002
+            C("第十一章三节四·结婚应期例 泥尔河刘某", arrayOf("甲", "子", "乙", "亥", "乙", "丑", "丙", "子"), M, 1984, 1984, "身旺用财官伤", "身旺", "戌亥"),
         )
         // 核对循环之盘数——新盘入列，此数与存档之数须一并改。
-        //   存档旺衰核对所称「一百六十二盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 144——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
+        //   存档旺衰核对所称「一百六十三盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 145——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
         //   第八章四例一 上集镇张某＝第十章三节一例 重出八章四例一）＋循环外十八（YunBoCalculatorTest「旺弱核对」二表之不在本表者十三、直接构造者二〔绥凌牟某、绥凌于某——
         //   讲义四柱自相矛盾，锚见「云博案例锚点续二」「续三」〕、补锚旺衰之三盘〔第二章例二 丙子 辛丑 丙申 戊子、三节五例 岳飞、三节十例一——断言在彼〕）。
         //   旧以「此数（行数）＋循环外十五」计：循环外实为十四、行数含同盘两行，而三盘旧唯锚格局未锚旺衰——数虽同而由来不可复核（2026-12-29 以脚本逐源枚举方觉，build/yunbo_cross6.py）
-        assertEquals("核对循环之盘数", 146, cases.size)
-        assertEquals("核对循环去重之盘数", 144, cases.map { it.p.joinToString("") }.distinct().size)
-        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十八", 162, cases.map { it.p.joinToString("") }.distinct().size + 18)
+        assertEquals("核对循环之盘数", 147, cases.size)
+        assertEquals("核对循环去重之盘数", 145, cases.map { it.p.joinToString("") }.distinct().size)
+        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十八", 163, cases.map { it.p.joinToString("") }.distinct().size + 18)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -6495,6 +6502,95 @@ class YunBoAnLiTest {
             println("[云博第十一章三节·婚姻 续例 绥凌丁某] ${dingMou.birthDateTime} ${dingMou.fullBazi}｜云博：${yDingMou.wangShuai}｜${yDingMou.geJu}｜${yDingMou.xunKongNote}")
             println(
                 "[云博第十一章三节·婚姻 续例 绥凌丁某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章三节·婚姻 四、结婚应期例 1）泥尔河刘某 甲子 乙亥 乙丑 丙子（**新盘**，2026-12-29 到；讲义题「四、结婚应期例」「1）、泥尔河刘某」——「四」之目自此开讲；
+        //   未标乾坤、未附生辰——「以丑土偏财为妻」「妻子能干」「此年结婚」、大运「丙子 丁丑 戊寅 己卯 庚辰」顺排，甲（阳年）生男——乾造；
+        //   甲子年亥月之乙丑日丙子时近世（1900～2043）唯 1984-11-27 零时（乙日之丙子时——零时至一时），下一次见 2044-11-12；乾造丁丑运 1998–2007 含壬午年 2002。
+        //   **旺衰合、格局不合**——「乙木生于子年旺」身旺✓；「乙木日元旺却不从旺，属身旺用财、伤」「（身旺用财官伤）」，引擎作从强格·从印：
+        //   「月令亥水空亡，乙木生于子年旺，坐下丑土、时干丙火均一次受伤可用，乙木日元旺却不从旺，属身旺用财、伤。局中无正财，以丑土偏财为妻，
+        //   丑土合绊子水作用非凡，妻子能干。丁丑大运，壬午流年。丁火泄日元乙木，午火生丑土冲子水大吉。乙木、子水皆被制，丑土财星无伤此年结婚。」
+        val liuMou = chartOf(s("甲"), b("子"), s("乙"), b("亥"), s("乙"), b("丑"), s("丙"), b("子"), fromYear = 1984, toYear = 1984)
+        val dyLiuMou = DaYunCalculator.compute(liuMou, Gender.MALE)
+        val yLiuMou = YunBoCalculator.analyze(liuMou, dyLiuMou, Gender.MALE)
+        assertEquals("1984-11-27T00:00", liuMou.birthDateTime.toString()) // 子时
+        assertEquals("出生后 3 年 5 个月 2 天起运", dyLiuMou.qiYunText)
+        assertEquals(
+            listOf("丙子运1988-1997", "丁丑运1998-2007", "戊寅运2008-2017", "己卯运2018-2027", "庚辰运2028-2037"),
+            yLiuMou.yuns.take(5).map { it.yunName + it.yearRange },
+        ) // 顺排——甲（阳年）生男；与讲义所列合
+        assertEquals(listOf("劫财", "比肩", "伤官"), listOf("甲", "乙", "丙").map { tenGodOfStem(liuMou.dayPillar.stem, s(it)).chinese }) // 「劫 比 日元 伤」
+        assertEquals(
+            listOf("伤官", "食神", "正财", "偏财", "正官"),
+            listOf("丙", "丁", "戊", "己", "庚").map { tenGodOfStem(liuMou.dayPillar.stem, s(it)).chinese },
+        ) // 大运「伤 食 财 才 官」——运干之十神
+        assertEquals("日柱乙丑属甲子旬——旬空戌亥（局中月支亥空亡）——月令亥空亡，以年支子为令", yLiuMou.xunKongNote) // 「（戌亥空）」「月令亥水空亡」
+        // 「乙木生于子年旺」——**旺衰合**：月令亥空亡以年支子为令、不受制——日干以旺论
+        assertEquals("身旺", yLiuMou.wangShuai)
+        // 「坐下丑土、时干丙火均一次受伤可用」——称异：引擎计日支丑受制二次（子丑合绊、日干乙克日支丑〔同柱干克支〕——第七章五例二 上集康某
+        //   「日支寅木财星生于辰月弱又被庚金盖头克无力」，师以日干之克为伤），师谓一次受伤；时干丙——「时支子水克时干丙火·力大（同性）」一次受伤✓（师不言其无根）
+        assertEquals(
+            listOf("子丑合绊（六合·合化土）——两方均减力 → 减力", "日干乙木克日支丑土（同柱干克支） → 受克（减力）"),
+            yLiuMou.zhiLiDu.first { it.label == "日支丑" }.events,
+        )
+        assertEquals("子丑合绊（六合·合化土）——两方均减力〔第十章·二：相合为双方均受伤，时支子旺受伤力轻、日支丑弱受伤力重〕", yLiuMou.zhiYong.first { it.pair == "日支丑—时支子" }.text)
+        assertEquals("时支子水克时干丙火·力大（同性）——地支作用天干，时干丙减力", yLiuMou.tongZhuNotes[1])
+        // 「乙木日元旺却不从旺，属身旺用财、伤」「（身旺用财官伤）」——**格局不合**：师身旺格，引擎「本局：日元旺，生扶4字（年干甲、年支子、月干乙、时支子），
+        //   财官皆无力——日支丑——从强格·从印」；**改基线之全量实验（皆不落）**：（一）日干克坐支不计其支受制——翻三盘：本盘仍从强（丑犹有合绊一伤），
+        //   第七章五例二 上集康某 己巳 戊辰 庚寅 丁丑、第七章·八例 坤 壬寅 甲辰 乙未 丁亥 由合转不合（师明言「被庚金盖头克」「日支未土已经担不起命局用神之力」），
+        //   唯第十章四节四之4 河北李某 癸丑 甲子 乙未 丙子 由不合转合；（二）克泄耗之支与生扶之支六合合绊者（财星绊印）不以无力论——翻九盘，其七为合例
+        //   （第十章三节·六亲作用论例5 长山彤某 壬子 丙午 癸巳 庚申 等——同式〔月令空亡、生于子年、日支财合绊时支印〕而师断「均弱又被制无力耗身，癸水日元从强」）；
+        //   （三）令帮扶而受制二次及以上者不从强——翻二盘（河北李某转合，第十章二节·八例1 名模林某 甲寅 乙亥 甲戌 丁卯 由合转不合——师曰「甲木日元生于亥月旺相无疑」）；
+        //   「一次受伤可用」之界（丁某「年支卯木生于申月很弱又被申金克伤」、高某「年支卯木生于申月弱无力耗身」、康某之日支寅皆以弱而被克为无力），待师示
+        assertEquals("从强格·从印", yLiuMou.geJu)
+        assertTrue(
+            yLiuMou.geJuNotes[0],
+            yLiuMou.geJuNotes[0].endsWith("本局：日元旺，生扶4字（年干甲、年支子、月干乙、时支子），财官皆无力——日支丑——从强格·从印。"),
+        )
+        // 「局中无正财，以丑土偏财为妻」——明文「无正财以偏财为妻」之首个实例（男命）：丑本气己于乙木为偏财✓；
+        //   **六亲取法之注（配偶）**——「男命：妻——正财：局中无；无正财，偏财亦为妻：日支丑（忌神；……受制2次；季令处囚之地）」——引擎从强格故财为忌神，
+        //   师身旺格则为用神——用忌之别随格局之不合；母星之注记「正印、偏印并见：二母之相」（月支亥正印——空亡，年支子、时支子偏印）而讲义未言二母——待师示
+        assertEquals("偏财", tenGodOfBranch(liuMou.dayPillar.stem, liuMou.dayPillar.branch).chinese)
+        assertTrue(
+            yLiuMou.liuQinNotes[4],
+            yLiuMou.liuQinNotes[4].contains("男命：妻——正财：局中无；无正财，偏财亦为妻：日支丑（忌神；地支主内——内部环境；受制2次；季令处囚之地）；"),
+        )
+        assertTrue(yLiuMou.liuQinNotes[2], yLiuMou.liuQinNotes[2].contains("——正印、偏印并见：二母之相"))
+        // 「丑土合绊子水作用非凡，妻子能干」——「子丑合绊」✓；引擎谓「时支子旺受伤力轻、日支丑弱受伤力重」，师谓丑土一次受伤可用、作用非凡——孰伤重，称异；
+        //   「妻子能干」不判
+        // 「丁丑大运，壬午流年。丁火泄日元乙木」——丁丑运 1998–2007：运支丑即命局日支丑（来到大运上）、合命局年支子、时支子；
+        //   「运干丁泄日干乙（日干乙生运干丁）·力大」✓；2002：「流年干壬冲命局时干丙」、合运干丁——师未言
+        val dingChou = yLiuMou.yuns.single { it.yunName.startsWith("丁丑") }
+        assertEquals("1998-2007", dingChou.yearRange)
+        assertEquals(
+            "命局之干支来到大运上（第十章三节四）：运干丁不在命局、支丑即命局日支丑——运岁干支与大运流年直接作用时，以命局之干支被作用论",
+            dingChou.laiYunNote,
+        )
+        assertTrue("${dingChou.yunGanNotes}", dingChou.yunGanNotes.contains("运干丁泄日干乙（日干乙生运干丁）·力大（同性相生力大）"))
+        assertTrue("${dingChou.liuNianNotes}", dingChou.liuNianNotes.contains("2002壬午：流年干壬冲命局时干丙：丙壬相冲——相冲双方均减力，旺者减力小，弱者减力大（丙之火力弱，减力大）"))
+        assertTrue("${dingChou.liuNianDuiYunNotes}", dingChou.liuNianDuiYunNotes.contains("2002壬午：流年干壬合运干丁（丁壬合化木）——运与年之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        // 「午火生丑土冲子水大吉」——2002：「流年支午冲命局年支子」「流年支午冲命局时支子」✓；「午火生丑土」——引擎自辰丑泄火一面列之：
+        //   「流年支午泄于命局日支丑——辰丑土之中藏水，不克水、泄火（晦火）」
+        assertTrue(
+            "${dingChou.liuNianZhiNotes}",
+            dingChou.liuNianZhiNotes.containsAll(
+                listOf(
+                    "2002壬午：流年支午冲命局年支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+                    "2002壬午：流年支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+                ),
+            ),
+        )
+        assertTrue("${dingChou.liuNianZhiShengKeNotes}", dingChou.liuNianZhiShengKeNotes.contains("2002壬午：流年支午泄于命局日支丑——辰丑土之中藏水，不克水、泄火（晦火）"))
+        // 「乙木、子水皆被制，丑土财星无伤」——乙木被泄（运干丁）、子水被冲（流年支午）✓；「大吉」「此年结婚」——吉凶与应事，不判
+        run {
+            val old = YongShenCalculator.analyze(liuMou)
+            val strength = StrengthEngine.analyze(liuMou)
+            val teShu = TeShuGeJuCalculator.analyze(liuMou)
+            val jb = JinBiaoCalculator.analyze(liuMou, null, Gender.MALE)
+            println("[云博第十一章三节四·结婚应期例 泥尔河刘某] ${liuMou.birthDateTime} ${liuMou.fullBazi}｜云博：${yLiuMou.wangShuai}｜${yLiuMou.geJu}｜${yLiuMou.xunKongNote}")
+            println(
+                "[云博第十一章三节四·结婚应期例 泥尔河刘某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
