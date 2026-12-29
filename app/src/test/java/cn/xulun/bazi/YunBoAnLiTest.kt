@@ -5958,5 +5958,62 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章二节·兄弟姐妹 三、克兄弟姐妹 例 北大村占某 癸丑 甲寅 己丑 甲子＝第七章例十五 上集镇战某、第八章六例一 上集镇占某、第十章三节九例一 乾、
+        //   四节十例2 某个体户 **同盘重出（第五次，2026-12-29 到）**——地名前后不一（上集镇、北大村）；未标乾坤、未列大运、未附生辰——癸丑年寅月之己丑日甲子时
+        //   见于 1973-02-22、2033-02-07，皆零时（子时），同前锚取 1973-02-22 子时；乾坤从三节九例一之「乾」。
+        //   **旺衰、格局皆合**（同盘重出，不另计；引擎无改、注文无改）：
+        //   「日支丑土不帮扶己土日元，己土日元从弱。
+        //   局中丑土为兄弟，丑土在局中二次受制之力全无，此人克兄弟姐妹。
+        //   实际此人之母共生兄弟姐妹十一人，现只剩命主一人，其余十人全部夭拆。」
+        val zhanMou3 = chartOf(s("癸"), b("丑"), s("甲"), b("寅"), s("己"), b("丑"), s("甲"), b("子"), fromYear = 1973, toYear = 1973)
+        val dyZhanMou3 = DaYunCalculator.compute(zhanMou3, Gender.MALE)
+        val yZhanMou3 = YunBoCalculator.analyze(zhanMou3, dyZhanMou3, Gender.MALE)
+        assertEquals("1973-02-22T00:00", zhanMou3.birthDateTime.toString()) // 子时
+        assertEquals("出生后 5 年 10 个月 25 天起运", dyZhanMou3.qiYunText)
+        assertEquals(
+            listOf("癸丑运1979-1988", "壬子运1989-1998", "辛亥运1999-2008", "庚戌运2009-2018"),
+            yZhanMou3.yuns.take(4).map { it.yunName + it.yearRange },
+        ) // 逆排——癸（阴年）生男；三节九例一之「辛亥大运甲申年」在辛亥运 1999–2008
+        assertEquals(listOf("偏财", "正官", "正官"), listOf("癸", "甲", "甲").map { tenGodOfStem(zhanMou3.dayPillar.stem, s(it)).chinese }) // 「才 官 日元 官」
+        assertEquals("日柱己丑属甲申旬——旬空午未", yZhanMou3.xunKongNote) // 「（午未空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yZhanMou3.kongWangNotes)
+        // 「日支丑土不帮扶己土日元，己土日元从弱」「（从弱格）」——身弱·从弱格·从官杀✓：局中无印比之字（辰丑之于戊己土不帮扶）
+        assertEquals("身弱", yZhanMou3.wangShuai)
+        assertEquals("从弱格·从官杀", yZhanMou3.geJu)
+        assertTrue(
+            yZhanMou3.geJuNotes[0],
+            yZhanMou3.geJuNotes[0].contains("本局：日元弱而无有力之生扶——局中无印比之字；克泄耗：从官杀（官杀）3字、从财（财）2字、从食伤（食伤）0字——从其旺者：从弱格·从官杀"),
+        )
+        // 「局中丑土为兄弟」——丑之本气己于己土为比肩（年支丑、日支丑）；「丑土在局中二次受制之力全无」——日支丑：月支寅克之、时支子合绊之，二次受制；年支丑：寅克一次
+        assertEquals("比肩", tenGodOfBranch(zhanMou3.dayPillar.stem, zhanMou3.dayPillar.branch).chinese)
+        assertEquals("比肩", tenGodOfBranch(zhanMou3.dayPillar.stem, zhanMou3.yearPillar.branch).chinese)
+        assertEquals("月支寅木克日支丑土·力小（异性相克力小）", yZhanMou3.zhiYong.first { it.pair == "月支寅—日支丑" }.text)
+        assertEquals("月支寅木克年支丑土·力小（异性相克力小）", yZhanMou3.zhiYong.first { it.pair == "月支寅—年支丑" }.text)
+        assertEquals(
+            "子丑合绊（六合·合化土）——两方均减力〔第十章·二：相合为双方均受伤，时支子旺受伤力轻、日支丑弱受伤力重〕",
+            yZhanMou3.zhiYong.first { it.pair == "日支丑—时支子" }.text,
+        )
+        assertEquals(2, yZhanMou3.zhiLiDu.first { it.label == "日支丑" }.zhi)
+        assertEquals(1, yZhanMou3.zhiLiDu.first { it.label == "年支丑" }.zhi)
+        assertTrue(yZhanMou3.riZhiNote, yZhanMou3.riZhiNote.startsWith("日支丑土在局中受伤2次（受制2）——日支二次受制时，日支之力尽失（第七章·四）"))
+        // **六亲取法之注**——比肩：年支丑、日支丑（从弱格——忌神）；劫财：局中无
+        assertTrue(
+            yZhanMou3.liuQinNotes[3],
+            yZhanMou3.liuQinNotes[3].contains(
+                "比肩：年支丑（忌神；地支主内——内部环境；受制1次；季令处死之地）、日支丑（忌神；地支主内——内部环境；受制2次；季令处死之地）；劫财：局中无；",
+            ),
+        )
+        // 「此人克兄弟姐妹」「共生兄弟姐妹十一人，现只剩命主一人，其余十人全部夭拆」（「夭拆」疑当作「夭折」）——手足之数与克兄弟姐妹之应，不判
+        run {
+            val old = YongShenCalculator.analyze(zhanMou3)
+            val strength = StrengthEngine.analyze(zhanMou3)
+            val teShu = TeShuGeJuCalculator.analyze(zhanMou3)
+            val jb = JinBiaoCalculator.analyze(zhanMou3, null, Gender.MALE)
+            println("[云博第十一章二节·兄弟姐妹 三 克兄弟姐妹 北大村占某（同盘重出）] ${zhanMou3.birthDateTime} ${zhanMou3.fullBazi}｜云博：${yZhanMou3.wangShuai}｜${yZhanMou3.geJu}｜${yZhanMou3.xunKongNote}")
+            println(
+                "[云博第十一章二节·兄弟姐妹 三 克兄弟姐妹 北大村占某（同盘重出）·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
