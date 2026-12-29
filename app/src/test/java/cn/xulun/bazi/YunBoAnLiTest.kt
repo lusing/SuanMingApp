@@ -6868,5 +6868,81 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章三节·婚姻 五、离婚 2）绥凌田某 戊申 癸亥 甲午 丁卯——**同盘重出**（第八章二例二「例2：坤、医院田某」——第二次，2026-12-29 到；讲义题「2）、绥凌田某」；
+        //   第八章题「坤」、今曰「此女」——坤造；大运「壬戌 辛酉 庚申 己未 戊午」逆排，戊（阳年）逆排为女——合；未附生辰——戊申年亥月之甲午日丁卯时见于 1908-12-05、
+        //   1968-11-20，皆卯时，唯 1968 生者之坤造运年合「辛酉大运，壬申年」「庚申大运，甲戌年」（辛酉运 1983–1992 含 1992、庚申运 1993–2002 含 1994；1908 生者甲戌年 1934
+        //   在辛酉运 1927–1936——不合）——同前锚取 1968-11-20 卯时；核对数不另计。**旺衰、格局皆合**：
+        //   「甲木日元生于亥月旺，月干癸水帮身，身旺取财、官、伤为用。局中无正官，申金偏官为夫，申金官星生月令亥水泄年干戊土不吉，官星未启好作用不吉，此女一生必婚姻不顺。
+        //   辛酉大运，壬申年，申金官星无伤大吉，申金官星旺此年结婚。庚申大运，甲戌年，戌土脆申金，申金官星受制，此年离婚。至今未婚。庚申大运中申金用神到位有一外遇男友。」
+        val tianMou2 = chartOf(s("戊"), b("申"), s("癸"), b("亥"), s("甲"), b("午"), s("丁"), b("卯"), fromYear = 1968, toYear = 1968)
+        val dyTianMou2 = DaYunCalculator.compute(tianMou2, Gender.FEMALE)
+        val yTianMou2 = YunBoCalculator.analyze(tianMou2, dyTianMou2, Gender.FEMALE)
+        assertEquals("1968-11-20T05:00", tianMou2.birthDateTime.toString()) // 卯时
+        assertEquals("出生后 4 年 2 个月 3 天起运", dyTianMou2.qiYunText)
+        assertEquals(
+            listOf("壬戌运1973-1982", "辛酉运1983-1992", "庚申运1993-2002", "己未运2003-2012", "戊午运2013-2022"),
+            yTianMou2.yuns.take(5).map { it.yunName + it.yearRange },
+        ) // 逆排——戊（阳年）生女；与讲义所列合
+        assertEquals(listOf("偏财", "正印", "伤官"), listOf("戊", "癸", "丁").map { tenGodOfStem(tianMou2.dayPillar.stem, s(it)).chinese }) // 「才 印 日元 伤」
+        assertEquals(
+            listOf("偏印", "正官", "七杀", "正财", "偏财"),
+            listOf("壬", "辛", "庚", "己", "戊").map { tenGodOfStem(tianMou2.dayPillar.stem, s(it)).chinese },
+        ) // 大运「枭 官 杀 财 才」——运干之十神
+        assertEquals("日柱甲午属甲午旬——旬空辰巳", yTianMou2.xunKongNote) // 「（辰巳空）」——局中无空亡之支
+        assertEquals(emptyList<String>(), yTianMou2.kongWangNotes)
+        // 「甲木日元生于亥月旺，月干癸水帮身」——**旺衰合**：月令亥帮扶、不受制——日干以旺论；「癸生甲·力小（异性相生力小）」
+        assertEquals("身旺", yTianMou2.wangShuai)
+        assertEquals(listOf("癸生甲·力小（异性相生力小）"), yTianMou2.ganGuanXi[1].actions)
+        // 「身旺取财、官、伤为用」「（身旺用财官伤）」——**格局合**：身旺格（扶抑）
+        assertEquals("身旺格（扶抑）", yTianMou2.geJu)
+        assertTrue(
+            yTianMou2.geJuNotes[0],
+            yTianMou2.geJuNotes[0].endsWith("本局：日元旺而克泄耗犹有力——年干戊、年支申、日支午、时干丁；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。"),
+        )
+        // 「局中无正官，申金偏官为夫」——申本气庚于甲木为七杀✓（女命「无正官以偏官为夫」之第二例）；**六亲取法之注（配偶）**——
+        //   「女命：夫——正官：局中无；无正官，偏官（七杀）亦为夫：年支申（用神；地支主内——内部环境；得生1次；季令处休之地）」
+        assertEquals("七杀", tenGodOfBranch(tianMou2.dayPillar.stem, tianMou2.yearPillar.branch).chinese)
+        assertTrue(
+            yTianMou2.liuQinNotes[4],
+            yTianMou2.liuQinNotes[4].contains("女命：夫——正官：局中无；无正官，偏官（七杀）亦为夫：年支申（用神；地支主内——内部环境；得生1次；季令处休之地）；"),
+        )
+        // 「申金官星生月令亥水泄年干戊土不吉，官星未启好作用不吉」——「年支申金生月支亥水·力小（异性相生力小）」「年干戊坐年支申——戊土生申金，戊土被坐下申金化泄」✓；
+        //   对第八章之文「申金虽为甲木官星但生亥水，泄戊土不吉为用神启了忌神作用」——同义（彼曰「启了忌神作用」，今曰「未启好作用」）；「此女一生必婚姻不顺」——吉凶与应事，不判
+        assertEquals("年支申金生月支亥水·力小（异性相生力小）", yTianMou2.zhiYong.first { it.pair == "年支申—月支亥" && it.text.startsWith("年支申金生") }.text)
+        assertTrue("${yTianMou2.huaNotes}", yTianMou2.huaNotes.contains("年干戊坐年支申——戊土生申金，戊土被坐下申金化泄"))
+        // 「辛酉大运，壬申年，申金官星无伤大吉，申金官星旺此年结婚」——辛酉运 1983–1992；1992「命局之干支来到流年上——流年干壬不在命局、支申即命局年支申」、
+        //   「流年支申帮命局年支申（同属金）」「流年支申帮运支酉（同属金）」✓；引擎并记「流年支申被命局日支午所克·火克金」——师谓「申金官星无伤」；
+        //   「大吉」「此年结婚」——吉凶与应事，不判
+        val xinYou2 = yTianMou2.yuns.single { it.yunName.startsWith("辛酉") }
+        assertEquals("1983-1992", xinYou2.yearRange)
+        assertTrue("${xinYou2.yunZhiShengKeNotes}", xinYou2.yunZhiShengKeNotes.contains("运支酉帮命局年支申（同属金）"))
+        assertTrue("${xinYou2.liuNianLaiYunNotes}", xinYou2.liuNianLaiYunNotes.contains("1992壬申：命局之干支来到流年上——流年干壬不在命局、支申即命局年支申"))
+        assertTrue(
+            "${xinYou2.liuNianZhiShengKeNotes}",
+            xinYou2.liuNianZhiShengKeNotes.containsAll(listOf("1992壬申：流年支申帮命局年支申（同属金）", "1992壬申：流年支申被命局日支午所克·火克金")),
+        )
+        assertTrue("${xinYou2.liuNianDuiYunNotes}", xinYou2.liuNianDuiYunNotes.contains("1992壬申：流年支申帮运支酉（同属金）"))
+        // 「庚申大运中申金用神到位」——庚申运 1993–2002：运支申即命局年支申（来到大运上）；「甲戌年，戌土脆申金，申金官星受制」——1994
+        //   「流年支戌克命局年支申——未戌土之中藏火，克金」✓（并克运支申）；「此年离婚」「至今未婚」（第八章曰「离婚至今未再婚」——疑当作「至今未再婚」）、
+        //   「有一外遇男友」——应事与取象，不判
+        val gengShen2 = yTianMou2.yuns.single { it.yunName.startsWith("庚申") }
+        assertEquals("1993-2002", gengShen2.yearRange)
+        assertEquals(
+            "命局之干支来到大运上（第十章三节四）：运干庚不在命局、支申即命局年支申——运岁干支与大运流年直接作用时，以命局之干支被作用论",
+            gengShen2.laiYunNote,
+        )
+        assertTrue("${gengShen2.liuNianZhiShengKeNotes}", gengShen2.liuNianZhiShengKeNotes.contains("1994甲戌：流年支戌克命局年支申——未戌土之中藏火，克金"))
+        assertTrue("${gengShen2.liuNianDuiYunNotes}", gengShen2.liuNianDuiYunNotes.contains("1994甲戌：流年支戌克运支申——未戌土之中藏火，克金"))
+        run {
+            val old = YongShenCalculator.analyze(tianMou2)
+            val strength = StrengthEngine.analyze(tianMou2)
+            val teShu = TeShuGeJuCalculator.analyze(tianMou2)
+            val jb = JinBiaoCalculator.analyze(tianMou2, null, Gender.FEMALE)
+            println("[云博第十一章三节五·离婚 2）绥凌田某] ${tianMou2.birthDateTime} ${tianMou2.fullBazi}｜云博：${yTianMou2.wangShuai}｜${yTianMou2.geJu}｜${yTianMou2.xunKongNote}")
+            println(
+                "[云博第十一章三节五·离婚 2）绥凌田某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
