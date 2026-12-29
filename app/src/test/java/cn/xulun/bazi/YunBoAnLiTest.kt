@@ -6944,5 +6944,101 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章三节·婚姻 六、外遇克夫例 卫生张某 丙午 丁酉 庚寅 甲申——**同盘重出**（第十章四节·一（一）空亡填实法则 例2 绥凌医院张某——第二次，2026-12-29 到；
+        //   讲义题「六、外遇克夫例」「卫生张某」——「六」之目自此开讲；「此女」、大运「丙申 乙未 甲午 癸巳 壬辰」逆排，丙（阳年）逆排为女——坤造，与前锚合；
+        //   未附生辰——丙午年酉月之庚寅日甲申时见于 1966-09-28、2026-09-13，皆申时，唯 1966 生者之坤造运年合师断（乙未运 1983–1992 含丙寅年 1986、丁卯年 1987；
+        //   甲午运 1993–2002 含壬午年 2002；癸巳运 2003–2012 含癸未年 2003）——同前锚；核对数不另计。**旺衰不合、扶抑同**（同前）：
+        //   「庚金日元生于酉月，月令酉金虽二次受制不旺，但日支寅木也二次受伤无力，寅木无力时干甲木自然无力。午火、丁火生于酉月亦不旺。综合平衡，庚金日元仍为偏旺，取财官为用。
+        //   丁火正官为丈夫，丙火偏官为情人，身旺官杀同现却克身。此女易有外遇，丁火正官贴身相克吉，虽有外遇不会离婚。丙火偏官坐下有根，情人能力强于丈夫。
+        //   午火偏官克酉金吉，午火与酉金为正配，情人亦为有妇之人。乙未大运，丙寅年。丙火偏官逢生，此年外遇。乙未大运，丁卯年，丁火正官逢生，此年结婚。
+        //   甲午大运中午火偏官到与外遇男友关系密切。甲午大运，壬午年。壬水合绊丁火正官，丈夫患病严重。癸巳大运，癸未年。巳午未三会绊，丁火之根午火被伤，丈夫病情亦旧严重。」
+        val weiSheng = chartOf(s("丙"), b("午"), s("丁"), b("酉"), s("庚"), b("寅"), s("甲"), b("申"), fromYear = 1966, toYear = 1966)
+        val dyWeiSheng = DaYunCalculator.compute(weiSheng, Gender.FEMALE)
+        val yWeiSheng = YunBoCalculator.analyze(weiSheng, dyWeiSheng, Gender.FEMALE)
+        assertEquals("1966-09-28T15:00", weiSheng.birthDateTime.toString()) // 申时
+        assertEquals("出生后 6 年 8 个月 22 天起运", dyWeiSheng.qiYunText)
+        assertEquals(
+            listOf("丙申运1973-1982", "乙未运1983-1992", "甲午运1993-2002", "癸巳运2003-2012", "壬辰运2013-2022"),
+            yWeiSheng.yuns.take(5).map { it.yunName + it.yearRange },
+        ) // 逆排——丙（阳年）生女；与讲义所列合
+        assertEquals(listOf("七杀", "正官", "偏财"), listOf("丙", "丁", "甲").map { tenGodOfStem(weiSheng.dayPillar.stem, s(it)).chinese }) // 「杀 官 日元 才」
+        assertEquals(
+            listOf("七杀", "正财", "偏财", "伤官", "食神"),
+            listOf("丙", "乙", "甲", "癸", "壬").map { tenGodOfStem(weiSheng.dayPillar.stem, s(it)).chinese },
+        ) // 大运「杀 财 才 伤 食」——运干之十神
+        assertEquals("日柱庚寅属甲申旬——旬空午未", yWeiSheng.xunKongNote) // 「（午未空）」——年支午在旬空而不为空
+        // 「庚金日元仍为偏旺」「（身旺用财官伤）」——**旺衰不合（同前）**：引擎以身弱论（月令酉二次受伤——第七章·二）；**扶抑同**：身弱格（扶抑）——
+        //   师取财官为用、引擎取印比为用，而扶抑之类别同
+        assertEquals("身弱", yWeiSheng.wangShuai)
+        assertEquals("身弱格（扶抑）", yWeiSheng.geJu)
+        assertEquals(2, yWeiSheng.zhiLiDu.first { it.label == "月支酉" }.zhi) // 「月令酉金虽二次受制」
+        assertEquals(3, yWeiSheng.zhiLiDu.first { it.label == "日支寅" }.zhi) // 「日支寅木也二次受伤」——称异：引擎并计日干庚克日支寅，三次
+        // 「丁火正官为丈夫，丙火偏官为情人」——月干丁于庚为正官✓、年干丙为七杀✓；「午火偏官」——称异：午本气丁于庚为正官（师以支之阴阳论：午为阳支）；
+        //   **六亲取法之注（配偶）**——「女命：夫——正官为夫：年支午（忌神；……）、月干丁（忌神；……克日干庚；……）；偏夫、情人——偏官（七杀）：年干丙（忌神；……）」
+        //   ——引擎身弱格故官杀为忌神，师身旺格则官杀为用神——用忌之别随旺衰之不合
+        assertEquals("正官", tenGodOfBranch(weiSheng.dayPillar.stem, weiSheng.yearPillar.branch).chinese)
+        assertTrue(
+            yWeiSheng.liuQinNotes[4],
+            yWeiSheng.liuQinNotes[4].contains(
+                "女命：夫——正官为夫：年支午（忌神；地支主内——内部环境；不受制、不得生；季令处囚之地）、" +
+                    "月干丁（忌神；天干主外——外部环境；克坐下月支酉、克日干庚；季令处囚之地）；偏夫、情人——偏官（七杀）：年干丙（忌神；天干主外——外部环境；无克、无生；季令处囚之地）；"
+            ),
+        )
+        // 「丁火正官贴身相克吉」「身旺官杀同现却克身」——「丁克庚·力小（异性相克力小）」✓；「丙火偏官坐下有根」——丙坐年支午；「午火偏官克酉金吉」——「年支午火克月支酉金·力小」✓；
+        //   「午火与酉金为正配，情人亦为有妇之人」「虽有外遇不会离婚」「情人能力强于丈夫」——配偶之「配」之法未授、吉凶与应事，不判
+        assertEquals(listOf("丁克庚·力小（异性相克力小）"), yWeiSheng.ganGuanXi[1].actions)
+        assertEquals("年支午火克月支酉金·力小（异性相克力小）", yWeiSheng.zhiYong.first { it.pair == "年支午—月支酉" }.text)
+        // 「乙未大运，丙寅年。丙火偏官逢生」——乙未运 1983–1992：运干乙生年干丙；1986 流年干丙即命局年干丙、支寅即命局日支寅（来到流年上）；
+        //   「乙未大运，丁卯年，丁火正官逢生」——运干乙生月干丁·力大；1987 流年干丁即命局月干丁、流年支卯生命局年支午（丁之根）；「此年外遇」「此年结婚」——应事，不判
+        val yiWei = yWeiSheng.yuns.single { it.yunName.startsWith("乙未") }
+        assertEquals("1983-1992", yiWei.yearRange)
+        assertTrue(
+            "${yiWei.yunGanNotes}",
+            yiWei.yunGanNotes.containsAll(listOf("运干乙生年干丙·力小（异性相生力小）", "运干乙生月干丁·力大（同性相生力大）")),
+        )
+        assertTrue(
+            "${yiWei.liuNianLaiYunNotes}",
+            yiWei.liuNianLaiYunNotes.containsAll(
+                listOf(
+                    "1986丙寅：命局之干支来到流年上——流年干丙即命局年干丙、支寅即命局日支寅",
+                    "1987丁卯：命局之干支来到流年上——流年干丁即命局月干丁、支卯不在命局",
+                ),
+            ),
+        )
+        assertTrue("${yiWei.liuNianZhiShengKeNotes}", yiWei.liuNianZhiShengKeNotes.contains("1987丁卯：流年支卯生命局年支午·木生火"))
+        // 「甲午大运中午火偏官到与外遇男友关系密切」——甲午运 1993–2002：运支午即命局年支午（来到大运上）；「甲午大运，壬午年。壬水合绊丁火正官，丈夫患病严重」——
+        //   2002「流年干壬合命局月干丁（丁壬合化木）」✓（并冲年干丙）；「癸巳大运，癸未年。巳午未三会绊，丁火之根午火被伤」——癸巳运 2003–2012：2003
+        //   「流年支未与运支巳、命局年支午成三会南方火局」✓、「流年支未合命局年支午（午未合绊·六合·合化土）——未增力、午减力」；流年干癸冲、克月干丁——师未言；
+        //   「丈夫患病严重」「丈夫病情亦旧严重」（「亦旧」疑当作「依旧」）——应事，不判
+        val jiaWu = yWeiSheng.yuns.single { it.yunName.startsWith("甲午") }
+        assertEquals("1993-2002", jiaWu.yearRange)
+        assertTrue("${jiaWu.laiYunNote}", jiaWu.laiYunNote.startsWith("命局之干支来到大运上（第十章三节四）：运干甲即命局时干甲、支午即命局年支午"))
+        assertTrue(
+            "${jiaWu.liuNianNotes}",
+            jiaWu.liuNianNotes.contains("2002壬午：流年干壬合命局月干丁（丁壬合化木）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        val guiSi = yWeiSheng.yuns.single { it.yunName.startsWith("癸巳") }
+        assertEquals("2003-2012", guiSi.yearRange)
+        assertTrue(
+            "${guiSi.liuNianZhiNotes}",
+            guiSi.liuNianZhiNotes.containsAll(
+                listOf(
+                    "2003癸未：流年支未合命局年支午（午未合绊·六合·合化土）——未增力、午减力",
+                    "2003癸未：流年支未与运支巳、命局年支午成三会南方火局——三会之力大于三合；三会局在命局中不成立，大运流年命局出现有时以互绊论",
+                ),
+            ),
+        )
+        assertTrue("${guiSi.liuNianGanNotes}", guiSi.liuNianGanNotes.contains("2003癸未：流年干癸克月干丁·力大（同性相克力大）"))
+        run {
+            val old = YongShenCalculator.analyze(weiSheng)
+            val strength = StrengthEngine.analyze(weiSheng)
+            val teShu = TeShuGeJuCalculator.analyze(weiSheng)
+            val jb = JinBiaoCalculator.analyze(weiSheng, null, Gender.FEMALE)
+            println("[云博第十一章三节六·外遇克夫例 卫生张某] ${weiSheng.birthDateTime} ${weiSheng.fullBazi}｜云博：${yWeiSheng.wangShuai}｜${yWeiSheng.geJu}｜${yWeiSheng.xunKongNote}")
+            println(
+                "[云博第十一章三节六·外遇克夫例 卫生张某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
