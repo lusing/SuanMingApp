@@ -681,18 +681,18 @@ internal object YunBoDiZhi {
             val (o1, o2) = others.toList()
             val br = bazi.branches
             fun labelOf(i: Int) = PillarBranchLabels[i] + br[i].chinese
-            // 另二支皆在命局
-            val i1 = br.indexOfFirst { it == o1 }
-            val i2 = br.indexOfFirst { it == o2 }
-            if (i1 >= 0 && i2 >= 0 && i1 != i2) {
-                val ming = listOf(i1, i2).sorted().joinToString("、") { labelOf(it) }
+            // 另二支皆在命局——命局中同字之支逐一列之（年支亥、月支亥并见者各成一组；原唯取其首——第十一章三节·八 绥化刘某
+            //   辛亥 己亥 戊午 癸丑「亥子丑三会绊大吉，局中财星被制」：月支亥漏列，2026-12-30 修）
+            val idx1 = br.indices.filter { br[it] == o1 }
+            val idx2 = br.indices.filter { br[it] == o2 }
+            idx1.flatMap { a -> idx2.filter { b -> b != a }.map { b -> listOf(a, b).sorted() } }.distinct().forEach { p ->
+                val ming = p.joinToString("、") { labelOf(it) }
                 out += "$prefix$what${s.chinese}与命局${ming}成$juName${dir}${hua.chinese}局——$tail"
             }
-            // 另一运岁之支补其一（流年支＋运支＋命局一支）
+            // 另一运岁之支补其一（流年支＋运支＋命局一支）——命局同字之支亦逐一列之
             if (otherSui != null && otherSui in others) {
                 val third = others.first { it != otherSui }
-                val i = br.indexOfFirst { it == third }
-                if (i >= 0) {
+                br.indices.filter { br[it] == third }.forEach { i ->
                     out += "$prefix$what${s.chinese}与${otherName}${otherSui.chinese}、命局${labelOf(i)}成$juName${dir}${hua.chinese}局——$tail"
                 }
             }
