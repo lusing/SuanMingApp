@@ -1448,15 +1448,20 @@ class YunBoAnLiTest {
             //   根落空亡者不计其根，feat e18c6c4；落地前以庚坐申有根为有力之生扶，作身弱格〔扶抑〕）；未附生辰——讲义明题「坤 、」，戊（阳年）顺排为女——坤造；
             //   戊寅年申月之癸未日甲寅时近世唯 1938-08-19 寅时（1998 年之申月无此盘）
             C("第十一章四节一·子女贤孝例 坤", arrayOf("戊", "寅", "庚", "申", "癸", "未", "甲", "寅"), F, 1938, 1939, "从弱格", "身弱", "申酉"),
+            // 第十一章四节·二 子女有文凭例 绥凌粮库杨某 戊戌 乙卯 壬辰 辛丑——「壬水日元生于卯月弱，坐下辰土为根，时干辛金生身为用，身弱用印比」
+            //   「（身弱用印比）」：旺衰合、格局合（身弱格（扶抑）——日柱壬辰通根身库而不入「坐下之根则旺」之列、时干辛贴日干有力生身）；
+            //   未题乾坤、未附生辰——大运「丙辰 丁巳 戊午 己未 庚申」顺排，戊（阳年）顺排为男——乾造（「女儿」合男命伤官为女）；
+            //   戊戌年卯月之壬辰日辛丑时近世唯 1958-03-16 丑时（2018 年之卯月无此盘），乾造己未运 1995–2004 含辛巳年 2001
+            C("第十一章四节二·子女有文凭例 绥凌粮库杨某", arrayOf("戊", "戌", "乙", "卯", "壬", "辰", "辛", "丑"), M, 1958, 1959, "身弱用印比", "身弱", "午未"),
         )
         // 核对循环之盘数——新盘入列，此数与存档之数须一并改。
-        //   存档旺衰核对所称「一百七十四盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 156——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
+        //   存档旺衰核对所称「一百七十五盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 157——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
         //   第八章四例一 上集镇张某＝第十章三节一例 重出八章四例一）＋循环外十八（YunBoCalculatorTest「旺弱核对」二表之不在本表者十三、直接构造者二〔绥凌牟某、绥凌于某——
         //   讲义四柱自相矛盾，锚见「云博案例锚点续二」「续三」〕、补锚旺衰之三盘〔第二章例二 丙子 辛丑 丙申 戊子、三节五例 岳飞、三节十例一——断言在彼〕）。
         //   旧以「此数（行数）＋循环外十五」计：循环外实为十四、行数含同盘两行，而三盘旧唯锚格局未锚旺衰——数虽同而由来不可复核（2026-12-29 以脚本逐源枚举方觉，build/yunbo_cross6.py）
-        assertEquals("核对循环之盘数", 158, cases.size)
-        assertEquals("核对循环去重之盘数", 156, cases.map { it.p.joinToString("") }.distinct().size)
-        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十八", 174, cases.map { it.p.joinToString("") }.distinct().size + 18)
+        assertEquals("核对循环之盘数", 159, cases.size)
+        assertEquals("核对循环去重之盘数", 157, cases.map { it.p.joinToString("") }.distinct().size)
+        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十八", 175, cases.map { it.p.joinToString("") }.distinct().size + 18)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -8161,6 +8166,111 @@ class YunBoAnLiTest {
             println("[云博第十一章四节·一 子女贤孝例 坤] ${ziNvXiao.birthDateTime} ${ziNvXiao.fullBazi}｜云博：${yZiNvXiao.wangShuai}｜${yZiNvXiao.geJu}｜${yZiNvXiao.xunKongNote}")
             println(
                 "[云博第十一章四节·一 子女贤孝例 坤·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章四节·二 子女有文凭例 绥凌粮库杨某 乾 戊戌 乙卯 壬辰 辛丑（**新盘**，2026-12-30 到；讲义题「二、子女有文凭例」「绥凌粮库杨某」——未题乾坤、未附生辰；
+        //   大运「丙辰 丁巳 戊午 己未 庚申」顺排，戊（阳年）顺排为男——乾造（「女儿」亦合男命伤官为女）。
+        //   **旺衰合、格局合**（引擎判法无改；判语修注一处——日柱通根身库者称其根）：「壬水日元生于卯月弱，坐下辰土为根，时干辛金生身为用，身弱用印比。
+        //   月支卯木为子女星（伤官）女儿，月干乙木也为女儿。乙木伤官克制戊土，卯木合绊戌土或者说戌土合绊卯木。官星对子女星启了好作用，女儿有工作日后为官。
+        //   己未大运，辛巳年，辛金正印逢己土生冲乙木伤官有力当年女儿以优异成绩考上大学。」）
+        val liangKuYang = chartOf(s("戊"), b("戌"), s("乙"), b("卯"), s("壬"), b("辰"), s("辛"), b("丑"), fromYear = 1958, toYear = 1959)
+        val dyLiangKuYang = DaYunCalculator.compute(liangKuYang, Gender.MALE)
+        val yLiangKuYang = YunBoCalculator.analyze(liangKuYang, dyLiangKuYang, Gender.MALE)
+        assertEquals("1958-03-16T01:00", liangKuYang.birthDateTime.toString()) // 丑时（同柱另见 1898-03-30 丑时——其己未运 1930–1939 不含辛巳年 1941）
+        assertEquals("出生后 6 年 10 个月 11 天起运", dyLiangKuYang.qiYunText)
+        assertEquals("1965-01-27T01:00", dyLiangKuYang.startDate.toString())
+        assertEquals(
+            listOf("丙辰运1965-1974", "丁巳运1975-1984", "戊午运1985-1994", "己未运1995-2004", "庚申运2005-2014"),
+            yLiangKuYang.yuns.take(5).map { it.yunName + it.yearRange },
+        ) // 讲义「丙辰 丁巳 戊午 己未 庚申」——顺排
+        assertEquals(
+            listOf("偏财", "正财", "七杀", "正官", "偏印"),
+            listOf("丙", "丁", "戊", "己", "庚").map { tenGodOfStem(liangKuYang.dayPillar.stem, s(it)).chinese },
+        ) // 运之十神「才 财 杀 官 枭」
+        assertEquals(listOf("七杀", "伤官", "正印"), listOf("戊", "乙", "辛").map { tenGodOfStem(liangKuYang.dayPillar.stem, s(it)).chinese }) // 「杀 伤 日元 印」
+        assertEquals("日柱壬辰属甲申旬——旬空午未", yLiangKuYang.xunKongNote) // 「（午未空）」——与引擎合（局中午未不现，无空亡）
+        assertTrue("${yLiangKuYang.kongWangNotes}", yLiangKuYang.kongWangNotes.isEmpty())
+        // 「壬水日元生于卯月弱」——**旺衰合**：身弱；「坐下辰土为根」——日柱壬辰通根身库（第六章·9 明文），唯通根身库不入『坐下之根则旺』之列
+        //   （第七章 例七「此命为身弱」）——判语修注：原作「日主既无坐下强根」，与师语相抵
+        assertEquals("身弱", yLiangKuYang.wangShuai)
+        assertEquals(
+            "第七章·一：月令为命局干支旺衰之主宰——壬水生卯月，令为日主之食伤，本以弱论；月支卯在局中受制一次（卯戌合绊（六合·合化火）——两方均减力 → 减力）——" +
+                "日主坐下辰土通根身库（第六章·9）、其力大于通根，唯通根身库不入『坐下之根则旺』之列（第七章 例七 癸酉 丁巳 癸丑 戊午「此命为身弱」）、" +
+                "亦无令生印星之助——仍以弱论：日主弱",
+            yLiangKuYang.wangShuaiNote,
+        )
+        assertEquals("身弱格（扶抑）", yLiangKuYang.geJu) // 「身弱用印比」——**格局合**
+        assertTrue(
+            yLiangKuYang.geJuNotes[0],
+            yLiangKuYang.geJuNotes[0].endsWith(
+                "本局：日元弱而犹有力之生扶——日支辰（生扶、净受伤1次（犹可用））、时干辛（贴日干、坐下有根、无伤——有力）；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。",
+            ),
+        )
+        assertEquals("印枭·比劫（扶持日元）：日支辰（七杀——通根身库·强根）、时干辛（正印）", yLiangKuYang.yongShenNotes[1]) // 「坐下辰土为根，时干辛金生身为用」——用神
+        // 「时干辛金生身为用」——「辛生壬·力小（异性相生力小）」✓；时支丑生时干辛（坐下有根）
+        assertTrue(
+            "${yLiangKuYang.ganGuanXi}",
+            yLiangKuYang.ganGuanXi.any { it.pair == "壬（日干）—辛（时干）" && it.actions == listOf("辛生壬·力小（异性相生力小）") },
+        )
+        assertTrue(
+            "${yLiangKuYang.ganHuaNotes}｜${yLiangKuYang.huaNotes}",
+            yLiangKuYang.ganHuaNotes.contains("时干辛生日干壬——辛金生壬水，时干辛金被日干壬水化泄") &&
+                yLiangKuYang.huaNotes.contains("时支丑生时干辛——丑土生辛金，时支丑土被时干辛金化泄"),
+        )
+        // 「月支卯木为子女星（伤官）女儿，月干乙木也为女儿」——男命伤官为女（总说明文「男命食神为儿子，伤官为女儿」之首例）：
+        //   子女取法之注（feat cf71153）——「男命：子——食神为子：局中无；女——伤官为女：月干乙（忌神；……）、月支卯（忌神；……）」✓；
+        //   本局伤官为忌（身弱格）而当令、得日主之生——师仍断有女（「伤食在局中为用受制重或为忌力大时无子」之「力大」其界，待师示）
+        assertEquals(6, yLiangKuYang.liuQinNotes.size)
+        assertTrue(
+            yLiangKuYang.liuQinNotes[5],
+            yLiangKuYang.liuQinNotes[5].contains(
+                "男命：子——食神为子：局中无；女——伤官为女：月干乙（忌神；天干主外——外部环境；克年干戊、得日干壬之生；季令处旺之地）、" +
+                    "月支卯（忌神；地支主内——内部环境；受制1次；季令处旺之地）；",
+            ),
+        )
+        // 「乙木伤官克制戊土」——「乙克戊·力小（异性相克力小）」✓
+        assertTrue(
+            "${yLiangKuYang.ganGuanXi}",
+            yLiangKuYang.ganGuanXi.any { it.pair == "戊（年干）—乙（月干）" && it.actions == listOf("乙克戊·力小（异性相克力小）") },
+        )
+        // 「卯木合绊戌土或者说戌土合绊卯木」——「卯戌合绊（六合·合化火）——两方均减力」✓（第十章·二：相合为双方均受伤）
+        assertEquals("卯戌合绊（六合·合化火）——两方均减力〔第十章·二：相合为双方均受伤，月支卯旺受伤力轻、年支戌弱受伤力重〕", yLiangKuYang.zhiYong.first { it.pair == "年支戌—月支卯" }.text)
+        assertEquals(1, yLiangKuYang.zhiLiDu.first { it.label == "年支戌" }.zhi)
+        assertEquals(1, yLiangKuYang.zhiLiDu.first { it.label == "月支卯" }.zhi)
+        // 「官星对子女星启了好作用，女儿有工作日后为官」——取象，不判；上文明言「乙木伤官克制戊土」「卯木合绊戌土」（子女星作用官星）——
+        //   此句主宾疑倒，待师示；「己未大运，辛巳年」——己未运 1995–2004 含辛巳年 2001 ✓；「辛金正印逢己土生冲乙木伤官有力」——
+        //   运干己生命局时干辛·力大、流年干辛泄运干己（运干己生流年干辛）·力大、流年干辛冲命局月干乙——条目皆有；
+        //   「有力」——引擎谓「辛之金力弱，减力大」：只以命局两干之季令论强弱，未计流年干得运干之生（称异）；「当年女儿以优异成绩考上大学」——应期与应事，不判
+        val yunJiWei = yLiangKuYang.yuns.first { it.yunName == "己未运" }
+        assertEquals("1995-2004", yunJiWei.yearRange)
+        assertTrue(yunJiWei.yunGanNotes.contains("运干己生时干辛·力大（同性相生力大）"))
+        assertTrue(
+            "${yunJiWei.liuNianNotes}",
+            yunJiWei.liuNianNotes.any { it.startsWith("2001辛巳：流年干辛冲命局月干乙：乙辛相冲——相冲双方均减力，旺者减力小，弱者减力大") },
+        )
+        assertTrue(
+            "${yunJiWei.liuNianGanNotes}",
+            yunJiWei.liuNianGanNotes.contains("2001辛巳：流年干辛克月干乙·力大（同性相克力大）") &&
+                yunJiWei.liuNianGanNotes.contains("2001辛巳：流年干辛生日干壬·力小（异性相生力小）") &&
+                yunJiWei.liuNianGanNotes.contains("2001辛巳：流年干辛帮时干辛（同属金）"),
+        )
+        assertTrue(yunJiWei.liuNianDuiYunNotes.contains("2001辛巳：流年干辛泄运干己（运干己生流年干辛）·力大（同性相生力大）"))
+        assertTrue(yunJiWei.liuNianLaiYunNotes.contains("2001辛巳：命局之干支来到流年上——流年干辛即命局时干辛、支巳不在命局"))
+        assertTrue(
+            "${yunJiWei.yunZhiNotes}",
+            yunJiWei.yunZhiNotes.contains("运支未合命局月支卯（卯未合绊·墓地半合·合化木）——两方均减力") &&
+                yunJiWei.yunZhiNotes.contains("运支未冲命局时支丑（丑未相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        ) // 师所未言：运支未冲时支丑（时干辛之根）——只列事实
+        assertEquals("运支未虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", yunJiWei.yunKongNote)
+        run {
+            val old = YongShenCalculator.analyze(liangKuYang)
+            val strength = StrengthEngine.analyze(liangKuYang)
+            val teShu = TeShuGeJuCalculator.analyze(liangKuYang)
+            val jb = JinBiaoCalculator.analyze(liangKuYang, null, Gender.MALE)
+            println("[云博第十一章四节·二 子女有文凭例 绥凌粮库杨某] ${liangKuYang.birthDateTime} ${liangKuYang.fullBazi}｜云博：${yLiangKuYang.wangShuai}｜${yLiangKuYang.geJu}｜${yLiangKuYang.xunKongNote}")
+            println(
+                "[云博第十一章四节·二 子女有文凭例 绥凌粮库杨某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
