@@ -195,8 +195,9 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
             // 六亲取法·兄弟姐妹（第十一章·二节：比肩为同性、劫财为异性，同事朋友同学亦从此论——列比肩、劫财之字；手足之数与吉凶不判）
             // 六亲取法·配偶（第十一章·三节：男命正财为妻、无正财以偏财为妻（偏财亦为妾、情人）；女命正官为夫、无正官以偏官为夫（偏官亦为偏夫、情人）——
             // 列配偶星之字；配偶之能力、夫妻之感情不判）
+            // 六亲取法·子女（第十一章·四节：男命食神为子、伤官为女；女命伤官为子、食神为女——列食神、伤官之字；子女之有无、男女、富贵贫贱不判）
             if (result.liuQinNotes.isNotEmpty()) {
-                YunBoLabel("六亲取法（第十一章·六亲——讲义已授：父母、兄弟姐妹、配偶）", Modifier.padding(top = 10.dp))
+                YunBoLabel("六亲取法（第十一章·六亲——讲义已授：父母、兄弟姐妹、配偶、子女）", Modifier.padding(top = 10.dp))
                 result.liuQinNotes.forEachIndexed { i, line ->
                     Text(
                         text = line,
