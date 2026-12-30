@@ -908,7 +908,15 @@ object YunBoCalculator {
             val zd = zhiLiDu[i]
             zd.zhi >= 1 && zd.zeng == 0 && wangDuOfZhi(bazi.pillars[i].branch.element, lingBranch) < 3
         }
-        val youLi = { g: GeZi -> if (g.branch == null) youLiOfGan(bazi, g) && !genWuLi(g) else !g.kong && !zhiWuLi(g) }
+        // 【基线·待师示】贴日干之官杀干与日干五合（互绊）而坐下有根者，虽合绊受伤亦碍从强（计入「财官有力」——从旺不成，身旺用财官伤）：
+        //   第十一章三节·十 续例二（坤）己亥 癸酉 乙卯 庚辰「时干庚金坐下有辰土生合身为用，身旺用财官伤」「乙庚合庚亦受伤，庚金无力」
+        //   ——时干庚为日干乙所合绊（受伤）而坐下辰土生之；同「贴日干之官杀与日干相冲者，虽自身受伤亦碍从强」（第三节·九例3）之例。
+        //   坐下无根者不涉（虚浮无根）；非官杀之干不涉；唯施于「财官有力与否」之判。【基线·唯此一例所本，待师示】
+        val heShenYouGen = { g: GeZi ->
+            g.branch == null && g.lei == YunBoShiShenLei.GUAN_SHA &&
+                listOf(1, 3).any { j -> PillarStemLabels[j] + g.name == g.label && WU_HE[day]?.first == bazi.stems[j] && ganYouGen(bazi.stems[j], bazi.pillars[j].branch) }
+        }
+        val youLi = { g: GeZi -> if (g.branch == null) ((youLiOfGan(bazi, g) && !genWuLi(g)) || heShenYouGen(g)) else !g.kong && !zhiWuLi(g) }
         // 【基线】从强（第九章·二「在从强格中，若有食伤出现，伤食在格局中泄身，行食伤运亦吉」；第八章例「只有伤食旺于月令并且泄身有力时
         // 才可能从强用伤食」）：财、官杀须皆有力者无；克泄耗之月令须净受伤逾二次方无力（月令本占 50%——二次受制犹「属身旺用酉」第七章例三）；
         // 食伤有力无力皆不碍——有力者曰「从强用伤食」（第十章二节二例2 海伦某女「伤食泄身为用，从强用伤食」、八章三例一之日干癸水）。
@@ -1527,6 +1535,23 @@ object YunBoCalculator {
                     "$head，本以弱论；然${lingLabel}在局中${shangText}$shouZhi$shangNote——月令三次受伤，月令之力小于30%" +
                         "（第七章·二·3），不足以制身——日元反旺（第八章五例「月令辰土……三次受制已无力，丙火日元反旺必从」、" +
                         "第十章例2「月令三次被制……综合分析庚金日元旺」）：日主旺",
+                    "身旺",
+                    riZhiNote,
+                )
+            }
+            // 【基线·待师示】令（上方口径）二次受伤而又泄于邻支者，合为三次——日主有坐下之根（一次受伤、力未尽失）者以身旺论：
+            //   第十一章三节·十 续例二（坤）己亥 癸酉 乙卯 庚辰「月令酉金三次受伤无力，乙木日元有坐下卯木一次受伤可帮身，乙木日元偏旺」
+            //   ——酉泄于年支亥、泄于月干癸、卯酉冲；引擎原计二次（受制一次、泄同柱之干一次——泄于邻支不计）以身弱论。
+            //   无坐下之根者不在此例：第九章例二 丙子 辛丑 丙申 戊子同式（令丑合绊于子、泄于辛、泄于申）而师曰「此命从财格」——
+            //   并计于一切之令则翻四例（例二、辛未 丙申 丁亥 壬寅、癸卯 乙丑 甲申 甲子、庚申 庚辰 己酉 庚午）。
+            //   唯施于旺衰之判；力度簿不改。【基线·唯此一例所本，待师示】
+            val lingXieLin = du.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") }
+            if (shang + lingXieLin >= 3 && zuoXiaGen(dayStem, riZhi.branch) && !riZhiJinShi && riZuoJing <= 1) {
+                return WangShuai(
+                    "$head，本以弱论；然${lingLabel}在局中${shangText}$shouZhi$shangNote，又泄于邻支${lingXieLin}次——合为三次受伤，月令之力小于30%"
+                        + "（第七章·二·3），不足以制身（第八章五例「月令辰土……三次受制已无力，丙火日元反旺必从」）；"
+                        + "日支${riZhi.branch.chinese}${riZhi.element.chinese}为日主坐下之根，一次受伤犹可用——可帮身（第十一章三节·十 续例二〔坤〕己亥 癸酉 乙卯 庚辰" +
+                        "「月令酉金三次受伤无力，乙木日元有坐下卯木一次受伤可帮身，乙木日元偏旺」【基线·待师示】）：日主旺",
                     "身旺",
                     riZhiNote,
                 )
