@@ -1642,9 +1642,19 @@ object YunBoCalculator {
             }
             // 第七章·三例1（代令一次受制）、四例1（月令一次受制）、例七、例十三……——令不帮扶而受制，日主无坐下强根、不得令生印星之助者，师皆断弱
             val daiLing = if (!isMonth) "——第七章·三：年支一次受制时应小于50%——" else "——"
+            // 通根身库（丙戌、丁未、壬辰、癸丑——第六章·9「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」）是日主之根，唯不入『坐下之根则旺』之列
+            //   （第七章 例七 癸酉 丁巳 癸丑 戊午「不论巳酉丑三合绊，只论酉巳互绊，丑土晦巳火，此命为身弱」）——判语于此不可曰「既无坐下强根」：
+            //   第十一章四节·二 子女有文凭例 绥凌粮库杨某 戊戌 乙卯 壬辰 辛丑「坐下辰土为根，时干辛金生身为用，身弱用印比」
+            val zuoXiaNote =
+                if (shenKuGen(dayStem, riZhi.branch) && !riZhiJinShi) {
+                    "日主坐下${riZhi.branch.chinese}土通根身库（第六章·9）、其力大于通根，唯通根身库不入『坐下之根则旺』之列" +
+                        "（第七章 例七 癸酉 丁巳 癸丑 戊午「此命为身弱」）"
+                } else {
+                    "日主既无坐下强根"
+                }
             return WangShuai(
                 "$head，本以弱论；${lingLabel}在局中${shangText}$shouZhi$shangNote$daiLing" +
-                    "日主既无坐下强根、亦无令生印星之助——仍以弱论$huaGuanNote$muYueNote：日主弱",
+                    zuoXiaNote + "、亦无令生印星之助——仍以弱论$huaGuanNote$muYueNote：日主弱",
                 "身弱",
                 riZhiNote,
             )
