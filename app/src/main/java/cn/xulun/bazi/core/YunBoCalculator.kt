@@ -953,7 +953,18 @@ object YunBoCalculator {
         // 同盘重出「从旺用印比，伤被制」）「局中伤食被制已经担不起命局用神之力，己土日元必从旺。从旺用印比……有的书中认为冯玉祥的命局为
         // 身旺用伤是不对的」——**二次受制（及以上）之食伤支不得为「从强用伤食」之用**：虽得同柱之生相抵（净受伤一次）而犹可为根，已担不起
         // 用神之力；一次受制者犹可（第十章二节二例2 海伦某女 日支午受制一次——师曰「从强用伤食」）。唯施于此注，不改格局之判
-        fun shouZhiBuYuYi(g: GeZi) = g.branch == null || zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhi <= 1
+        // 【基线·待师示】坐下（日支）为食伤而为月令（月支本位、不空）所克者——「重伤」，得生不抵：已担不起命局用神之力，不以伤食为用，亦不碍从强
+        // （唯施于从强之判——旺衰、力度簿不改）：第十一章三节·十 丧夫例 海伦周某 癸巳 庚申 癸卯 癸丑「日支卯木生于申月弱又被月令申金重伤
+        // 担不起命局用神之力，癸水日元从强」——日支卯（食神）季令处死之地、为月支申所克一次、得日干癸之生一次（相抵），引擎原依「坐下日支为食伤、
+        // 一次受伤犹可用而不旺于令者碍从强」作身旺格（扶抑），与师不合；所本明文——第六章·8 冯玉祥「局中伤食被制已经担不起命局用神之力，
+        // 己土日元必从旺。从旺用印比」（彼为二次受制，此为月令所克之「重伤」）。不在此例：日支食伤为他支所刑、伤者（第十一章三节·七 婚姻不顺例 2）
+        // 绥凌史某 乙卯 戊子 丙辰 乙未——日支辰为时支未所刑一次，师曰「丙火虽旺不从」）；月令空亡者（月支等于没有，不克人）；食伤不在日支者不涉。
+        // 全量：二百一十二盘快照按盘配对，读数之变者唯此一盘。【基线·唯此一例所本，待师示】
+        val lingKeRiZhi = { g: GeZi ->
+            g.branch != null && g.label.startsWith("日支") && 1 !in kongZhi &&
+                zhiYong.any { z -> z.pair == "月支${bazi.pillars[1].branch.chinese}—${g.label}" && z.effects.any { it.startsWith(g.label) && it.contains("受克") } }
+        }
+        fun shouZhiBuYuYi(g: GeZi) = g.branch == null || (!lingKeRiZhi(g) && zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhi <= 1)
         val shangShiYouLi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter { youLi(it) && shouZhiBuYuYi(it) }
         val shangShiErZhi = keXie.filter { it.lei == YunBoShiShenLei.SHI_SHANG }.filter { youLi(it) && !shouZhiBuYuYi(it) }
         // 【基线】贴日干之官杀与日干相冲者（乙辛、丁癸……克身力大），虽自身受伤亦碍从强——从旺不成，身旺用官、伤：
@@ -983,7 +994,7 @@ object YunBoCalculator {
         // 师曰「月令酉金三次受伤无力，年支亥水泄酉金不克日元丙火，丙火日元从强」）。
         // 唯施于从强之判——旺衰、力度簿不改。全量：已授诸盘之格局无一翻动。【基线所本唯此一例，请师核】
         val riZhiKeXieZi = zi.firstOrNull { it.label.startsWith("日支") && it.lei == YunBoShiShenLei.SHI_SHANG && !it.kong }
-        val riZhiShiShangAi = riZhiKeXieZi != null &&
+        val riZhiShiShangAi = riZhiKeXieZi != null && !lingKeRiZhi(riZhiKeXieZi) &&
             zhiLiDu[2].zhi + zhiLiDu[2].events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") } - zhiLiDu[2].zeng <= 1 &&
             zhiLiDu[2].state != WangXiang.WANG && zhiLiDu[2].state != WangXiang.XIANG
         // 从强之余条件皆具（唯为坐下食伤所碍者，判语述其由——他故不从者不缀）
@@ -1027,7 +1038,11 @@ object YunBoCalculator {
                 shangShiYouLi.isNotEmpty() -> "；食伤${shangShiYouLi.joinToString("、") { it.label }}泄身为用——从强用伤食"
                 shangShiErZhi.isNotEmpty() ->
                     "；食伤" + shangShiErZhi.joinToString("、") { g ->
-                        g.label + "（" + zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhiZhi + "）"
+                        g.label + "（" + zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhiZhi +
+                            // 新句唯于「受制一次而为月令所克」者缀——二次受制者本是冯玉祥明文之例，不重缀
+                            (if (lingKeRiZhi(g) && zhiLiDu[PillarBranchLabels.indexOfFirst { g.label.startsWith(it) }].zhi <= 1)
+                                "，为月令${bazi.pillars[1].branch.chinese}所克——重伤，得生不抵（第十一章三节·十 丧夫例「日支卯木生于申月弱又被月令申金重伤担不起命局用神之力」【基线·待师示】）"
+                            else "") + "）"
                     } + "——已担不起用神之力，不以伤食为用（第六章·8 冯玉祥「局中伤食被制已经担不起命局用神之力，己土日元必从旺。从旺用印比」）"
                 else -> ""
             }
