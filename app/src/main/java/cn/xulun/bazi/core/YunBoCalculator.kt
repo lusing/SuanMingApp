@@ -743,14 +743,20 @@ object YunBoCalculator {
             if (i != 2) {
                 // 干：唯月干、时干贴日干而能生身；须坐下有根，不为坐支或邻干所克、所合、所冲、所化泄
                 val b = p.branch
-                val root = ganYouGen(p.stem, b)
+                // 【明文所及·判法补及，2026-12-30】干之根落空亡（月支、时支之在旬空者——第十章四节·一（一）「月支，等于没有」
+                //   「时支……分析旺衰时不予考虑」）者不计其根：第十一章四节·一 子女贤孝例（坤）戊寅 庚申 癸未 甲寅「月令申金空亡，癸水日元生于寅年弱，
+                //   月干庚金生于寅年弱又无根」——月干庚坐申、申空亡，师曰无根；引擎原以庚坐申有根、无伤为有力之生扶，作身弱格（扶抑）。
+                //   [youLiOfGan]、[tieGanYinBiYouLi]、合身之官杀干坐下有根之判同此。全量快照（二百一十六盘）：师断有格局之盘中格局之变者唯此盘
+                //   （身弱格→从弱格·从食伤（从儿））；判语之变而格局不变者三（第八章例一 癸巳 甲子 丁酉 甲辰 之时干甲坐辰空亡、第七章六例3 之月干丁坐卯空亡、
+                //   三之例1 绥凌田某之月干戊坐午空亡）。【唯此一例所本，待师示】
+                val root = ganYouGen(p.stem, b) && i !in kongZhi
                 val keJi = ganShouShang(bazi, i) || (b.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (b == EarthlyBranch.CHEN || b == EarthlyBranch.CHOU)))
                 val xie = listOf(i - 1, i + 1).filter { it in 0..3 && it != 2 }.any { p.stem.element.generates == bazi.stems[it].element }
                 val youLi = tieGanYinBiYouLi(dayEl, bazi, i)
                 val why = when {
                     !ssf -> "克泄耗"
                     i != 1 && i != 3 -> "不贴日干，不直接生身"
-                    !root -> "虚浮无根（坐下${b.chinese}不比不生）"
+                    !root -> if (i in kongZhi && ganYouGen(p.stem, b)) "虚浮无根（坐下${b.chinese}空亡——等于没有，分析旺衰时不予考虑）" else "虚浮无根（坐下${b.chinese}不比不生）"
                     keJi -> "受伤（为坐支或邻干所克合冲）"
                     xie -> "为邻干所化泄"
                     else -> "贴日干、坐下有根、无伤——有力"
@@ -914,7 +920,7 @@ object YunBoCalculator {
         //   坐下无根者不涉（虚浮无根）；非官杀之干不涉；唯施于「财官有力与否」之判。【基线·唯此一例所本，待师示】
         val heShenYouGen = { g: GeZi ->
             g.branch == null && g.lei == YunBoShiShenLei.GUAN_SHA &&
-                listOf(1, 3).any { j -> PillarStemLabels[j] + g.name == g.label && WU_HE[day]?.first == bazi.stems[j] && ganYouGen(bazi.stems[j], bazi.pillars[j].branch) }
+                listOf(1, 3).any { j -> PillarStemLabels[j] + g.name == g.label && WU_HE[day]?.first == bazi.stems[j] && j !in kongZhi && ganYouGen(bazi.stems[j], bazi.pillars[j].branch) }
         }
         val youLi = { g: GeZi -> if (g.branch == null) ((youLiOfGan(bazi, g) && !genWuLi(g)) || heShenYouGen(g)) else !g.kong && !zhiWuLi(g) }
         // 【基线】从强（第九章·二「在从强格中，若有食伤出现，伤食在格局中泄身，行食伤运亦吉」；第八章例「只有伤食旺于月令并且泄身有力时
@@ -1117,7 +1123,7 @@ object YunBoCalculator {
     private fun youLiOfGan(bazi: BaziResult, g: GeZi): Boolean {
         val i = PillarStemLabels.indexOfFirst { g.label.startsWith(it) }
         val p = bazi.pillars[i]
-        val root = ganYouGen(p.stem, p.branch)
+        val root = ganYouGen(p.stem, p.branch) && i !in kongZhiOf(bazi)
         val keJi = ganShouShang(bazi, i) || (p.branch.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (p.branch == EarthlyBranch.CHEN || p.branch == EarthlyBranch.CHOU)))
         val xie = listOf(i - 1, i + 1).filter { it in 0..3 }.any { p.stem.element.generates == bazi.stems[it].element } ||
             (p.stem.element.generates == p.branch.element && p.branch.element == lingOf(bazi)) // 干生坐支而坐支当令——被旺化
@@ -1133,7 +1139,7 @@ object YunBoCalculator {
         val p = bazi.pillars[i]
         val b = p.branch
         if (!shengFuOf(dayEl, p.stem.element, null).second) return false
-        val root = ganYouGen(p.stem, b)
+        val root = ganYouGen(p.stem, b) && i !in kongZhiOf(bazi)
         val keJi = ganShouShang(bazi, i) || (b.element.controls == p.stem.element && !(p.stem.element == Element.WATER && (b == EarthlyBranch.CHEN || b == EarthlyBranch.CHOU)))
         val xie = listOf(i - 1, i + 1).filter { it in 0..3 && it != 2 }.any { p.stem.element.generates == bazi.stems[it].element }
         return root && !keJi && !xie
