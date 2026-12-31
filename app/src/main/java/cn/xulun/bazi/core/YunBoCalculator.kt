@@ -1695,7 +1695,26 @@ object YunBoCalculator {
                 "${lingLabel}在局中${shangText}$shouZhi$shangNote——$times${zhiShenNote.ifEmpty { qiJie }}：日主弱" to "身弱"
             }
         }
-        return WangShuai(head + li.first, li.second, riZhiNote)
+        // 令为辰丑而邻支（不空）有巳午火——火生土（第六章·8「巳午火生辰戌丑未土」）：引擎于辰丑遇火只记「泄火（晦火）」（第六章·5），未计其得生；
+        //   判弱者注之——第十一章四节 乾 壬子 甲辰 辛巳 丙申「月令辰土虽二次受制，但又有日支巳火相生，仍不弱。综合平衡分析辛金日元旺，取财官伤为用」；
+        //   然第七章例四 癸卯 乙丑 辛巳 丁酉 同式（辛金日主、湿土当令二次受伤、日支巳），师曰「丑被卯乙双克，生辛之力大减，辛又被巳丁双克，为身弱命」——
+        //   计其得生则二例皆翻为旺（全量快照二百一十八盘之变者唯此二盘；唯旺衰之判、力度簿两读皆然），二例异断，何以别之待师示。判法不动，唯注。
+        val huoShengNote =
+            if (li.second == "身弱" && (lingBranch == EarthlyBranch.CHEN || lingBranch == EarthlyBranch.CHOU)) {
+                val huo = listOf(lingLi - 1, lingLi + 1)
+                    .filter { it in 0..3 && it !in kongZhiOf(bazi) && bazi.pillars[it].branch.element == Element.FIRE }
+                    .joinToString("、") { PillarBranchLabels[it] + bazi.pillars[it].branch.chinese }
+                if (huo.isEmpty()) {
+                    ""
+                } else {
+                    "（${huo}生${lingLabel}土——第六章·8「巳午火生辰戌丑未土」；引擎未计其得生（辰丑遇火只记泄火〔晦火〕——第六章·5）：" +
+                        "计之则与受制相抵、令一次受伤而以旺论——第十一章四节 乾 壬子 甲辰 辛巳 丙申「月令辰土虽二次受制，但又有日支巳火相生，仍不弱。综合平衡分析辛金日元旺」；" +
+                        "然第七章例四 癸卯 乙丑 辛巳 丁酉 同式，师曰「丑被卯乙双克，生辛之力大减，辛又被巳丁双克，为身弱命」——二例异断，何以别之待师示）"
+                }
+            } else {
+                ""
+            }
+        return WangShuai(head + li.first + huoShengNote, li.second, riZhiNote)
     }
 
     /**
