@@ -8567,5 +8567,55 @@ class YunBoAnLiTest {
             yunRenChen.liuNianZhiNotes.contains("1995乙亥：流年支亥合命局月支寅（寅亥合绊·六合·合化木）——寅增力、亥减力；然月支寅在原局已受制（很弱），亦减力（水多木漂）") &&
                 yunRenChen.liuNianZhiNotes.contains("1995乙亥：流年支亥合命局日支卯（亥卯合绊·生地半合·合化木）——卯增力、亥减力"),
         )
+        // 第十一章四节·例（未标题序，承「四、生女例」）绥凌田某 坤 戊申 癸亥 甲午 丁卯（**同盘重出**：第八章二例二「例2：坤、医院田某」、第十一章三节·婚姻 五、离婚 2）「2）、绥凌田某」——第三次，
+        //   2026-12-31 到；讲义题「绥凌田某」——承「四、生女例」（「此年生一女儿」）；未题乾坤、未附生辰——大运「壬戌 辛酉 庚申 己未 戊午」逆排，戊（阳年）逆排为女，同前锚 1968-11-20 卯时；
+        //   「午火食神为女儿，丁火伤官为儿子」——女命伤官为子、食神为女，与坤造合。**旺衰、格局皆合**（同前，不另计）：「甲木日元旺，取财官伤为用」「（身旺用财官伤）」）
+        val tianZiNv = chartOf(s("戊"), b("申"), s("癸"), b("亥"), s("甲"), b("午"), s("丁"), b("卯"), fromYear = 1968, toYear = 1968)
+        val dyTianZiNv = DaYunCalculator.compute(tianZiNv, Gender.FEMALE)
+        val yTianZiNv = YunBoCalculator.analyze(tianZiNv, dyTianZiNv, Gender.FEMALE)
+        assertEquals("1968-11-20T05:00", tianZiNv.birthDateTime.toString()) // 卯时——同前锚
+        assertEquals("1973-01-23T05:00", dyTianZiNv.startDate.toString()) // 「出生后 4 年 2 个月 3 天起运」——辛酉运自 1983-01-23 至 1993-01-23
+        assertEquals("身旺", yTianZiNv.wangShuai) // 「甲木日元旺」——同前
+        assertEquals("身旺格（扶抑）", yTianZiNv.geJu) // 「（身旺用财官伤）」——同前
+        // 「局中午火，丁火皆为子女星」（「女子星」——子女星）——子女取法之注：女命伤官为子——日支午、时干丁；【称异】师以午火为食神（女命食神为女）、丁火为伤官——
+        //   地支十神以支之阴阳论（午阳支对甲阳干→食神），引擎以午本气丁为伤官——「食神为女：局中无」，与师「午火食神为女儿」不合（地支十神之阴阳，待师示）
+        assertEquals("伤官", tenGodOfBranch(tianZiNv.dayPillar.stem, tianZiNv.dayPillar.branch).chinese)
+        assertTrue(
+            yTianZiNv.liuQinNotes[5],
+            yTianZiNv.liuQinNotes[5].contains(
+                "女命：子——伤官为子：日支午（用神；地支主内——内部环境；受制1次、得生2次；季令处死之地）、时干丁（用神；天干主外——外部环境；得坐下时支卯之生、得日干甲之生；季令处死之地）；女——食神为女：局中无；",
+            ),
+        )
+        // 「生男生女视大运流年对命局作用而定」——总说之明文（已有）；「辛酉大运」——1983–1992（交脱 1993-01-23）：「运干辛生月干癸·力大」「运干辛克日干甲·力小」「运支酉冲命局时支卯」
+        val yunXinYou3 = yTianZiNv.yuns.single { it.yunName.startsWith("辛酉") }
+        assertEquals("1983-1992", yunXinYou3.yearRange)
+        assertTrue(yunXinYou3.yunGanNotes.contains("运干辛生月干癸·力大（同性相生力大）"))
+        assertEquals(listOf("运支酉冲命局时支卯（卯酉相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"), yunXinYou3.yunZhiNotes)
+        // 「癸酉年」——1993（节气自 1993-02-04）在辛酉运交脱（1993-01-23）之后，引擎系于庚申运 1993–2002——**运年之界差一月余，存疑待问**（公历 1993 年 1 月 1–23 日仍在辛酉运；不改起运凑师）；
+        //   「癸水忌神逢生虽然不吉」——「流年干癸帮月干癸（同属水）」「流年支酉生命局月支亥·金生水」（正印于身旺格为忌）；「癸水旺生甲木日元」——「流年干癸生日干甲·力小（异性相生力小）」；
+        //   「甲木日元旺可以生午火时神」（「时神」疑当作「食神」）——「日干甲坐日支午——甲木生午火，甲木被坐下午火化泄」；
+        //   「癸水旺克时干丁火不吉」「丁火……被制」——「流年干癸克时干丁·力大（同性相克力大）」「流年干癸冲命局时干丁：丁癸相冲……」✓
+        //   （命局中月干癸与时干丁不相邻——引擎不列癸克丁，师以癸旺论之，称异）；「午火……却逢生」——命局「时支卯木生日支午火」「日干甲木生日支午火」，
+        //   是年「流年支酉冲命局时支卯」；「此年生一女儿」——应期不判
+        val yunGengShen3 = yTianZiNv.yuns.single { it.yunName.startsWith("庚申") }
+        assertEquals("1993-2002", yunGengShen3.yearRange)
+        assertTrue("${yunGengShen3.liuNianDuiYunNotes}", yunGengShen3.liuNianDuiYunNotes.contains("1993癸酉：流年支酉帮运支申（同属金）")) // 引擎以癸酉年系于庚申运
+        assertTrue(
+            "${yunGengShen3.liuNianGanNotes}",
+            yunGengShen3.liuNianGanNotes.containsAll(
+                listOf("1993癸酉：流年干癸帮月干癸（同属水）", "1993癸酉：流年干癸生日干甲·力小（异性相生力小）", "1993癸酉：流年干癸克时干丁·力大（同性相克力大）"),
+            ),
+        )
+        assertTrue("${yunGengShen3.liuNianZhiShengKeNotes}", yunGengShen3.liuNianZhiShengKeNotes.contains("1993癸酉：流年支酉生命局月支亥·金生水"))
+        assertTrue(
+            "${yunGengShen3.liuNianNotes}",
+            yunGengShen3.liuNianNotes.contains("1993癸酉：流年干癸冲命局时干丁：丁癸相冲——相冲双方均减力，旺者减力小，弱者减力大（丁之火力弱，减力大）"),
+        )
+        assertTrue(
+            "${yunGengShen3.liuNianZhiNotes}",
+            yunGengShen3.liuNianZhiNotes.contains("1993癸酉：流年支酉冲命局时支卯（卯酉相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        assertTrue("${yTianZiNv.huaNotes}", yTianZiNv.huaNotes.contains("日干甲坐日支午——甲木生午火，甲木被坐下午火化泄"))
+        assertEquals("时支卯木生日支午火·力小（异性相生力小）", yTianZiNv.zhiYong.first { it.pair == "日支午—时支卯" }.text)
     }
 }
