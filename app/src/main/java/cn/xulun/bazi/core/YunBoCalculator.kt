@@ -470,10 +470,11 @@ object YunBoCalculator {
  * 女命伤官为儿子，食神为女儿。」「子女的富贵贫贱是看子女星在命局中所启的作用大小及好坏作用而定」——子女星（食神、伤官）之字同上列其用忌、内外、得失、季令；
  * 乾坤依 [gender]；有食伤不必然有子女（「生男女根据命局中伤官，食神的喜忌大小，受制大小来定」「生男生女由大运流年对命局作用决定」）；
  * 「伤食在局中为用受制重或为忌力大时无子」——受制重、力大之衡未授；子女之有无、男女、富贵贫贱不判。末行，共六行。
- * **局中本气无食伤之字者，地支所藏之食伤亦代表子女星**（第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星」——2026-12-31；
- * 唯本气全无时列之，本气有其一时藏干仍不计；所本唯此一例，待师示）。
+ * **局中本气无食伤之字者**：①四土（辰戌丑未）所藏之食伤亦代表子女星（第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星」——2026-12-31；
+ * 唯本气全无时列之，本气有其一时藏干仍不计；唯四土所藏——四、生女例 上集镇王某〔坤〕辛亥 庚寅 丁卯 辛亥「局中无子女星」而寅所藏之戊不取；待师示）；
+ * ②大运之食伤亦为子女星（同例「辰土为子女星此运可生子女」——运干、运支本气、运支四土所藏之为食伤者，依 [analyze] 所传之大运；应期不判）。
      */
-    private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String, gender: Gender?): List<String> {
+    private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String, gender: Gender?, yunPillars: List<Pillar>): List<String> {
         val zi = ziLeis(bazi)
         val ling = lingOf(bazi)
         val kong = kongZhiOf(bazi)
@@ -592,17 +593,24 @@ object YunBoCalculator {
             else -> "乾坤未定——男命：${ziNan()}；女命：${ziNvMing()}"
         }
         // 第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星。未土在局中受制为吉，子女有能力。」（2026-12-31 到）——
-        //   局中本气无食伤之字者，地支所藏之食伤亦代表子女星：唯本气全无时列之（本气有其一时藏干仍不计——所本唯此一例，待师示）；
+        //   局中本气无食伤之字者：①四土（辰戌丑未）所藏之食伤亦代表子女星——唯本气全无时列之（本气有其一时藏干仍不计）；
+        //   **唯四土所藏**（同日四、生女例 上集镇王某〔坤〕辛亥 庚寅 丁卯 辛亥「局中无子女星，看子女时应然看子女星」——月支寅所藏之戊〔伤官〕师不取；
+        //   已授藏干取六亲三例皆四土所藏：未藏丁、丑藏癸〔第三节十一 克夫例「丑土中藏水克火为正官丈夫」——彼局中本有子水正官而取藏干，异式，不并入〕、
+        //   此例寅藏戊不取；第二章·十「如辰戌丑未四土在很多八字中具有双重意义」——2026-12-31 收窄，待师示）；
         //   空亡之月支、时支（等于没有）所藏者不列；藏干之字之用忌依格局、得失随其支、季令以藏干之五行论。
-        //   第三节十一 克夫例 坤 戊午 乙丑 丙子 己丑 以丑所藏之癸为「正官丈夫」——局中本有子水正官而师取藏干，与此异式，不在此例。
-        //   师于此独举未土（所藏丁火）；日支寅所藏之丙（食神）师未言——引擎并列之。
+        //   ②大运之食伤亦为子女星——同例「壬辰大运，辰土合绊寅卯木大吉，辰土为子女星此运可生子女。乙亥年，辰土无伤此年生女。」：
+        //   列大运干支之为食伤者（运干、运支本气、运支四土所藏）；「此运可生子女」「此年生女」——应期不判。【唯此一例所本，待师示】
         val day = bazi.dayPillar.stem
         val dayEl = day.element
         val benQiWuShiShang = shiShen.isEmpty() && shangGuan.isEmpty()
         val cangShiShang = bazi.pillars.flatMapIndexed { i, p ->
-            branchHiddenStems.getValue(p.branch)
-                .filter { h -> shiShenLeiOf(dayEl, h.element) == YunBoShiShenLei.SHI_SHANG && (i == 0 || i !in kong) }
-                .map { h -> Triple(i, h, tenGodOfStem(day, h).chinese) }
+            if (p.branch.element != Element.EARTH) {
+                emptyList()
+            } else {
+                branchHiddenStems.getValue(p.branch)
+                    .filter { h -> shiShenLeiOf(dayEl, h.element) == YunBoShiShenLei.SHI_SHANG && (i == 0 || i !in kong) }
+                    .map { h -> Triple(i, h, tenGodOfStem(day, h).chinese) }
+            }
         }
         fun cangJoin(god: String) = cangShiShang.filter { it.third == god }.joinToString("、") { (i, h, _) ->
             val facts = zhiJuZhongFacts(i, zhiLiDu, kong)
@@ -613,17 +621,44 @@ object YunBoCalculator {
             }
             "${PillarBranchLabels[i]}${bazi.pillars[i].branch.chinese}（藏干${h.chinese}——${tenGodOfStem(day, h).chinese}；${yongJi}；地支主内——内部环境；${facts.joinToString("、").ifEmpty { "不受制、不得生" }}；季令处${stateOf(h.element, ling).chinese}之地）"
         }.ifEmpty { "藏干亦无" }
-        val cangNote =
-            if (benQiWuShiShang && cangShiShang.isNotEmpty()) {
-                val body = when (gender) {
-                    Gender.MALE -> "子——食神为子：${cangJoin("食神")}；女——伤官为女：${cangJoin("伤官")}"
-                    Gender.FEMALE -> "子——伤官为子：${cangJoin("伤官")}；女——食神为女：${cangJoin("食神")}"
-                    else -> "男命：子——食神为子：${cangJoin("食神")}；女——伤官为女：${cangJoin("伤官")}；女命：子——伤官为子：${cangJoin("伤官")}；女——食神为女：${cangJoin("食神")}"
+        // ② 大运之食伤（运干、运支本气、运支四土所藏——本气不重列）
+        val yunShiShang = yunPillars.flatMap { p ->
+            val yun = "${p.fullName}运"
+            fun isShiShang(g: String) = g == "食神" || g == "伤官"
+            // 同一运之部位按十神聚合——「X运（运干戊、运支戌——伤官）」
+            buildList {
+                val gs = tenGodOfStem(day, p.stem).chinese
+                if (isShiShang(gs)) add("运干${p.stem.chinese}" to gs)
+                val gz = tenGodOfBranch(day, p.branch).chinese
+                if (isShiShang(gz)) add("运支${p.branch.chinese}" to gz)
+                if (p.branch.element == Element.EARTH) {
+                    branchHiddenStems.getValue(p.branch).drop(1).forEach { h ->
+                        val g = tenGodOfStem(day, h).chinese
+                        if (isShiShang(g)) add("运支${p.branch.chinese}藏干${h.chinese}" to g)
+                    }
                 }
-                "；局中本气无食伤之字——地支所藏之食伤亦代表子女星（第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星」）：${body}"
-            } else {
-                ""
+            }.groupBy { it.second }.map { (g, xs) -> "$yun（${xs.joinToString("、") { it.first }}——$g）" to g }
+        }
+        val cangBody = when (gender) {
+            Gender.MALE -> "子——食神为子：${cangJoin("食神")}；女——伤官为女：${cangJoin("伤官")}"
+            Gender.FEMALE -> "子——伤官为子：${cangJoin("伤官")}；女——食神为女：${cangJoin("食神")}"
+            else -> "男命：子——食神为子：${cangJoin("食神")}；女——伤官为女：${cangJoin("伤官")}；女命：子——伤官为子：${cangJoin("伤官")}；女——食神为女：${cangJoin("食神")}"
+        }
+        fun yunJoin(god: String) = yunShiShang.filter { it.second == god }.joinToString("、") { it.first }.ifEmpty { "无" }
+        val yunBody = when (gender) {
+            Gender.MALE -> "子——食神为子：${yunJoin("食神")}；女——伤官为女：${yunJoin("伤官")}"
+            Gender.FEMALE -> "子——伤官为子：${yunJoin("伤官")}；女——食神为女：${yunJoin("食神")}"
+            else -> "男命：子——食神为子：${yunJoin("食神")}；女——伤官为女：${yunJoin("伤官")}；女命：子——伤官为子：${yunJoin("伤官")}；女——食神为女：${yunJoin("食神")}"
+        }
+        val parts = buildList {
+            if (cangShiShang.isNotEmpty()) {
+                add("四土（辰戌丑未）所藏之食伤亦代表子女星（第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星」）：${cangBody}")
             }
+            if (yunShiShang.isNotEmpty()) {
+                add("大运之食伤亦为子女星（第十一章四节·四 生女例 上集镇王某〔坤〕辛亥 庚寅 丁卯 辛亥「局中无子女星，看子女时应然看子女星」「辰土为子女星此运可生子女」）：${yunBody}")
+            }
+        }
+        val cangNote = if (benQiWuShiShang && parts.isNotEmpty()) "；局中本气无食伤之字——${parts.joinToString("；")}" else ""
         val ziNv =
             "子女取法（第十一章·第四节 子女——明文）：「测算子女是以命局中的伤官，食神来论断，男命食神为儿子，伤官为女儿。女命伤官为儿子，食神为女儿。」" +
                 "——以天干＋地支本气计（藏干不计），同父母星之例列其为用神、忌神（依格局）、在天干主外抑在地支主内、在局中之得失与季令之地；${ziNvBody}${cangNote}；" +
@@ -1290,7 +1325,7 @@ object YunBoCalculator {
             yongShenNotes = yongShenNotes(bazi, ws.verdict, gj.first),
             bingYaoNote = bingYaoNote(bazi, ws.verdict),
             queShiNotes = queShiNotes(bazi),
-            liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first, gender),
+            liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first, gender, daYun?.yuns?.map { it.pillar } ?: emptyList()),
             geJu = gj.first,
             geJuNotes = gj.second,
             huaGeNote = huaGeNote(bazi),
