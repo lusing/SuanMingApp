@@ -917,7 +917,7 @@ object YunBoCalculator {
             return "从弱格·$sub" to listOf(
                 "${head}本局：日元弱而无有力之生扶" + (if (wuLi.isNotEmpty()) "——$wuLi" else "——局中无印比之字") +
                     "；克泄耗：$desc——从其旺者：从弱格·$sub。",
-                "用神为财、官、伤，忌神为印枭、比劫（上方扶抑之读反之，以从格为准）；无论从官、从财、从儿皆以身弱为佳，以身旺运为忌——" +
+                "用神为财、官、伤，忌神为印枭、比劫（与上方用神忌神之读同，以从格为准）；无论从官、从财、从儿皆以身弱为佳，以身旺运为忌——" +
                     "凡行身旺运不吉或应凶。" + quXiang +
                     (if (guanWangJi) {
                         "惟官杀之${guanEl.chinese}当令而${guanN}字、局中无印来泄——用神（官杀）旺极，物极必反（第十章四节·（十一）8「用神旺有一定限度，" +
@@ -1134,7 +1134,7 @@ object YunBoCalculator {
                 }
             return "从强格·$sub" to listOf(
                 "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}）$luRenText，$keXieText$zengXiaoText$shangShiText——从强格·$sub。",
-                "用神为印枭、比劫，忌神为财、官（上方扶抑之读反之，以从格为准）；行运以不破坏原有格局为美——" +
+                "用神为印枭、比劫，忌神为财、官（与上方用神忌神之读同，以从格为准）；行运以不破坏原有格局为美——" +
                     "有食伤者行食伤运亦吉，食伤生财者行财运亦吉；" +
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。") +
                     (if (yongWangJi) {
