@@ -280,12 +280,12 @@ object YunBoCalculator {
     /**
      * 用神忌神（第八章·一、二）：「用神，身旺格或从弱格：那么抑制日元旺的财、官、伤为用神，身弱格或从强格：那么扶持日元的
      * 印枭、比劫为用神」；忌神与之相对（二之原文疑两组成员互倒，见下）——扶抑格以身旺／身弱定之（身旺格用财官伤、忌印比；身弱格用印比、忌财官伤）；
-     * 从格之判待授，只注其反向（身弱若为从弱格则反是、身旺若为从强格则反是）。
+     * 从格依所判之格局（【基线】）言之（2026-12-31 起——此前从格之判待授，唯注其反向）；扶抑格之句仍缀「若为从格则反是」。
      * 局中之字分三组：扶（印枭比劫）、抑（财官伤）、另列（五行之名虽为比劫、印枭而不帮扶者——辰丑之于戊己土、未戌之于庚辛金）；
      * 通根身库之日支为日主强根（第八章例2「未土为丁火强根为用」），归扶组。
      * 返回（断语，扶组，抑组，另列组（无则略）——身旺格扶、抑互换）；旺衰待决者断语两存之。
      */
-    private fun yongShenNotes(bazi: BaziResult, verdict: String): List<String> {
+    private fun yongShenNotes(bazi: BaziResult, verdict: String, geJu: String): List<String> {
         val day = bazi.dayPillar.stem
         val dayEl = day.element
         val zi = ziLeis(bazi)
@@ -317,14 +317,24 @@ object YunBoCalculator {
         val head = "第八章·一、二：用神——身旺格或从弱格：抑制日元旺的财、官、伤为用神；身弱格或从强格：扶持日元的印枭、比劫为用神；忌神与之相对。"
         val ling = zi.filter(isLing).joinToString("、") { text(it) }
         val lingNote = if (ling.isEmpty()) "" else "另列（五行之名虽为比劫、印枭而不帮扶）：$ling"
+        // 2026-12-31 修注：从格之判自以【基线】行之。下二句书于「从格之判待授」之时——唯依旺衰而言、缀「若为从格则反是」；
+        //   从格之盘遂与格局之名相抵（第十一章四节·三 生男例 乾 辛亥 戊戌 乙酉 丙子——格局「从弱格·从官杀、从财」，而此句曰「本局身弱格：用神为印枭、比劫」）。
+        //   今从格依所判之格局择语（第八章·一）；扶抑格之句如旧（「从格之判待授」谓其判法为基线、待师示）。
+        val cong = when {
+            geJu.startsWith("从弱格") -> "${head}本局${geJu}：用神为财、官、伤（抑制日元），忌神为印枭、比劫" +
+                "（第八章·一「身旺格或从弱格：那么抑制日元旺的财、官、伤为用神」——格局之判为【基线】，待师示）。"
+            geJu.startsWith("从强格") -> "${head}本局${geJu}：用神为印枭、比劫（扶持日元），忌神为财、官、伤" +
+                "（第八章·一「身弱格或从强格：那么扶持日元的印枭、比劫为用神」——格局之判为【基线】，待师示）。"
+            else -> ""
+        }
         val base = when (verdict) {
             "身弱" -> listOf(
-                "${head}本局身弱格：用神为印枭、比劫（扶持日元），忌神为财、官、伤；若为从弱格则反是（用财、官、伤，忌印枭、比劫）——从格之判待授。",
+                cong.ifEmpty { "${head}本局身弱格：用神为印枭、比劫（扶持日元），忌神为财、官、伤；若为从弱格则反是（用财、官、伤，忌印枭、比劫）——从格之判待授。" },
                 fu,
                 xie,
             )
             "身旺" -> listOf(
-                "${head}本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；若为从强格则反是（用印枭、比劫，忌财、官、伤）——从格之判待授。",
+                cong.ifEmpty { "${head}本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；若为从强格则反是（用印枭、比劫，忌财、官、伤）——从格之判待授。" },
                 xie,
                 fu,
             )
@@ -1241,7 +1251,7 @@ object YunBoCalculator {
             wangShuai = ws.verdict,
             riZhiNote = ws.riZhiNote,
             wangDuNotes = wangDuNotes(bazi),
-            yongShenNotes = yongShenNotes(bazi, ws.verdict),
+            yongShenNotes = yongShenNotes(bazi, ws.verdict, gj.first),
             bingYaoNote = bingYaoNote(bazi, ws.verdict),
             queShiNotes = queShiNotes(bazi),
             liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first, gender),
@@ -1306,8 +1316,8 @@ object YunBoCalculator {
                 "令之净受伤＝受制之数并计令支生同柱克泄耗之干之泄伤、减去得生（既逢生又受制相抵）。" +
                 "化格（第九章·三）：唯日干与月干、时干之合论之，合而不化不算化格——合化之特定条件待授，引擎只注不入格" +
                 "（化格论断六亲仍以日元旺衰而论，行运以化神运、生化神运为吉，克泄耗化神运为凶）。" +
-                "弱可扶、强可抑，弱极或旺极必从（第九章·九）——从格之判待授。" +
-                "用神忌神（第八章·一、二）：身旺格或从弱格用财、官、伤、忌印枭比劫，身弱格或从强格用印枭、比劫、忌财官伤——扶抑格依旺衰而定，从格之判待授故只注其反向；" +
+                "弱可扶、强可抑，弱极或旺极必从（第九章·九）——从格之判以【基线】行之，待师示。" +
+                "用神忌神（第八章·一、二）：身旺格或从弱格用财、官、伤、忌印枭比劫，身弱格或从强格用印枭、比劫、忌财官伤——依所判之格局而定；" +
                 "局中之字分扶（印比）、抑（财官伤）、另列（辰丑之于戊己、未戌之于庚辛不帮扶）三组，通根身库之日支为强根归扶组；" +
                 "用神与忌神有时会在局中启两重作用（三）；相邻二干相生者生者被化泄（三例1）。" +
                 "局中所无之十神只列所缺之克、泄、生（第十章三节·六亲作用论四、五），孰需孰忌、应吉应凶未授。" +
@@ -2026,7 +2036,7 @@ object YunBoCalculator {
                         "局中有${ctrlEl.chinese}（${ctrl.count}字）制之，亢而有制"
                     } else {
                         val shang = zhiShang.filter { it.branch.element == ctrlEl }.joinToString("、") { it.label }
-                        "局中有${ctrlEl.chinese}（${ctrl.count}字）制之，然${shang}已受制——制神受伤则不任制（据例八：师断从强格；从格之判待授）"
+                        "局中有${ctrlEl.chinese}（${ctrl.count}字）制之，然${shang}已受制——制神受伤则不任制（据例八：师断从强格——【基线】）"
                     },
             )
         }
