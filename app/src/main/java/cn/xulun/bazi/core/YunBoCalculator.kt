@@ -470,6 +470,8 @@ object YunBoCalculator {
  * 女命伤官为儿子，食神为女儿。」「子女的富贵贫贱是看子女星在命局中所启的作用大小及好坏作用而定」——子女星（食神、伤官）之字同上列其用忌、内外、得失、季令；
  * 乾坤依 [gender]；有食伤不必然有子女（「生男女根据命局中伤官，食神的喜忌大小，受制大小来定」「生男生女由大运流年对命局作用决定」）；
  * 「伤食在局中为用受制重或为忌力大时无子」——受制重、力大之衡未授；子女之有无、男女、富贵贫贱不判。末行，共六行。
+ * **局中本气无食伤之字者，地支所藏之食伤亦代表子女星**（第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星」——2026-12-31；
+ * 唯本气全无时列之，本气有其一时藏干仍不计；所本唯此一例，待师示）。
      */
     private fun liuQinNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String, gender: Gender?): List<String> {
         val zi = ziLeis(bazi)
@@ -589,9 +591,42 @@ object YunBoCalculator {
             Gender.FEMALE -> "女命：${ziNvMing()}"
             else -> "乾坤未定——男命：${ziNan()}；女命：${ziNvMing()}"
         }
+        // 第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星。未土在局中受制为吉，子女有能力。」（2026-12-31 到）——
+        //   局中本气无食伤之字者，地支所藏之食伤亦代表子女星：唯本气全无时列之（本气有其一时藏干仍不计——所本唯此一例，待师示）；
+        //   空亡之月支、时支（等于没有）所藏者不列；藏干之字之用忌依格局、得失随其支、季令以藏干之五行论。
+        //   第三节十一 克夫例 坤 戊午 乙丑 丙子 己丑 以丑所藏之癸为「正官丈夫」——局中本有子水正官而师取藏干，与此异式，不在此例。
+        //   师于此独举未土（所藏丁火）；日支寅所藏之丙（食神）师未言——引擎并列之。
+        val day = bazi.dayPillar.stem
+        val dayEl = day.element
+        val benQiWuShiShang = shiShen.isEmpty() && shangGuan.isEmpty()
+        val cangShiShang = bazi.pillars.flatMapIndexed { i, p ->
+            branchHiddenStems.getValue(p.branch)
+                .filter { h -> shiShenLeiOf(dayEl, h.element) == YunBoShiShenLei.SHI_SHANG && (i == 0 || i !in kong) }
+                .map { h -> Triple(i, h, tenGodOfStem(day, h).chinese) }
+        }
+        fun cangJoin(god: String) = cangShiShang.filter { it.third == god }.joinToString("、") { (i, h, _) ->
+            val facts = zhiJuZhongFacts(i, zhiLiDu, kong)
+            val yongJi = when {
+                YunBoShiShenLei.SHI_SHANG in yong -> "用神"
+                YunBoShiShenLei.SHI_SHANG in ji -> "忌神"
+                else -> "用忌未定（旺衰待决）"
+            }
+            "${PillarBranchLabels[i]}${bazi.pillars[i].branch.chinese}（藏干${h.chinese}——${tenGodOfStem(day, h).chinese}；${yongJi}；地支主内——内部环境；${facts.joinToString("、").ifEmpty { "不受制、不得生" }}；季令处${stateOf(h.element, ling).chinese}之地）"
+        }.ifEmpty { "藏干亦无" }
+        val cangNote =
+            if (benQiWuShiShang && cangShiShang.isNotEmpty()) {
+                val body = when (gender) {
+                    Gender.MALE -> "子——食神为子：${cangJoin("食神")}；女——伤官为女：${cangJoin("伤官")}"
+                    Gender.FEMALE -> "子——伤官为子：${cangJoin("伤官")}；女——食神为女：${cangJoin("食神")}"
+                    else -> "男命：子——食神为子：${cangJoin("食神")}；女——伤官为女：${cangJoin("伤官")}；女命：子——伤官为子：${cangJoin("伤官")}；女——食神为女：${cangJoin("食神")}"
+                }
+                "；局中本气无食伤之字——地支所藏之食伤亦代表子女星（第十一章四节 坤 辛亥 乙未 甲寅 辛未「局中无火，未土之中藏火亦代表子女星」）：${body}"
+            } else {
+                ""
+            }
         val ziNv =
             "子女取法（第十一章·第四节 子女——明文）：「测算子女是以命局中的伤官，食神来论断，男命食神为儿子，伤官为女儿。女命伤官为儿子，食神为女儿。」" +
-                "——以天干＋地支本气计（藏干不计），同父母星之例列其为用神、忌神（依格局）、在天干主外抑在地支主内、在局中之得失与季令之地；${ziNvBody}；" +
+                "——以天干＋地支本气计（藏干不计），同父母星之例列其为用神、忌神（依格局）、在天干主外抑在地支主内、在局中之得失与季令之地；${ziNvBody}${cangNote}；" +
                 "「但命局中并非男命有食神就有儿子，有伤官就有女儿，生男女根据命局中伤官，食神的喜忌大小，受制大小来定。另外生男生女由大运流年对命局作用决定。」" +
                 "——喜忌、受制之大小与应期不判；「伤食在局中为用受制重或为忌力大时无子」——受制重、力大之衡未授，不判；" +
                 "子女之富贵贫贱——「看子女星在命局中所启的作用大小及好坏作用而定」，不判"
