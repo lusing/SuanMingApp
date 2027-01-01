@@ -1599,7 +1599,18 @@ object YunBoCalculator {
                     z.zhi + z.events.count { it.endsWith("→ 泄（减力）") && !it.contains("（同柱支生干）") } - z.zeng >= 2
                 } == true
         }
-        val shang = maxOf(0, du.zhi - lingXing.size - buRenKe.size + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
+        // 【基线·待师示】令之同柱干克令者，其干**虚浮无根又为邻干所化泄**——不任克，不计其克令之伤（唯施于旺衰之判、唯月令本位）：
+        //   第十一章四节·例 绥凌史某（坤）乙巳 壬午 己未 庚午「己土日元生于午月旺，月干壬水无根又被年干乙木化泄，时干庚金生于午月弱，
+        //   己土日元从强。」——月令午为午未合绊所伤一次、为同柱之月干壬所克一次，引擎原计二次受伤判弱；师语点名「无根」「被……化泄」二端，仍以生于午月旺。
+        //   所本第七章·七「受伤之程度视制神之力」——克者无力则不任克（同下『克令之支自身力尽失者不任克』之例：彼以力尽失〔二次以上〕为限，此以干之无根而被化泄为限）。
+        //   实验三读（全量快照二百二十二盘）：无力之干〔无根／受伤／被化泄任一〕不任克——翻八盘相合之例；唯虚浮无根——翻四盘；
+        //   **虚浮无根且被邻干化泄——旺衰、格局之变者唯此盘**（身弱→身旺，身弱格〔扶抑〕→从强格·从印）。
+        val keLingGanBuRen =
+            isMonth && lingGan != dayStem && lingGan.element.controls == lingBranch.element &&
+                du.events.any { it.contains("${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}克$lingLabel") && it.endsWith("受克（减力）") } &&
+                !(ganYouGen(lingGan, lingBranch) && lingLi !in kongZhiOf(bazi)) &&
+                listOf(lingLi - 1, lingLi + 1).filter { it in 0..3 }.any { lingGan.element.generates == bazi.stems[it].element }
+        val shang = maxOf(0, du.zhi - lingXing.size - buRenKe.size - (if (keLingGanBuRen) 1 else 0) + (if (lingXie) 1 else 0) - du.zeng - lingBiHe.size)
         val shangText = if (shang == du.zhi) du.zhiZhi else shouShangText(shang)
         val lingXieText = if (lingXie) {
             "${lingLabel}${lingBranch.element.chinese}生${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}（同柱支生干，干为${lingGanLei.chinese}） → 泄伤"
@@ -1608,7 +1619,7 @@ object YunBoCalculator {
         }
         val shouZhiEvents = du.events.filter { !it.endsWith("→ 增力") && !it.endsWith("→ 得生") && !it.endsWith("→ 泄（减力）") }
         val shouZhi = "（${(shouZhiEvents + listOfNotNull(lingXieText.takeIf { it.isNotEmpty() })).joinToString("；")}）"
-        val shangNote = if (shang == du.zhi && lingBiHe.isEmpty() && lingXing.isEmpty() && buRenKe.isEmpty()) {
+        val shangNote0 = if (shang == du.zhi && lingBiHe.isEmpty() && lingXing.isEmpty() && buRenKe.isEmpty()) {
             ""
         } else {
             "（力度簿计${du.zhiZhi}${if (lingXie) "、又生同柱之干而泄伤" else ""}${if (du.zeng > 0) "、得生${du.zeng}" else ""}" +
@@ -1616,6 +1627,11 @@ object YunBoCalculator {
                 "${if (lingXing.isNotEmpty()) "；其中" + lingXing.joinToString("；") { it.substringBefore(" → ") } + "——令为旺者受伤力轻，不计（第十章·二；二节七例1【基线】）" else ""}" +
                 "${if (buRenKe.isNotEmpty()) "；其中" + buRenKe.joinToString("；") { it.substringBefore(" → ") } + "——克者自身在局中力尽失，不任克，不计（第七章·七；二节八例1【基线】）" else ""}" +
                 "——既逢生又受制，作用相互抵消，净受伤${shang}次：第七章·七）"
+        }
+        val shangNote = shangNote0 + if (keLingGanBuRen) {
+            "；其中${PillarStemLabels[lingLi]}${lingGan.chinese}${lingGan.element.chinese}克${lingLabel}——克者虚浮无根、又为邻干所化泄，不任克，不计（第七章·七；第十一章四节·例 绥凌史某〔坤〕乙巳 壬午 己未 庚午「月干壬水无根又被年干乙木化泄」——【基线，待师示】）"
+        } else {
+            ""
         }
         // 第七章·七：制神皆受伤则不任制
         val zs = zhiShen(lingLabel, bazi, zhiYong)
