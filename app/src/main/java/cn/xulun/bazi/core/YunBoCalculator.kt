@@ -1268,10 +1268,13 @@ object YunBoCalculator {
         return root && !keJi && !xie
     }
 
-    /** 小结论用神之一句（第八章·一）；旺衰待决者为空串 */
-    private fun yongShenDuanYu(verdict: String): String = when (verdict) {
-        "身弱" -> "用神：印枭、比劫（身弱——第八章·一）。"
-        "身旺" -> "用神：财、官、伤（身旺——第八章·一）。"
+    /** 小结论用神之一句（第八章·一）；旺衰待决者为空串。2027-01-02 起依所判之格局——从弱格用财、官、伤，从强格用印枭、比劫
+     *  （原唯依旺衰：从格之盘此句与其格局之名相抵——绥凌史某 坤 乙巳 壬午 己未 庚午「从强用印比，财官伤为忌」而断语曰「用神：财、官、伤」；同 fix ebd34c3 之例）。 */
+    fun yongShenDuanYu(verdict: String, geJu: String): String = when {
+        geJu.startsWith("从弱格") -> "用神：财、官、伤（从弱格——第八章·一「身旺格或从弱格：那么抑制日元旺的财、官、伤为用神」）。"
+        geJu.startsWith("从强格") -> "用神：印枭、比劫（从强格——第八章·一「身弱格或从强格：那么扶持日主的印枭、比劫为用神」）。"
+        verdict == "身弱" -> "用神：印枭、比劫（身弱——第八章·一）。"
+        verdict == "身旺" -> "用神：财、官、伤（身旺——第八章·一）。"
         else -> ""
     }
 
@@ -1350,7 +1353,7 @@ object YunBoCalculator {
             qiYunQianLiuNianGan = qiYunQianLiuNianGan(bazi, daYun, byEl),
             qiYunQianTianShi = qiYunQianTianShi(bazi, daYun),
             yuns = yuns,
-            duanYu = duanYu(yinYang, wuXing, ganGuanXi, ws, genJiNote, zhiLiDu) + yongShenDuanYu(ws.verdict),
+            duanYu = duanYu(yinYang, wuXing, ganGuanXi, ws, genJiNote, zhiLiDu) + yongShenDuanYu(ws.verdict, gj.first),
             note = "云博道家八字讲义已授：第一章 阴阳五行（阴阳观念四则／五行之性·相生·相克·旺相休囚死·亢乘）、" +
                 "第二章 天干地支（十天干之性及人体脏腑之配／天干相生·相克反克·五合互绊·四冲／十二地支之阴阳五行·干土湿土·藏干）、" +
                 "第三章 推算八字（六十花甲子·年月日时之排法——子时为日的分界线）、" +
