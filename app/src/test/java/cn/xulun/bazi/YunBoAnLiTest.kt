@@ -6648,7 +6648,8 @@ class YunBoAnLiTest {
         assertEquals("从强格·从印", yLiuMou.geJu)
         assertTrue(
             yLiuMou.geJuNotes[0],
-            yLiuMou.geJuNotes[0].endsWith("本局：日元旺，生扶4字（年干甲、年支子、月干乙、时支子），财官皆无力——日支丑——从强格·从印。"),
+            // 判语缀注（fix 1a9f2f3）——日支丑为日干乙所克：此伤计入净受伤；师两度曰此盘「坐下丑土……一次受伤可用」「身旺用财官伤」——日干克坐支之伤计否，讲义不一
+            yLiuMou.geJuNotes[0].endsWith("本局：日元旺，生扶4字（年干甲、年支子、月干乙、时支子），财官皆无力——日支丑——从强格·从印。（日支丑为日干乙所克——此伤计入净受伤；师于绥凌庄某「坐下申金一次受伤为用，身旺用财官伤」，于名模林某「日支戌土生于亥月弱又被甲木盖头克」——日干克坐支之伤计否，讲义不一，待师示）"),
         )
         // 「局中无正财，以丑土偏财为妻」——明文「无正财以偏财为妻」之首个实例（男命）：丑本气己于乙木为偏财✓；
         //   **六亲取法之注（配偶）**——「男命：妻——正财：局中无；无正财，偏财亦为妻：日支丑（忌神；……受制2次；季令处囚之地）」——引擎从强格故财为忌神，
@@ -6907,7 +6908,8 @@ class YunBoAnLiTest {
             yLiHun.geJuNotes[0],
             yLiHun.geJuNotes[0].endsWith(
                 "本局：日元旺，生扶3字（月干庚、月支辰、时支申），财官皆无力——年干乙、年支巳、日支寅、时干甲；" +
-                    "年支巳之得生（年干乙生巳）——年干乙与月干庚相合互绊——其得生出自相合互绊之干，不计（【基线·待师示】）——从强格·从比。"
+                    "年支巳之得生（年干乙生巳）——年干乙与月干庚相合互绊——其得生出自相合互绊之干，不计（【基线·待师示】）——从强格·从比。" +
+                    "（日支寅为日干庚所克——此伤计入净受伤；师于绥凌庄某「坐下申金一次受伤为用，身旺用财官伤」，于名模林某「日支戌土生于亥月弱又被甲木盖头克」——日干克坐支之伤计否，讲义不一，待师示）"
             ),
         )
         // 「巳火官星为丈夫」——称异：巳本气丙于庚金为七杀（师以支之阴阳论：巳为阴支、庚为阳干——正官，累见）；**六亲取法之注（配偶）**——
@@ -8857,5 +8859,82 @@ class YunBoAnLiTest {
         assertTrue(yunRenYinKe.liuNianNotes.contains("2002壬午：流年干壬冲命局年干丙、时干丙：丙壬相冲——相冲双方均减力，旺者减力小，弱者减力大（壬之水力弱，减力大）"))
         assertTrue(yunRenYinKe.liuNianLaiYunNotes.contains("2002壬午：命局之干支来到流年上——流年干壬不在命局、支午即命局年支午"))
         assertTrue(yunRenYinKe.liuNianDuiYunNotes.contains("2002壬午：流年支午合运支寅（寅午合绊·生地半合·合化火）——午增力、寅减力"))
+        // 第十一章四节·例（未标题序，承「五、克子女例」）绥凌庄某（父）乾 甲寅 戊辰 丙申 庚寅＋其子 戊寅 壬戌 辛丑 戊子（2027-01-02 到；讲义题「绥凌庄某」——承「五、克子女例」；**两盘皆同盘重出**：
+        //   父＝第十章三节 例一 绥凌庄某（第二次）；子＝第七章七例3 上集镇庄某／第十章二节七例2 绥凌某儿童庄某（第三次）；未题乾坤、未附生辰——父：大运「（己）巳 庚午 辛未 壬申 癸酉」顺排，甲（阳年）顺排为男——乾造，
+        //   同前锚 1974-04-25 寅时；子：同前锚 1998-10-21 零时。**父：旺衰合、格局不合（同前，不另计）**；**子：旺衰、格局皆合（同前，不另计）**）
+        val zhuangFu270 = chartOf(s("甲"), b("寅"), s("戊"), b("辰"), s("丙"), b("申"), s("庚"), b("寅"), fromYear = 1974, toYear = 1975)
+        val dyZhuangFu270 = DaYunCalculator.compute(zhuangFu270, Gender.MALE)
+        val yZhuangFu270 = YunBoCalculator.analyze(zhuangFu270, dyZhuangFu270, Gender.MALE)
+        assertEquals("1974-04-25T03:00", zhuangFu270.birthDateTime.toString()) // 寅时——同前锚
+        assertEquals("身旺", yZhuangFu270.wangShuai) // 「丙火日元生于寅年旺」——同前
+        assertEquals("从强格·从印", yZhuangFu270.geJu) // **格局不合**（同前）：师两见皆曰「身旺不从」「身旺用财官伤」；今明言「坐下申金一次受伤为用」
+        assertEquals("日柱丙申属甲午旬——旬空辰巳（局中月支辰空亡）——月令辰空亡，以年支寅为令", yZhuangFu270.xunKongNote) // 「月令辰土空亡」
+        assertEquals(
+            listOf("伤官", "偏财", "正财", "七杀", "正官"),
+            listOf("己", "庚", "辛", "壬", "癸").map { tenGodOfStem(zhuangFu270.dayPillar.stem, s(it)).chinese },
+        ) // 运之十神「伤 才 财 杀 官」——讲义首运脱天干「己」（前见作「己巳」）
+        assertEquals(2, yZhuangFu270.zhiLiDu.first { it.label == "日支申" }.zhi) // 引擎计日支申二次受伤：时支寅申冲、日干丙火克申（同柱干克支）——师曰「一次」
+        assertEquals("寅申相冲——受冲两方均减力，临月令旺者减力小、弱者减力大（日支申弱，受伤）", yZhuangFu270.zhiYong.first { it.pair == "日支申—时支寅" }.text)
+        assertTrue("${yZhuangFu270.tongZhuNotes}", yZhuangFu270.tongZhuNotes.contains("日干丙火克日支申金·力大（同性）——天干作用地支，日支申减力"))
+        // 判语加注（fix 1a9f2f3）：实验四读皆翻相合之例，判法不落——师于名模林某以「被甲木盖头克」为日支之一伤，于此例则曰「一次受伤为用」——日干克坐支之伤计否，讲义不一
+        assertTrue(
+            "${yZhuangFu270.geJuNotes}",
+            yZhuangFu270.geJuNotes[0].endsWith(
+                "本局：日元旺，生扶3字（年干甲、年支寅、时支寅），财官皆无力——日支申、时干庚——从强格·从印。" +
+                    "（日支申为日干丙所克——此伤计入净受伤；师于绥凌庄某「坐下申金一次受伤为用，身旺用财官伤」，于名模林某「日支戌土生于亥月弱又被甲木盖头克」——日干克坐支之伤计否，讲义不一，待师示）",
+            ),
+        )
+        // 「局中戊土食神为儿子」——月干戊为食神，男命食神为子：子女注「男命：子——食神为子：月干戊（忌神；……为年干甲所克、得日干丙之生；季令处死之地）、月支辰（忌神；……空亡……）」
+        //   （师未言月支辰亦食神；「忌神」——因从强格；若依师断身旺格则为用神）；「在局中弱」（季令处死之地）「又被年干……克制」——「甲克戊·力大（同性相克力大）」✓
+        //   （「年干寅木」讹——前见作「年干甲木」）；「戊土食神有日元丙火相生」——「日干丙生月干戊——丙火生戊土，日干丙被月干戊化泄」✓
+        assertEquals("食神", tenGodOfStem(zhuangFu270.dayPillar.stem, s("戊")).chinese) // 「局中戊土食神」
+        assertEquals("食神", tenGodOfBranch(zhuangFu270.dayPillar.stem, zhuangFu270.monthPillar.branch).chinese) // 月支辰本气亦食神——师未言
+        assertTrue(
+            yZhuangFu270.liuQinNotes[5],
+            yZhuangFu270.liuQinNotes[5].contains("男命：子——食神为子：月干戊（忌神；天干主外——外部环境；为年干甲所克、得日干丙之生；季令处死之地）、月支辰（忌神；地支主内——内部环境；空亡（等于没有，分析旺衰时不予考虑）、受制1次；季令处死之地）；"),
+        )
+        assertEquals("甲克戊·力大（同性相克力大）", yZhuangFu270.ganGuanXi[0].actions.single())
+        assertEquals("丙生戊·力大（同性相生力大）", yZhuangFu270.ganGuanXi[1].actions.single())
+        // 「辛未大运」——1998–2007 含辛巳年 2001、癸未年 2003✓；「辛金合绊日元丙火」——「运干辛合命局日干丙（丙辛合化水）」；「辛巳年，二辛金合绊日元丙火」——运干、流年干皆合日干丙✓；
+        //   「戊土食神无生」——「流年干辛泄月干戊（月干戊生流年干辛）·力小」；「巳火合绊申金财星耗财」——「流年支巳合命局日支申（巳申合绊·六合·合化水）——两方均减力」✓；
+        //   「癸水合绊戊土」——「流年干癸合命局月干戊（戊癸合化火）」✓；「此年儿子患白血病耗财数万元」「儿子有病依然严重」——应事与应期，不判
+        val yunXinWei270 = yZhuangFu270.yuns.single { it.yunName.startsWith("辛未") }
+        assertEquals("1998-2007", yunXinWei270.yearRange)
+        assertEquals("运干辛合命局日干丙（丙辛合化水）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", yunXinWei270.heNote)
+        assertTrue("${yunXinWei270.liuNianNotes}", yunXinWei270.liuNianNotes.contains("2001辛巳：流年干辛合命局日干丙（丙辛合化水）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertTrue("${yunXinWei270.liuNianZhiNotes}", yunXinWei270.liuNianZhiNotes.contains("2001辛巳：流年支巳合命局日支申（巳申合绊·六合·合化水）——两方均减力"))
+        assertTrue("${yunXinWei270.liuNianNotes}", yunXinWei270.liuNianNotes.contains("2003癸未：流年干癸合命局月干戊（戊癸合化火）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
+        assertTrue("${yunXinWei270.liuNianDuiYunNotes}", yunXinWei270.liuNianDuiYunNotes.contains("2001辛巳：流年干辛帮运干辛（同属金）")) // 「二辛金」
+        // 其子 戊寅 壬戌 辛丑 戊子（1998-10-21 零时，乾造——同前锚）：「辛金日元生于戌月弱」——身弱✓；「日支丑土看似二次受制……但是应有力」——「日支丑（生扶、净受伤2次（犹可用））」
+        //   「日支虽二次受伤，制神皆受伤不任制，仍有生身之力（第七章·七例3）」✓；「时干戊土克子水」——「时干戊土克时支子水·力大（同性）」✓；「时干戊土虽弱但在局中不受制，
+        //   可生辛金为用」——引擎以时干戊虚浮无根（坐下子不比不生）列无力之生扶（格局之合靠日支丑）——称异；「属身弱用印比」「（身弱用印比）」✓；「为夭命」——取象，不判
+        val zhuangZi270 = chartOf(s("戊"), b("寅"), s("壬"), b("戌"), s("辛"), b("丑"), s("戊"), b("子"), fromYear = 1998, toYear = 1998)
+        val dyZhuangZi270 = DaYunCalculator.compute(zhuangZi270, Gender.MALE)
+        val yZhuangZi270 = YunBoCalculator.analyze(zhuangZi270, dyZhuangZi270, Gender.MALE)
+        assertEquals("1998-10-21T00:00", zhuangZi270.birthDateTime.toString())
+        assertTrue("${dyZhuangZi270.startDate}", dyZhuangZi270.startDate.toString().startsWith("2004")) // 「辛巳年命主尚未行运」——首运自 2004 起；壬午 2002、癸未 2003 亦在其前
+        assertEquals("身弱", yZhuangZi270.wangShuai)
+        assertEquals("身弱格（扶抑）", yZhuangZi270.geJu)
+        assertEquals("印枭·比劫（扶持日元）：年干戊（正印）、日支丑（偏印）、时干戊（正印）", yZhuangZi270.yongShenNotes[1]) // 「身弱用印比」
+        assertTrue("${yZhuangZi270.geJuNotes}", yZhuangZi270.geJuNotes[0].endsWith("本局：日元弱而犹有力之生扶——日支丑（生扶、净受伤2次（犹可用））；无力之生扶：年干戊（不贴日干，不直接生身）、时干戊（虚浮无根（坐下子不比不生））；弱而扶得起——身弱格（扶抑格），用神取印枭、比劫（病药见下）。"))
+        assertEquals("时干戊土克时支子水·力大（同性）——天干作用地支，时支子减力", yZhuangZi270.tongZhuNotes.last { it.startsWith("时干") })
+        assertEquals("年支寅木克月支戌土·力大（同性相克力大）", yZhuangZi270.zhiYong.first { it.pair == "年支寅—月支戌" }.text) // 「寅木……不克月令戌土」之所反
+        // 「太岁巳火刑年支寅木不吉，寅木受伤不克月令戌土，这样一来戌土刑日支丑土有力。此年命主患白血病严重。」——2001 辛巳（起运前）：「流年支巳与命局年支寅（寅巳）——巳火弱，论刑（木多火塞），两方均受伤」
+        //   ✓（前见曰「巳火泄寅木」——称异，同前）；「壬午年，午火合绊戌土寅木冲时支子水大吉，丑土无伤此年病情好转」——2002 壬午：「流年支午合命局年支寅（寅午合绊……）」
+        //   「流年支午合命局月支戌（午戌合绊……）」「流年支午冲命局时支子（子午相冲）」✓；「癸未年，癸水合绊戊土，未土冲丑土大凶此年病情又严重」——2003 癸未：
+        //   「流年干癸合命局年干戊、时干戊（戊癸合化火）」「流年支未冲命局日支丑（丑未相冲）」✓；病情之吉凶——应事，不判
+        assertEquals(
+            listOf(
+                "2001辛巳：流年支巳与命局年支寅（寅巳）——巳火弱，论刑（木多火塞），两方均受伤",
+                "2002壬午：流年支午合命局年支寅（寅午合绊·生地半合·合化火）——午增力、寅减力",
+                "2002壬午：流年支午合命局月支戌（午戌合绊·墓地半合·合化火）——戌增力、午减力；然月支戌在原局已受制（很弱），亦减力（火多土焦）",
+                "2002壬午：流年支午冲命局时支子（子午相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+                "2002壬午：流年支午与命局年支寅、月支戌成三合火局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）",
+                "2003癸未：流年支未与命局月支戌（未戌）——有时论刑、有时论帮扶（条件待授）",
+                "2003癸未：流年支未冲命局日支丑（丑未相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤",
+            ),
+            yZhuangZi270.qiYunQianLiuNianZhi.filter { it.startsWith("2001") || it.startsWith("2002") || it.startsWith("2003") },
+        )
+        assertTrue("${yZhuangZi270.qiYunQianLiuNianGan}", yZhuangZi270.qiYunQianLiuNianGan.contains("2003癸未：流年干癸合命局年干戊、时干戊（戊癸合化火）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"))
     }
 }
