@@ -8807,5 +8807,55 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十一章四节·五 克子女例 绥凌李某 乾 丙午 戊戌 己未 丙寅（**同盘重出**：第十章三节·六亲作用论 例1 绥凌李某——第二次，2027-01-02 到；讲义题「五、克子女例」「绥凌李某」——「五」之目自此开讲；
+        //   同前锚 1966-10-27 寅时、乾造；**旺衰、格局皆合**（同前，不另计）：「从强格」。本段所增——「局中无伤食泄身，可断子女吉。但寅木官星为忌局中无伤食制官可断子女在寅木方面不吉。
+        //   吉凶视大运流年来定。辛丑大运，辛金食神合绊局中丙火不吉，伤食在此运启了坏作用，此运定克子女。实际此人在新丑大运中生一男孩患先天性疾病，后又有一孩子流产。
+        //   壬寅大运，壬午年，午火泄寅木官星大吉，此年生一男孩健康。壬寅大运不为克子女之运，生子女必健康。」）
+        val keZiNv = chartOf(s("丙"), b("午"), s("戊"), b("戌"), s("己"), b("未"), s("丙"), b("寅"), fromYear = 1966, toYear = 1966)
+        val dyKeZiNv = DaYunCalculator.compute(keZiNv, Gender.MALE)
+        val yKeZiNv = YunBoCalculator.analyze(keZiNv, dyKeZiNv, Gender.MALE)
+        assertEquals("1966-10-27T03:00", keZiNv.birthDateTime.toString()) // 寅时——同前锚
+        assertEquals("身旺", yKeZiNv.wangShuai) // 同前
+        assertEquals("从强格·从比", yKeZiNv.geJu) // 「（从强格）」——同前（「木命从强格」之「木命」疑讹——己土日主）
+        assertEquals("日柱己未属甲寅旬——旬空子丑", yKeZiNv.xunKongNote) // 「（子丑空）」——合（局中子丑不现）
+        assertEquals(
+            listOf("比肩", "伤官", "食神", "正财", "偏财"),
+            listOf("己", "庚", "辛", "壬", "癸").map { tenGodOfStem(keZiNv.dayPillar.stem, s(it)).chinese },
+        ) // 运之十神「比 伤 食 财 才」
+        // 「局中无伤食泄身」——本气无金；「寅木官星为忌」——从强格官为忌（「财·官·伤（抑制日元）：时支寅（正官）」）；子女注（feat cc32e9a／a5058aa）：
+        //   ①四土所藏——月支戌藏辛（食神）亦列（师曰「局中无伤食」——戌藏辛师未言，称异）；②大运之食伤——「辛丑运（运干辛、运支丑藏干辛——食神）」「庚子运（运干庚——伤官）」
+        //   ——师「辛金食神合绊局中丙火不吉，伤食在此运启了坏作用」：**『大运之食伤亦为子女星』之第二例所本**（首例 四节·四 生女例 上集镇王某）；
+        //   「可断子女在寅木方面不吉」——总说「子女在那方面启坏作用就应那方面的坏事」之「那方面」＝子女星所不制之官星（取象，不判）；「吉凶视大运流年来定」——应期
+        assertEquals(6, yKeZiNv.liuQinNotes.size)
+        val ziNvKe = yKeZiNv.liuQinNotes[5]
+        assertTrue(ziNvKe, ziNvKe.contains("男命：子——食神为子：局中无；女——伤官为女：局中无；局中本气无食伤之字——四土（辰戌丑未）所藏之食伤亦代表子女星"))
+        assertTrue(ziNvKe, ziNvKe.contains("子——食神为子：月支戌（藏干辛——食神；忌神；地支主内——内部环境；得生1次；季令处相之地）；女——伤官为女：藏干亦无；"))
+        assertTrue(ziNvKe, ziNvKe.contains("大运之食伤亦为子女星"))
+        assertTrue(ziNvKe, ziNvKe.contains("子——食神为子：辛丑运（运干辛、运支丑藏干辛——食神）；女——伤官为女：庚子运（运干庚——伤官）；"))
+        assertEquals("财·官·伤（抑制日元）：时支寅（正官）", yKeZiNv.yongShenNotes[1]) // 「寅木官星为忌」
+        assertEquals("时支寅木克日支未土·力小（异性相克力小）", yKeZiNv.zhiYong.first { it.pair == "时支寅—日支未" }.text) // 前见「寅木又克日支未土启了坏作用」
+        // 「辛丑大运，辛金食神合绊局中丙火不吉」——辛丑运 1990–1999：「运干辛合命局年干丙、时干丙（丙辛合化水）……」✓；「此运定克子女」「生一男孩患先天性疾病」
+        //   「后又有一孩子流产」——应期与应事，不判（「新丑大运」疑当作「辛丑」）；运支丑与月支戌互刑、冲日支未；运支丑虽在旬空而不为空
+        val yunXinChouKe = yKeZiNv.yuns.single { it.yunName.startsWith("辛丑") }
+        assertEquals("1990-1999", yunXinChouKe.yearRange)
+        assertEquals("运干辛合命局年干丙、时干丙（丙辛合化水）——运与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化", yunXinChouKe.heNote)
+        assertEquals(listOf("运干辛泄月干戊（月干戊生运干辛）·力小（异性相生力小）", "运干辛泄日干己（日干己生运干辛）·力大（同性相生力大）"), yunXinChouKe.yunGanNotes)
+        assertEquals("运支丑虽在旬空——大运支出现空亡不为空（第十章四节·一（一）4）", yunXinChouKe.yunKongNote)
+        // 「壬寅大运，壬午年，午火泄寅木官星大吉」——壬寅运 2000–2009 含壬午年 2002✓；运支寅即命局时支寅（来到大运上）；2002「流年支午合命局时支寅（寅午合绊·生地半合·合化火）
+        //   ——午增力、寅减力」✓；并「流年支午与命局月支戌、时支寅成三合火局……」「流年干壬冲命局年干丙、时干丙」；「此年生一男孩健康」「壬寅大运不为克子女之运，生子女必健康」——应期，不判
+        val yunRenYinKe = yKeZiNv.yuns.single { it.yunName.startsWith("壬寅") }
+        assertEquals("2000-2009", yunRenYinKe.yearRange)
+        assertEquals("命局之干支来到大运上（第十章三节四）：运干壬不在命局、支寅即命局时支寅——运岁干支与大运流年直接作用时，以命局之干支被作用论", yunRenYinKe.laiYunNote)
+        assertTrue(
+            "${yunRenYinKe.liuNianZhiNotes}",
+            yunRenYinKe.liuNianZhiNotes.contains("2002壬午：流年支午合命局时支寅（寅午合绊·生地半合·合化火）——午增力、寅减力"),
+        )
+        assertTrue(
+            "${yunRenYinKe.liuNianZhiNotes}",
+            yunRenYinKe.liuNianZhiNotes.contains("2002壬午：流年支午与命局月支戌、时支寅成三合火局——三合局成化要求很严格，一般均以绊论；大运流年与命局相绊，命局之支被绊（亦有不被绊之时）"),
+        )
+        assertTrue(yunRenYinKe.liuNianNotes.contains("2002壬午：流年干壬冲命局年干丙、时干丙：丙壬相冲——相冲双方均减力，旺者减力小，弱者减力大（壬之水力弱，减力大）"))
+        assertTrue(yunRenYinKe.liuNianLaiYunNotes.contains("2002壬午：命局之干支来到流年上——流年干壬不在命局、支午即命局年支午"))
+        assertTrue(yunRenYinKe.liuNianDuiYunNotes.contains("2002壬午：流年支午合运支寅（寅午合绊·生地半合·合化火）——午增力、寅减力"))
     }
 }
