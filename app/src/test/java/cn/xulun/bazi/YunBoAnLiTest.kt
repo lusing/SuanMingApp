@@ -9201,4 +9201,103 @@ class YunBoAnLiTest {
             )
         }
     }
+
+    @Test
+    fun `云博案例锚点续六 第十二章诸例`() {
+        fun s(c: String) = HeavenlyStem.entries.first { it.chinese == c }
+        fun b(c: String) = EarthlyBranch.entries.first { it.chinese == c }
+
+        // 第十二章·官运、工作 高官例 光绪皇帝 辛未 丙申 丁亥 壬寅（**同盘重出**：第十章四节十一·论格局高低 3 之例——第二次，2027-01-02 到；讲义题「高官例」「光绪皇帝」——
+        //   第十二章开讲之首例；同前锚 1871-08-14 寅时、乾造。**旺衰合、格局合**（同前，不另计）：身弱·身弱格〔扶抑〕；「（身弱用印比）」。本段所增——
+        //   父母之断、四步大运与戊申流年、官星取法栏（feat——新落「官星取法」：第十二章总说明文，列官星之字与其为用为忌、得失、季令，吉凶不判）：
+        //   「丁火日元生于申月弱，年支未土、月干丙火、时支寅木帮身为用。局中壬水、亥水官星被时支寅木泄大吉，官星被印化必为至高无上。年干辛金偏财为父，被制重父为至高无上之高官，
+        //   时支寅木为母，被局中官生大吉，母为至高无上之高官。但是时支寅木孤独无助为官不长。
+        //   乙未、甲午大运中印化官生身，一路顺畅。癸巳大运，癸水官星克身会有不顺，但是亥水官星被制应为吉。壬辰大运官星变旺为凶，遇戊申流年申金冲时支寅木大凶，
+        //   寅木被制官星无制克身崩于瀛台。」）
+        val guangXu274 = chartOf(s("辛"), b("未"), s("丙"), b("申"), s("丁"), b("亥"), s("壬"), b("寅"), fromYear = 1871, toYear = 1871)
+        val dyGuangXu274 = DaYunCalculator.compute(guangXu274, Gender.MALE)
+        val yGuangXu274 = YunBoCalculator.analyze(guangXu274, dyGuangXu274, Gender.MALE)
+        assertEquals("1871-08-14T03:00", guangXu274.birthDateTime.toString()) // 寅时——同前锚
+        assertEquals("出生后 1 年 11 个月 1 天起运", dyGuangXu274.qiYunText)
+        assertEquals("1873-07-15T03:00", dyGuangXu274.startDate.toString())
+        assertEquals(
+            listOf("乙未运1873-1882", "甲午运1883-1892", "癸巳运1893-1902", "壬辰运1903-1912"),
+            yGuangXu274.yuns.take(4).map { it.yunName + it.yearRange },
+        ) // 大运「乙未 甲午 癸巳 壬辰」——逆排，辛（阴年）逆排为男；壬辰运含戊申年 1908
+        assertEquals(
+            listOf("偏印", "正印", "七杀", "正官"),
+            listOf("乙", "甲", "癸", "壬").map { tenGodOfStem(guangXu274.dayPillar.stem, s(it)).chinese },
+        ) // 运之十神「枭 印 杀 官」
+        assertEquals(
+            listOf("偏财", "劫财", "正官"),
+            listOf("辛", "丙", "壬").map { tenGodOfStem(guangXu274.dayPillar.stem, s(it)).chinese },
+        ) // 「才 劫 日元 官」
+        assertEquals("日柱丁亥属甲申旬——旬空午未", yGuangXu274.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yGuangXu274.wangShuai) // 「丁火日元生于申月弱」
+        assertEquals("身弱格（扶抑）", yGuangXu274.geJu) // 「（身弱用印比）」
+        // 「年干辛金偏财为父，被制重」——父星之注：年干辛「与月干丙相合（互绊）、为月干丙所克」——丙辛一合二记，师曰「被制重」（称异——「重」之衡未授）
+        assertTrue(
+            yGuangXu274.liuQinNotes[1],
+            yGuangXu274.liuQinNotes[1].contains("父——偏财为父：年干辛（忌神；天干主外——外部环境；得坐下年支未之生、与月干丙相合（互绊）、为月干丙所克；季令处旺之地）"),
+        )
+        // 「时支寅木为母，被局中官生大吉」——母星之注：时支寅「得生2次」（日支亥水生之〔寅亥合绊——寅增力〕、时干壬水生之）
+        assertTrue(
+            yGuangXu274.liuQinNotes[2],
+            yGuangXu274.liuQinNotes[2].contains("母——正印为母：时支寅（用神；地支主内——内部环境；得生2次；季令处死之地）"),
+        )
+        assertEquals(
+            "寅亥合绊（六合·合化木）——日支亥减力、时支寅增力〔第十章·二：相合为双方均受伤，日支亥旺受伤力轻、时支寅弱受伤力重〕",
+            yGuangXu274.zhiYong.first { it.pair == "日支亥—时支寅" }.text,
+        )
+        assertTrue("${yGuangXu274.huaNotes}", yGuangXu274.huaNotes.contains("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄")) // 「局中壬水、亥水官星被时支寅木泄」
+        // 「官星被印化必为至高无上」「被制重父为至高无上之高官」「被局中官生大吉，母为至高无上之高官」「时支寅木孤独无助为官不长」——格局高低与六亲之取象，不判
+        // 官星取法（第十二章总说明文——feat）：官星（正官：日支亥、时干壬）为忌神（身弱格）——列用忌、得失、季令；官运、官灾、牢狱之应不判
+        assertEquals(2, yGuangXu274.guanXingNotes.size)
+        assertTrue(
+            yGuangXu274.guanXingNotes[0],
+            yGuangXu274.guanXingNotes[0].startsWith("官星取法（第十二章·官运、工作——明文）：「在八字命理中，官运，工作，官灾，牢狱等，都是看官星的喜忌，受伤与受生的程度。"),
+        )
+        assertEquals(
+            "官星——正官：日支亥（忌神；地支主内——内部环境；受制1次、得生1次；季令处相之地）、时干壬（忌神；天干主外——外部环境；泄于坐下时支寅、与日干丁相合（互绊）、克日干丁；季令处相之地）；七杀（偏官）：局中无",
+            yGuangXu274.guanXingNotes[1],
+        )
+        // 「乙未、甲午大运中印化官生身」——运干乙、甲（印）生日干丁、泄时干壬（官）；「一路顺畅」——运断，不判
+        val yunYiWei274 = yGuangXu274.yuns.single { it.yunName.startsWith("乙未") }
+        assertEquals("1873-1882", yunYiWei274.yearRange)
+        assertEquals(
+            listOf("运干乙生月干丙·力小（异性相生力小）", "运干乙生日干丁·力大（同性相生力大）", "运干乙泄时干壬（时干壬生运干乙）·力小（异性相生力小）"),
+            yunYiWei274.yunGanNotes,
+        )
+        val yunJiaWu274 = yGuangXu274.yuns.single { it.yunName.startsWith("甲午") }
+        assertEquals("1883-1892", yunJiaWu274.yearRange)
+        assertTrue("${yunJiaWu274.yunGanNotes}", yunJiaWu274.yunGanNotes.contains("运干甲生日干丁·力小（异性相生力小）"))
+        assertTrue("${yunJiaWu274.yunGanNotes}", yunJiaWu274.yunGanNotes.contains("运干甲泄时干壬（时干壬生运干甲）·力大（同性相生力大）"))
+        // 「癸巳大运，癸水官星克身会有不顺，但是亥水官星被制应为吉」——运干癸（七杀）克日干丁；运支巳冲日支亥（官）；吉凶不判
+        val yunGuiSi274 = yGuangXu274.yuns.single { it.yunName.startsWith("癸巳") }
+        assertEquals("1893-1902", yunGuiSi274.yearRange)
+        assertTrue("${yunGuiSi274.yunGanNotes}", yunGuiSi274.yunGanNotes.contains("运干癸克日干丁·力大（同性相克力大）"))
+        assertTrue(
+            "${yunGuiSi274.yunZhiNotes}",
+            yunGuiSi274.yunZhiNotes.contains("运支巳冲命局日支亥（巳亥相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        // 「壬辰大运官星变旺为凶，遇戊申流年申金冲时支寅木大凶」——运干壬（正官）帮时干壬；1908 戊申：流年支申冲命局时支寅；吉凶不判
+        val yunRenChen274 = yGuangXu274.yuns.single { it.yunName.startsWith("壬辰") }
+        assertEquals("1903-1912", yunRenChen274.yearRange)
+        assertTrue("${yunRenChen274.yunGanNotes}", yunRenChen274.yunGanNotes.contains("运干壬帮时干壬（同属水）"))
+        assertTrue(
+            "${yunRenChen274.liuNianZhiNotes}",
+            yunRenChen274.liuNianZhiNotes.contains("1908戊申：流年支申冲命局时支寅（寅申相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"),
+        )
+        run {
+            val old = YongShenCalculator.analyze(guangXu274)
+            val strength = StrengthEngine.analyze(guangXu274)
+            val teShu = TeShuGeJuCalculator.analyze(guangXu274)
+            val jb = JinBiaoCalculator.analyze(guangXu274, null, Gender.MALE)
+            println("[云博第十二章·高官例 光绪皇帝] ${guangXu274.birthDateTime} ${guangXu274.fullBazi}｜云博：${yGuangXu274.wangShuai}｜${yGuangXu274.geJu}｜${yGuangXu274.xunKongNote}")
+            println(
+                "[云博第十二章·高官例 光绪皇帝·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+    }
 }
