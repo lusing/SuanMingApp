@@ -726,6 +726,28 @@ object YunBoCalculator {
         val join = { zs: List<ZiLei> -> zs.joinToString("、") { ziKuoZhu(bazi, zhiLiDu, kong, yong, ji, it) }.ifEmpty { "局中无" } }
         val zhengGuan = zi.filter { it.god == "正官" }
         val pianGuan = zi.filter { it.god == "七杀" }
+        // 第十二章 北京林某 丁未 辛亥 庚寅 己卯「丁火生下有强根，必为高官」（2027-01-02 到）——总说以官星「旺」为吉，师于此以「坐下有强根」言之：
+        //   官星之干记其根（干之根落空亡者不计——第十一章四节·一「月干庚金生于寅年弱又无根」；通根身库——第六章·9「丙戌、丁未、壬辰、癸丑为
+        //   天干通根身库，其力量大于通根」）；为官之高低不判。地支之官星不另记（其旺衰见上行之季令与得失）。
+        val ganGuan = (zhengGuan + pianGuan).filter { it.branch == null }
+        fun genOf(z: ZiLei): String {
+            val i = PillarStemLabels.indexOf(z.label)
+            val p = bazi.pillars[i]
+            val tongZhu = "${z.name}${p.branch.chinese}"
+            return when {
+                i in kong -> "虚浮无根（坐下${p.branch.chinese}空亡——等于没有，分析旺衰时不予考虑）"
+                tongZhu in SHEN_KU -> "通根身库（$tongZhu）"
+                ganYouGen(p.stem, p.branch) -> "坐下有根（${p.branch.chinese}）"
+                else -> "虚浮无根（坐下${p.branch.chinese}不比不生）"
+            }
+        }
+        val genRow =
+            "官星之干之根" + (if (ganGuan.isEmpty()) "——局中无官星之干" else "——" + ganGuan.joinToString("、") { "${it.label}${it.name}：${genOf(it)}" }) +
+                (if (ganGuan.any { "${it.name}${bazi.pillars[PillarStemLabels.indexOf(it.label)].branch.chinese}" in SHEN_KU }) {
+                    "（第六章·9「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」；第十二章 北京林某 丁未 辛亥 庚寅 己卯「丁火生下有强根，必为高官」——为官之高低不判）"
+                } else {
+                    ""
+                })
         return listOf(
             "官星取法（第十二章·官运、工作——明文）：「在八字命理中，官运，工作，官灾，牢狱等，都是看官星的喜忌，受伤与受生的程度。官星为用不受制，官星旺或旺而逢生，" +
                 "或官星为忌不受生，官星弱或弱而受制，表示其对应的人。在官方面越吉。反之，如果命局表现为官星为用却受制，或受制越重，或官星为忌，受生越大，总之它发挥的坏作用越大，" +
@@ -735,6 +757,7 @@ object YunBoCalculator {
                 "——以天干＋地支本气计（藏干不计），列官星（正官、七杀）之字其为用神、忌神（依格局）、在天干主外抑在地支主内、在局中之得失（受制、得生）与季令之地；" +
                 "官运、工作之吉凶与官灾、诉讼、牢狱——应否、轻重、应期不判（「受制越重」「受生越大」与旺、弱之衡未授；「官司用神弱，为忌神旺」所指待师示）",
             "官星——正官：${join(zhengGuan)}；七杀（偏官）：${join(pianGuan)}",
+            genRow,
         )
     }
 
