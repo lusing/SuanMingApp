@@ -9372,5 +9372,79 @@ class YunBoAnLiTest {
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
+        // 第十二章·例 伟人邓某 甲辰 壬申 戊子 庚申（**同盘重出**：第十章四节·（七）社会现实性 例2、（十六）信息的同步性 例三——第三次，2027-01-02 到；讲义题「伟人邓某」；
+        //   同前锚 1904-08-22 申时、乾造。**旺衰合、格局合**（同前，不另计）：身弱·从弱格·从食伤（从儿）；「此命从弱，从儿格。」「（从弱格）」。本段所增——官星之断
+        //   （偏官泄偏财、偏财坐下逢生、为用不克日元）、辛巳运丁丑年——**在第九步大运**：讲义列八步至庚辰，所断之「辛巳大运」为第九步；界面与既有锚点用默认之八步
+        //   （DaYunCalculator.compute 之 yunCount 缺省 8——覆盖约八十年），此块显式传 yunCount = 10：
+        //   「此命从弱，从儿格。年干甲木偏官泄月干壬水作用非凡（易友不要以为甲木泄壬水不吉，此命局组合甲木启了很大好作用，易友可以自行参悟）。
+        //   官为极品，至高无上。偏财坐下逢生，此人当政之时必人民富裕。甲木偏官为用不克日元戊土，早年工作定会有波拆。
+        //   辛巳大运，丁丑年，巳火合绊申金，丑土合绊子水，丁火合绊壬水，此年福禄而终。」）
+        val dengMou276 = chartOf(s("甲"), b("辰"), s("壬"), b("申"), s("戊"), b("子"), s("庚"), b("申"), fromYear = 1904, toYear = 1904)
+        val dyDengMou276 = DaYunCalculator.compute(dengMou276, Gender.MALE, yunCount = 10) // 显式排十步——辛巳运为第九步
+        val yDengMou276 = YunBoCalculator.analyze(dengMou276, dyDengMou276, Gender.MALE)
+        assertEquals("1904-08-22T15:00", dengMou276.birthDateTime.toString()) // 申时——同前锚
+        assertEquals("出生后 5 年 7 个月 8 天起运", dyDengMou276.qiYunText)
+        assertEquals("1910-03-30T15:00", dyDengMou276.startDate.toString())
+        assertEquals(
+            listOf("癸酉运1910-1919", "甲戌运1920-1929", "乙亥运1930-1939", "丙子运1940-1949", "丁丑运1950-1959", "戊寅运1960-1969", "己卯运1970-1979", "庚辰运1980-1989", "辛巳运1990-1999"),
+            yDengMou276.yuns.take(9).map { it.yunName + it.yearRange },
+        ) // 讲义列大运「癸酉 甲戌 乙亥 丙子 丁丑 戊寅 己卯 庚辰」八步；「辛巳大运」为第九步（前见·十章四节七例2 讲义列九步至辛巳）；辛巳运含丁丑年 1997
+        assertEquals(
+            listOf("正财", "七杀", "正官", "偏印", "正印", "比肩", "劫财", "食神"),
+            listOf("癸", "甲", "乙", "丙", "丁", "戊", "己", "庚").map { tenGodOfStem(dengMou276.dayPillar.stem, s(it)).chinese },
+        ) // 运之十神「财 杀 官 枭 印 比 劫 食」
+        assertEquals(
+            listOf("七杀", "偏财", "食神"),
+            listOf("甲", "壬", "庚").map { tenGodOfStem(dengMou276.dayPillar.stem, s(it)).chinese },
+        ) // 「杀 才 日元 食」
+        assertEquals("日柱戊子属甲申旬——旬空午未", yDengMou276.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yDengMou276.wangShuai) // 「此命从弱」
+        assertEquals("从弱格·从食伤（从儿）", yDengMou276.geJu) // 「（从弱格）」「从儿格」——所从者为食伤三字（申、子、申中之食神）
+        // 「年干甲木偏官泄月干壬水作用非凡」——「月干壬生年干甲——壬水生甲木，月干壬水被年干甲木化泄」✓；「作用非凡」「启了很大好作用」——不判
+        assertEquals("壬生甲·力大（同性相生力大）", yDengMou276.ganGuanXi.first { it.label == "年干—月干" }.actions.first())
+        assertEquals("月干壬生年干甲——壬水生甲木，月干壬水被年干甲木化泄", yDengMou276.ganHuaNotes[0])
+        // 「偏财坐下逢生」——月干壬（偏财）「得坐下月支申之生」；「此人当政之时必人民富裕」——应事，不判
+        assertEquals("月支申生月干壬——申金生壬水，月支申金被月干壬水化泄", yDengMou276.huaNotes[0])
+        assertTrue(
+            yDengMou276.liuQinNotes[1],
+            yDengMou276.liuQinNotes[1].contains("父——偏财为父：月干壬（用神；天干主外——外部环境；得坐下月支申之生、泄于年干甲、为日干戊所克；季令处相之地）"),
+        )
+        // 官星取法栏——「甲木偏官为用不克日元戊土」：从弱格官杀为用神✓；干关系唯「壬生甲」「戊克壬」「戊生庚」三条，年干与日干隔位无条✓；
+        //   三行「官星之干之根——年干甲：坐下有根（辰）」；「官为极品，至高无上」「早年工作定会有波拆」——应事，不判
+        assertEquals(
+            "官星——正官：局中无；七杀（偏官）：年干甲（用神；天干主外——外部环境；克坐下年支辰、得月干壬之生；季令处死之地）",
+            yDengMou276.guanXingNotes[1],
+        )
+        assertEquals("官星之干之根——年干甲：坐下有根（辰）", yDengMou276.guanXingNotes[2])
+        assertEquals(3, yDengMou276.guanXingNotes.size)
+        assertEquals(3, yDengMou276.ganGuanXi.size)
+        // 「辛巳大运，丁丑年，巳火合绊申金」——辛巳运 1990–1999：「运支巳合命局月支申（巳申合绊·六合·合化水）」「……时支申……」✓；
+        //   「丑土合绊子水」——「1997丁丑：流年支丑合命局日支子（子丑合绊·六合·合化土）——两方均减力」✓；「丁火合绊壬水」——「1997丁丑：流年干丁合命局月干壬（丁壬合化木）」✓；
+        //   「此年福禄而终」——应事，不判
+        val yunXinSi276 = yDengMou276.yuns.single { it.yunName.startsWith("辛巳") }
+        assertEquals("1990-1999", yunXinSi276.yearRange)
+        assertEquals(
+            listOf("运支巳合命局月支申（巳申合绊·六合·合化水）——两方均减力", "运支巳合命局时支申（巳申合绊·六合·合化水）——两方均减力"),
+            yunXinSi276.yunZhiNotes,
+        )
+        assertTrue(
+            "${yunXinSi276.liuNianZhiNotes}",
+            yunXinSi276.liuNianZhiNotes.contains("1997丁丑：流年支丑合命局日支子（子丑合绊·六合·合化土）——两方均减力"),
+        )
+        assertTrue(
+            "${yunXinSi276.liuNianNotes}",
+            yunXinSi276.liuNianNotes.contains("1997丁丑：流年干丁合命局月干壬（丁壬合化木）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        run {
+            val old = YongShenCalculator.analyze(dengMou276)
+            val strength = StrengthEngine.analyze(dengMou276)
+            val teShu = TeShuGeJuCalculator.analyze(dengMou276)
+            val jb = JinBiaoCalculator.analyze(dengMou276, null, Gender.MALE)
+            println("[云博第十二章·例 伟人邓某] ${dengMou276.birthDateTime} ${dengMou276.fullBazi}｜云博：${yDengMou276.wangShuai}｜${yDengMou276.geJu}｜${yDengMou276.xunKongNote}")
+            println(
+                "[云博第十二章·例 伟人邓某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
     }
 }
