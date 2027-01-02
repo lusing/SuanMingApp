@@ -208,6 +208,20 @@ fun YunBoSection(result: YunBoResult, modifier: Modifier = Modifier) {
                 }
             }
 
+            // 官星取法（第十二章·官运、工作：官运、工作、官灾、牢狱等，都是看官星的喜忌，受伤与受生的程度——
+            // 列官星（正官、七杀）之字与其为用为忌、在局之得失、季令之地；官运、工作之吉凶与官灾、诉讼、牢狱不判）
+            if (result.guanXingNotes.isNotEmpty()) {
+                YunBoLabel("官星取法（第十二章·官运、工作）", Modifier.padding(top = 10.dp))
+                result.guanXingNotes.forEachIndexed { i, line ->
+                    Text(
+                        text = line,
+                        fontSize = if (i == 0) 10.sp else 11.sp,
+                        color = if (i == 0) InkMuted else InkPrimary,
+                        modifier = Modifier.padding(top = 2.dp),
+                    )
+                }
+            }
+
             // 逐字衰旺之度（第七章·八：生于官杀月最衰，依次伤食月、财月，印比月最旺；余字同日主论）
             YunBoLabel("逐字衰旺之度", Modifier.padding(top = 8.dp))
             result.wangDuNotes.forEachIndexed { i, line ->

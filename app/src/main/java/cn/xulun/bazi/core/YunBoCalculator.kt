@@ -498,24 +498,7 @@ object YunBoCalculator {
                 ji = emptySet()
             }
         }
-        fun text(z: ZiLei): String {
-            val i = if (z.branch == null) PillarStemLabels.indexOf(z.label) else PillarBranchLabels.indexOf(z.label)
-            val (facts, none) = if (z.branch == null) {
-                ganJuZhongFacts(bazi, i) to "无克、无生"
-            } else {
-                zhiJuZhongFacts(i, zhiLiDu, kong) to "不受制、不得生"
-            }
-            val el = if (z.branch == null) bazi.stems[i].element else z.branch.element
-            val yongJi = when {
-                z.lei in yong -> "用神"
-                z.lei in ji -> "忌神"
-                else -> "用忌未定（旺衰待决）"
-            }
-            // 干支学说「天干主外，地支主内」「天干主外部环境，地支主内容环境」——一节一例2 乾 乙亥 癸未 乙丑 己卯「其中己土偏财代表外部环境……
-            // 丑未土代表内部环境」：父母星之字在天干者主外、在地支者主内（所应之事——「父为官经常外出」「父亲在当地为官」——不判）
-            val waiNei = if (z.branch == null) "天干主外——外部环境" else "地支主内——内部环境"
-            return "${z.label}${z.name}（${yongJi}；${waiNei}；${facts.joinToString("、").ifEmpty { none }}；季令处${stateOf(el, ling).chinese}之地）"
-        }
+        fun text(z: ZiLei): String = ziKuoZhu(bazi, zhiLiDu, kong, yong, ji, z)
         fun list(god: String) = zi.filter { it.god == god }
         fun join(zs: List<ZiLei>) = zs.joinToString("、") { text(it) }.ifEmpty { "局中无" }
         val pianCai = list("偏财")
@@ -688,6 +671,70 @@ object YunBoCalculator {
                 "「简单归纳为一句话看命局中比肩劫财所启的作用大小及好坏作用而断」——手足情深、得朋友之力，抑兄弟反目、常犯小人，不判",
             peiOu,
             ziNv,
+        )
+    }
+
+    /**
+     * 一字（六亲星、官星之字）之括注：用忌（依格局）、内外、在局中之得失、季令之地——[liuQinNotes]、[guanXingNotes] 所共用
+     * （2027-01-02 第十二章到后自 liuQinNotes 之局部函数析出，文案不改）。
+     */
+    private fun ziKuoZhu(
+        bazi: BaziResult,
+        zhiLiDu: List<YunBoZhiLiDu>,
+        kong: List<Int>,
+        yong: Set<YunBoShiShenLei>,
+        ji: Set<YunBoShiShenLei>,
+        z: ZiLei,
+    ): String {
+        val i = if (z.branch == null) PillarStemLabels.indexOf(z.label) else PillarBranchLabels.indexOf(z.label)
+        val (facts, none) = if (z.branch == null) {
+            ganJuZhongFacts(bazi, i) to "无克、无生"
+        } else {
+            zhiJuZhongFacts(i, zhiLiDu, kong) to "不受制、不得生"
+        }
+        val el = if (z.branch == null) bazi.stems[i].element else z.branch.element
+        val yongJi = when {
+            z.lei in yong -> "用神"
+            z.lei in ji -> "忌神"
+            else -> "用忌未定（旺衰待决）"
+        }
+        // 干支学说「天干主外，地支主内」「天干主外部环境，地支主内容环境」——一节一例2 乾 乙亥 癸未 乙丑 己卯「其中己土偏财代表外部环境……
+        // 丑未土代表内部环境」：父母星之字在天干者主外、在地支者主内（所应之事——「父为官经常外出」「父亲在当地为官」——不判）
+        val waiNei = if (z.branch == null) "天干主外——外部环境" else "地支主内——内部环境"
+        return "${z.label}${z.name}（${yongJi}；${waiNei}；${facts.joinToString("、").ifEmpty { none }}；季令处${stateOf(el, lingOf(bazi)).chinese}之地）"
+    }
+
+    /**
+     * 官星取法（第十二章·官运、工作，明文——2027-01-02 开讲）：「在八字命理中，官运，工作，官灾，牢狱等，都是看官星的喜忌，受伤与受生的程度。」
+     * 「官星为用不受制，官星旺或旺而逢生，或官星为忌不受生，官星弱或弱而受制，表示其对应的人。在官方面越吉。反之，如果命局表现为官星为用却受制，
+     * 或受制越重，或官星为忌，受生越大，总之它发挥的坏作用越大，其对应的人在官方面越凶。凶的轻表现为官灾，如受官方处罚，官司诉讼等。」
+     * 「凶的重为牢狱之灾，当应何灾，须视命局组合而定。」——官星（正官、七杀）之字同六亲星之例列其为用神、忌神（依格局）、内外、在局之得失（受制、得生）、季令之地；
+     * 「出现官司的几种情况」「出现牢狱的几种情况」照录。官运、工作之吉凶与官灾、诉讼、牢狱——应否、轻重、应期不判
+     * （「受制越重」「受生越大」与旺、弱之衡未授；「官司用神弱，为忌神旺」所指——疑「官司」当作「官星」，待师示）。首行为明文总说，次行列官星之字。
+     */
+    private fun guanXingNotes(bazi: BaziResult, zhiLiDu: List<YunBoZhiLiDu>, geJu: String): List<String> {
+        val zi = ziLeis(bazi)
+        val kong = kongZhiOf(bazi)
+        // 用、忌之所属同 liuQinNotes：身旺格、从弱格以财官伤为用、印比为忌；身弱格、从强格反之（第八章·一）
+        val caiGuanShang = setOf(YunBoShiShenLei.CAI, YunBoShiShenLei.GUAN_SHA, YunBoShiShenLei.SHI_SHANG)
+        val yinBi = setOf(YunBoShiShenLei.YIN_XIAO, YunBoShiShenLei.BI_JIE)
+        val (yong, ji) = when {
+            geJu.startsWith("从弱格") || geJu.startsWith("身旺格") -> caiGuanShang to yinBi
+            geJu.startsWith("从强格") || geJu.startsWith("身弱格") -> yinBi to caiGuanShang
+            else -> emptySet<YunBoShiShenLei>() to emptySet<YunBoShiShenLei>()
+        }
+        val join = { zs: List<ZiLei> -> zs.joinToString("、") { ziKuoZhu(bazi, zhiLiDu, kong, yong, ji, it) }.ifEmpty { "局中无" } }
+        val zhengGuan = zi.filter { it.god == "正官" }
+        val pianGuan = zi.filter { it.god == "七杀" }
+        return listOf(
+            "官星取法（第十二章·官运、工作——明文）：「在八字命理中，官运，工作，官灾，牢狱等，都是看官星的喜忌，受伤与受生的程度。官星为用不受制，官星旺或旺而逢生，" +
+                "或官星为忌不受生，官星弱或弱而受制，表示其对应的人。在官方面越吉。反之，如果命局表现为官星为用却受制，或受制越重，或官星为忌，受生越大，总之它发挥的坏作用越大，" +
+                "其对应的人在官方面越凶。凶的轻表现为官灾，如受官方处罚，官司诉讼等。」「凶的重为牢狱之灾，当应何灾，须视命局组合而定。」" +
+                "出现官司的几种情况：「官司用神弱，为忌神旺，易出官司诉讼。」「官在局中起坏作用，但力微，易出诉讼。」" +
+                "出现牢狱的几种情况：「身弱官杀旺克身。」「身旺用官，官星受伤重。」" +
+                "——以天干＋地支本气计（藏干不计），列官星（正官、七杀）之字其为用神、忌神（依格局）、在天干主外抑在地支主内、在局中之得失（受制、得生）与季令之地；" +
+                "官运、工作之吉凶与官灾、诉讼、牢狱——应否、轻重、应期不判（「受制越重」「受生越大」与旺、弱之衡未授；「官司用神弱，为忌神旺」所指待师示）",
+            "官星——正官：${join(zhengGuan)}；七杀（偏官）：${join(pianGuan)}",
         )
     }
 
@@ -1346,6 +1393,7 @@ object YunBoCalculator {
             bingYaoNote = bingYaoNote(bazi, ws.verdict),
             queShiNotes = queShiNotes(bazi),
             liuQinNotes = liuQinNotes(bazi, zhiLiDu, gj.first, gender, daYun?.yuns?.map { it.pillar } ?: emptyList()),
+            guanXingNotes = guanXingNotes(bazi, zhiLiDu, gj.first),
             geJu = gj.first,
             geJuNotes = gj.second,
             huaGeNote = huaGeNote(bazi),
