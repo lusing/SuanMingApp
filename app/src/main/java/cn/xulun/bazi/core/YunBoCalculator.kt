@@ -1203,8 +1203,17 @@ object YunBoCalculator {
                             "${PillarStemLabels[i]}${bazi.pillars[i].stem.chinese}与${PillarStemLabels[partner]}${bazi.pillars[partner].stem.chinese}相合互绊"
                     }
                 }
+            // 判语加注（2027-01-02）：从强格之日支为日干所克者——此伤计入净受伤；师于绥凌庄某（十章三节例一／十一章四节例，同盘重出）曰「坐下申金一次受伤为用，
+            //   身旺用财官伤」、于名模林某（十章二节八例一）曰「日支戌土生于亥月弱又被甲木盖头克」——日干克坐支之伤计否，讲义不一；
+            //   实验四读皆翻相合之例（日支申另有寅申冲一伤——唯日干克坐支不计则零变；日支克泄耗扣之而净受伤≤1 者不无力——翻六盘相合之例），判法不落，唯注。
+            val riGanKeZuoNote =
+                if (zhiLiDu[2].events.any { it.contains("（同柱干克支）") && it.startsWith("日干") && it.endsWith("受克（减力）") && caiGuan.any { g -> g.label.startsWith("日支") } }) {
+                    "（日支${bazi.pillars[2].branch.chinese}为日干${day.chinese}所克——此伤计入净受伤；师于绥凌庄某「坐下申金一次受伤为用，身旺用财官伤」，于名模林某「日支戌土生于亥月弱又被甲木盖头克」——日干克坐支之伤计否，讲义不一，待师示）"
+                } else {
+                    ""
+                }
             return "从强格·$sub" to listOf(
-                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}）$luRenText，$keXieText$zengXiaoText$shangShiText——从强格·$sub。",
+                "${head}本局：日元旺，生扶${shengFuN}字（${names { it.shengFu && !it.kong }}）$luRenText，$keXieText$zengXiaoText$shangShiText——从强格·$sub。$riGanKeZuoNote",
                 "用神为印枭、比劫，忌神为财、官（与上方用神忌神之读同，以从格为准）；行运以不破坏原有格局为美——" +
                     "有食伤者行食伤运亦吉，食伤生财者行财运亦吉；" +
                     (if (sub == "从印") "从印主名气，主人名声远大。" else "从比主富，主人富甲一方。") +
