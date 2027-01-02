@@ -9252,7 +9252,8 @@ class YunBoAnLiTest {
         assertTrue("${yGuangXu274.huaNotes}", yGuangXu274.huaNotes.contains("时干壬坐时支寅——壬水生寅木，壬水被坐下寅木化泄")) // 「局中壬水、亥水官星被时支寅木泄」
         // 「官星被印化必为至高无上」「被制重父为至高无上之高官」「被局中官生大吉，母为至高无上之高官」「时支寅木孤独无助为官不长」——格局高低与六亲之取象，不判
         // 官星取法（第十二章总说明文——feat）：官星（正官：日支亥、时干壬）为忌神（身弱格）——列用忌、得失、季令；官运、官灾、牢狱之应不判
-        assertEquals(2, yGuangXu274.guanXingNotes.size)
+        assertEquals(3, yGuangXu274.guanXingNotes.size) // 三行——2027-01-02 第十二章 北京林某 到后增「官星之干之根」一行
+        assertEquals("官星之干之根——时干壬：虚浮无根（坐下寅不比不生）", yGuangXu274.guanXingNotes[2])
         assertTrue(
             yGuangXu274.guanXingNotes[0],
             yGuangXu274.guanXingNotes[0].startsWith("官星取法（第十二章·官运、工作——明文）：「在八字命理中，官运，工作，官灾，牢狱等，都是看官星的喜忌，受伤与受生的程度。"),
@@ -9296,6 +9297,78 @@ class YunBoAnLiTest {
             println("[云博第十二章·高官例 光绪皇帝] ${guangXu274.birthDateTime} ${guangXu274.fullBazi}｜云博：${yGuangXu274.wangShuai}｜${yGuangXu274.geJu}｜${yGuangXu274.xunKongNote}")
             println(
                 "[云博第十二章·高官例 光绪皇帝·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十二章·例 北京林某 丁未 辛亥 庚寅 己卯（**同盘重出**：第十章一例一 高官林某、第十章三节七例 林彪元帅——第三次，2027-01-02 到；讲义题「北京林某」；
+        //   同前锚 1907-12-07 卯时、乾造。**旺衰合、格局合**（同前，不另计）：身弱·从弱格·从财；「庚金日元从弱」「（从弱格）」。本段所增——官星之断（克制忌神劫财、坐下强根、
+        //   不克庚金）、丁未丙午运、乙巳运壬子年，与官星取法栏之三行（三行「官星之干之根」据此盘而增）：
+        //   「庚金日元从弱，局中辛金帮身为忌，年干丁火克制辛金作用非凡，此命为官。丁火生下有强根，必为高官。但丁火克辛金不克庚金，此命易有官灾。
+        //   丁未，丙午大运中官运享通。乙巳大运，巳火官星冲月令亥水泄日支寅木及时支卯木不吉，此运为凶。遇流年壬子，壬水合绊丁火大凶，丁火，亥水被制此年官灾身亡。」）
+        val linMou275 = chartOf(s("丁"), b("未"), s("辛"), b("亥"), s("庚"), b("寅"), s("己"), b("卯"), fromYear = 1907, toYear = 1907)
+        val dyLinMou275 = DaYunCalculator.compute(linMou275, Gender.MALE)
+        val yLinMou275 = YunBoCalculator.analyze(linMou275, dyLinMou275, Gender.MALE)
+        assertEquals("1907-12-07T05:00", linMou275.birthDateTime.toString()) // 卯时——同前锚
+        assertEquals("出生后 9 年 5 个月 7 天起运", dyLinMou275.qiYunText)
+        assertEquals("1917-05-14T05:00", dyLinMou275.startDate.toString())
+        assertEquals(
+            listOf("庚戌运1917-1926", "己酉运1927-1936", "戊申运1937-1946", "丁未运1947-1956", "丙午运1957-1966", "乙巳运1967-1976"),
+            yLinMou275.yuns.take(6).map { it.yunName + it.yearRange },
+        ) // 大运「庚戌 己酉 戊申 丁未 丙午 乙巳」——逆排，丁（阴年）逆排为男；乙巳运含壬子年 1972、辛亥年 1971
+        assertEquals(
+            listOf("比肩", "正印", "偏印", "正官", "七杀", "正财"),
+            listOf("庚", "己", "戊", "丁", "丙", "乙").map { tenGodOfStem(linMou275.dayPillar.stem, s(it)).chinese },
+        ) // 运之十神「比 印 枭 官 杀 财」
+        assertEquals(
+            listOf("正官", "劫财", "正印"),
+            listOf("丁", "辛", "己").map { tenGodOfStem(linMou275.dayPillar.stem, s(it)).chinese },
+        ) // 「官 劫 日元 印」
+        assertEquals("日柱庚寅属甲申旬——旬空午未", yLinMou275.xunKongNote) // 「（午未空）」
+        assertEquals("身弱", yLinMou275.wangShuai) // 「庚金日元从弱」
+        assertEquals("从弱格·从财", yLinMou275.geJu) // 「（从弱格）」
+        // 官星取法栏（第十二章总说明文——feat）：从弱格官为用神——「年干丁（用神；……克月干辛；季令处死之地）」；「丁火生下有强根」——三行「官星之干之根」据此盘而增：
+        //   年干丁坐未，通根身库（第六章·9「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」）；「此命为官」「必为高官」「易有官灾」——应事，不判
+        assertEquals(3, yLinMou275.guanXingNotes.size)
+        assertEquals("官星——正官：年干丁（用神；天干主外——外部环境；泄于坐下年支未、克月干辛；季令处死之地）；七杀（偏官）：局中无", yLinMou275.guanXingNotes[1])
+        assertEquals(
+            "官星之干之根——年干丁：通根身库（丁未）（第六章·9「丙戌、丁未、壬辰、癸丑为天干通根身库，其力量大于通根」；第十二章 北京林某 丁未 辛亥 庚寅 己卯「丁火生下有强根，必为高官」——为官之高低不判）",
+            yLinMou275.guanXingNotes[2],
+        )
+        // 「局中辛金帮身为忌」——月干辛（劫财）为忌神（从弱格），虚浮无根（坐亥）；「年干丁火克制辛金」「丁火克辛金不克庚金」——干关系唯「丁克辛·力大」「辛庚比和」「己生庚」：
+        //   年干克月干、年干与日干隔位不作用✓；「作用非凡」——不判
+        assertEquals("丁克辛·力大（同性相克力大）", yLinMou275.ganGuanXi.first { it.label == "年干—月干" }.actions.first())
+        assertEquals(3, yLinMou275.ganGuanXi.size) // 年干—日干无条——「不克庚金」
+        assertTrue("${yLinMou275.huaNotes}", yLinMou275.huaNotes.contains("月干辛坐月支亥——辛金生亥水，亥水当令旺，辛金被亥水旺化"))
+        // 「丁未，丙午大运中官运享通」——运干丁（正官）帮年干丁、克月干辛、克日干庚；运干丙（七杀）帮年干丁、克月干辛、克日干庚·力大；「官运享通」——运断，不判
+        val yunDingWei275 = yLinMou275.yuns.single { it.yunName.startsWith("丁未") }
+        assertEquals("1947-1956", yunDingWei275.yearRange)
+        assertTrue("${yunDingWei275.yunGanNotes}", yunDingWei275.yunGanNotes.containsAll(listOf("运干丁帮年干丁（同属火）", "运干丁克月干辛·力大（同性相克力大）", "运干丁克日干庚·力小（异性相克力小）")))
+        val yunBingWu275 = yLinMou275.yuns.single { it.yunName.startsWith("丙午") }
+        assertEquals("1957-1966", yunBingWu275.yearRange)
+        assertTrue("${yunBingWu275.yunGanNotes}", yunBingWu275.yunGanNotes.containsAll(listOf("运干丙帮年干丁（同属火）", "运干丙克月干辛·力小（异性相克力小）", "运干丙克日干庚·力大（同性相克力大）")))
+        // 「乙巳大运，巳火官星冲月令亥水泄日支寅木及时支卯木不吉，此运为凶」——运支巳冲月支亥✓；泄时支卯✓（卯生巳）；日支寅——引擎记「寅巳」之刑
+        //   （「运支巳与命局日支寅（寅巳）——巳火弱，论刑（木多火塞），两方均受伤」），师曰「泄」——称异；「巳火官星」——巳对庚为七杀（师通称官星）；「不吉」「为凶」——不判
+        val yunYiSi275 = yLinMou275.yuns.single { it.yunName.startsWith("乙巳") }
+        assertEquals("1967-1976", yunYiSi275.yearRange)
+        assertTrue("${yunYiSi275.yunZhiNotes}", yunYiSi275.yunZhiNotes.contains("运支巳冲命局月支亥（巳亥相冲）——受冲两方均减力，临月令旺者减力小、弱者减力大；大运流年冲命局，命局中之支受伤"))
+        assertTrue("${yunYiSi275.yunZhiShengKeNotes}", yunYiSi275.yunZhiShengKeNotes.contains("运支巳泄命局时支卯（命局时支卯生巳）"))
+        assertTrue("${yunYiSi275.yunZhiNotes}", yunYiSi275.yunZhiNotes.contains("运支巳与命局日支寅（寅巳）——巳火弱，论刑（木多火塞），两方均受伤"))
+        // 「遇流年壬子，壬水合绊丁火大凶」——1972 壬子：「流年干壬合命局年干丁（丁壬合化木）」✓；「丁火，亥水被制」——丁为壬所合、亥为运支巳所冲（上条）；
+        //   「此年官灾身亡」——应事，不判。〔前见之流年不一：第十章一例一同曰「壬子流年」，第十章三节七例（林彪）曰「辛亥流年」——史载亡于 1971 辛亥年；两存之〕
+        assertTrue(
+            "${yunYiSi275.liuNianNotes}",
+            yunYiSi275.liuNianNotes.contains("1972壬子：流年干壬合命局年干丁（丁壬合化木）——运岁与命局之五合，相化有极其严格的条件，并不是所有的五合皆论化"),
+        )
+        assertTrue("${yunYiSi275.liuNianDuiYunNotes}", yunYiSi275.liuNianDuiYunNotes.contains("1972壬子：流年支子克运支巳·水克火"))
+        assertTrue("${yunYiSi275.liuNianDuiYunNotes}", yunYiSi275.liuNianDuiYunNotes.contains("1971辛亥：流年支亥冲运支巳（巳亥相冲）——受冲两方均减力；运与年相冲，大运之支受伤"))
+        run {
+            val old = YongShenCalculator.analyze(linMou275)
+            val strength = StrengthEngine.analyze(linMou275)
+            val teShu = TeShuGeJuCalculator.analyze(linMou275)
+            val jb = JinBiaoCalculator.analyze(linMou275, null, Gender.MALE)
+            println("[云博第十二章·例 北京林某] ${linMou275.birthDateTime} ${linMou275.fullBazi}｜云博：${yLinMou275.wangShuai}｜${yLinMou275.geJu}｜${yLinMou275.xunKongNote}")
+            println(
+                "[云博第十二章·例 北京林某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
