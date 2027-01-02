@@ -836,7 +836,7 @@ object YunBoCalculator {
         val day = bazi.dayPillar.stem
         val dayEl = day.element
         val lingBranch = lingBranchOf(bazi)
-        val lingLi = if (lingBranch == bazi.monthPillar.branch) 1 else 0
+        val lingLi = if (lingIsMonth(bazi)) 1 else 0
         riZhi = bazi.dayPillar.branch
         // 令之制神皆受伤则不任制——令虽三次受制仍然有力量（第七章·七例1「月令子水虽然三次受制但是仍然有力量……并非从弱格」）
         val lingZs = zhiShen(PillarBranchLabels[lingLi] + lingBranch.chinese, bazi, zhiYong)
@@ -1563,7 +1563,7 @@ object YunBoCalculator {
         val dayEl = dayStem.element
         val day = "${dayStem.chinese}${dayEl.chinese}"
         val lingBranch = lingBranchOf(bazi)
-        val isMonth = lingBranch == bazi.monthPillar.branch
+        val isMonth = lingIsMonth(bazi)
         val where = if (isMonth) "生${lingBranch.chinese}月" else "以年支${lingBranch.chinese}为令（月令${bazi.monthPillar.branch.chinese}空亡）"
         val riZhiNote = riZhiLiZhiNote(zhiLiDu[2], bazi, zhiYong)
         // 第六章·2
@@ -1602,8 +1602,10 @@ object YunBoCalculator {
         // 第十章例2「月令巳火被三次制」——辰晦之、申绊之、生同柱之干己（印）泄之：干为印亦计；干为比劫者非伤（例十三戊午）
         val lingXie = lingGan != dayStem && zhiShengGan(lingBranch, lingGan) && lingGan.element != dayEl
         // 【基线】令得邻支比和者如得帮扶，与受制相抵——第十章二节二例2 海伦某女（甲寅 丙寅 甲午 乙丑）「甲木日元生于寅月旺，
-        //   年支寅木帮扶月令寅木，甲木日元旺无凝」：寅午合绊、寅生月干丙而泄，计之则二次受伤，师断仍旺
-        val lingBiHe = (listOf(lingLi - 1, lingLi + 1).filter { it in 0..3 })
+        //   年支寅木帮扶月令寅木，甲木日元旺无凝」：寅午合绊、寅生月干丙而泄，计之则二次受伤，师断仍旺。
+        // 【明文所及·判法补及】空亡之月支不以比和帮扶论——第十章四节·一（一）空亡填实法则 2「月支，等于没有，日元的旺衰以年支来确定」：代令为年支时其邻之月支必空，
+        //   同字者（甲辰 戊辰）原计为帮扶而与年支之受制相抵——第十一章四节 六 无子例 藤州市王某 甲辰 戊辰 丙申 甲午「年支辰土被制不旺」（2027-01-02）
+        val lingBiHe = (listOf(lingLi - 1, lingLi + 1).filter { it in 0..3 && it !in kongZhiOf(bazi) })
             .map { PillarBranchLabels[it] + bazi.pillars[it].branch.chinese }
             .filter { it.endsWith(lingBranch.chinese) }
         // 第十章·二「相刑为双方均受伤，旺者受伤力轻，弱者受伤力重」——令与它支相刑，令为旺者，其伤力轻，不计；
@@ -1990,6 +1992,13 @@ object YunBoCalculator {
     fun lingOf(bazi: BaziResult): Element = wuJiOf(lingBranchOf(bazi)).ling
 
     /**
+     * 令是否即月支本位（月支不落旬空）——月支空亡则以年支为令（[lingBranchOf]），**年支与月支同字者（甲辰 戊辰）亦然**：
+     * 不可以「令支==月支」判之（fix——2027-01-02，第十一章四节 六 无子例 藤州市王某 甲辰 戊辰 丙申 甲午 到后察出：
+     * 此前同字而月支空亡者误作月令本位——旺衰读月支之力度簿而非代令年支之、令之制神取月支、五行注曰「月令辰」而不曰「以年支辰为令」）。
+     */
+    private fun lingIsMonth(bazi: BaziResult): Boolean = bazi.monthPillar.branch !in xunKongOf(bazi)
+
+    /**
      * 四墓库之论——已授者唯第六章·1「甲乙木见辰戌丑未均论财」：
      * 「辰戌丑未在局中见日元甲乙木均论财，未土不为甲木之根。但辰丑土在局中起克火作用时也以印枭论，
      *   未戌土在局中起克金作用时也以伤食论。」
@@ -2076,7 +2085,7 @@ object YunBoCalculator {
         val lingBranch = lingBranchOf(bazi)
         val wuJi = wuJiOf(lingBranch)
         val ling = wuJi.ling
-        val monthNote = if (lingBranch == bazi.monthPillar.branch) {
+        val monthNote = if (lingIsMonth(bazi)) {
             "月令${lingBranch.chinese}·${wuJi.chinese}（${ling.chinese}旺）"
         } else {
             "月令${bazi.monthPillar.branch.chinese}空亡——以年支${lingBranch.chinese}为令·${wuJi.chinese}（${ling.chinese}旺）"
