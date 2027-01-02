@@ -1485,15 +1485,20 @@ class YunBoAnLiTest {
             //   2024 年无此盘）；月令辰空亡以年支辰为令、年干甲不贴日干——生扶皆无力；庚午运 1980–1989 含戊辰年 1988、辛未运 1990–1999 含丁丑年 1997；
             //   「局中无伤食星，未土之中藏火亦为子女星」——四土所藏之食伤亦为子女星之第二例所本（feat a5058aa ①）
             C("第十一章四节·例 上集从某 乾", arrayOf("甲", "辰", "戊", "辰", "乙", "未", "庚", "辰"), M, 1964, 1965, "从弱格", "身弱", "辰巳"),
+            // 第十一章四节·六 无子例 藤州市王某 甲辰 戊辰 丙申 甲午——「年支辰土被制不旺，丙火日元旺。」「（身旺格）」：旺衰合（身旺）、格局合（身旺格〔扶抑〕）；
+            //   未题乾坤、未附生辰与大运——暂锚乾造（生年、乾坤请师核）；甲辰年辰月之丙申日甲午时近世唯 1964-04-17 午时（1904-05-02 同柱另见；2024 年无此盘）；
+            //   月令辰空亡以年支辰为令（年支与月支同字——自 fix 72a2e3f 起正作代令，原误作月令本位）；代令年支辰为年干甲所克一次、时支午火为根不受制——
+            //   **旺衰之合赖『代令不帮扶而被制一次、日主另有时支不受制之比劫根者以旺论』**（据此盘而落；同式之上集从某 乙木无根，仍从弱）
+            C("第十一章四节·六 无子例 藤州市王某", arrayOf("甲", "辰", "戊", "辰", "丙", "申", "甲", "午"), M, 1964, 1965, "身旺格", "身旺", "辰巳"),
         )
         // 核对循环之盘数——新盘入列，此数与存档之数须一并改。
-        //   存档旺衰核对所称「一百八十一盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 163——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
+        //   存档旺衰核对所称「一百八十二盘」自 2026-12-29 起为**去重之盘数**＝此循环去重之数（现 164——同盘重出者各占一行：例十五 上集镇战某＝第八章六例一 上集镇占某、
         //   第八章四例一 上集镇张某＝第十章三节一例 重出八章四例一）＋循环外十八（YunBoCalculatorTest「旺弱核对」二表之不在本表者十三、直接构造者二〔绥凌牟某、绥凌于某——
         //   讲义四柱自相矛盾，锚见「云博案例锚点续二」「续三」〕、补锚旺衰之三盘〔第二章例二 丙子 辛丑 丙申 戊子、三节五例 岳飞、三节十例一——断言在彼〕）。
         //   旧以「此数（行数）＋循环外十五」计：循环外实为十四、行数含同盘两行，而三盘旧唯锚格局未锚旺衰——数虽同而由来不可复核（2026-12-29 以脚本逐源枚举方觉，build/yunbo_cross6.py）
-        assertEquals("核对循环之盘数", 165, cases.size)
-        assertEquals("核对循环去重之盘数", 163, cases.map { it.p.joinToString("") }.distinct().size)
-        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十八", 181, cases.map { it.p.joinToString("") }.distinct().size + 18)
+        assertEquals("核对循环之盘数", 166, cases.size)
+        assertEquals("核对循环去重之盘数", 164, cases.map { it.p.joinToString("") }.distinct().size)
+        assertEquals("旺衰核对之盘数（去重）＝核对循环去重之数＋循环外十八", 182, cases.map { it.p.joinToString("") }.distinct().size + 18)
         cases.forEach { c ->
             val q = c.p
             val bazi = chartOf(s(q[0]), b(q[1]), s(q[2]), b(q[3]), s(q[4]), b(q[5]), s(q[6]), b(q[7]), fromYear = c.from, toYear = c.to)
@@ -9045,6 +9050,80 @@ class YunBoAnLiTest {
             println("[云博第十一章四节·例 上集从某 乾] ${congMou271.birthDateTime} ${congMou271.fullBazi}｜云博：${yCongMou271.wangShuai}｜${yCongMou271.geJu}｜${yCongMou271.xunKongNote}")
             println(
                 "[云博第十一章四节·例 上集从某 乾·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
+                    "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
+            )
+        }
+        // 第十一章四节·六 无子例 藤州市王某 甲辰 戊辰 丙申 甲午（**新盘**，2027-01-02 到；讲义题「六、无子例」「藤州市王某」——「六」之目自此开讲；「此例出自《八字预测真踪》子女篇」；
+        //   未题乾坤、未附生辰与大运——暂锚乾造（「此人」；生年、乾坤请师核）。**旺衰合、格局合**（身旺·身旺格〔扶抑〕）——旺衰之合赖**新基线**『代令不帮扶而被制一次、
+        //   日主另有时支不受制之比劫根者以旺论』（据此盘而落）与同轮之 fix 72a2e3f（年支与月支同字而月支空亡者正作代令——原误作月令本位）：
+        //   「年支辰土被制不旺，丙火日元旺。局中辰土、戊土为子女，在局中被甲木克制不吉，甲木在局中无制，此人无子女。」）
+        val wangMou272 = chartOf(s("甲"), b("辰"), s("戊"), b("辰"), s("丙"), b("申"), s("甲"), b("午"), fromYear = 1964, toYear = 1965)
+        val dyWangMou272 = DaYunCalculator.compute(wangMou272, Gender.MALE)
+        val yWangMou272 = YunBoCalculator.analyze(wangMou272, dyWangMou272, Gender.MALE)
+        assertEquals("1964-04-17T11:00", wangMou272.birthDateTime.toString()) // 午时——甲辰年辰月之丙申日甲午时近世唯此一解（1904-05-02 同柱另见；2024 年无此盘）
+        assertEquals("出生后 6 年 1 个月 14 天起运", dyWangMou272.qiYunText)
+        assertEquals("1970-05-31T11:00", dyWangMou272.startDate.toString())
+        assertEquals(
+            listOf("偏印", "食神", "偏印"),
+            listOf("甲", "戊", "甲").map { tenGodOfStem(wangMou272.dayPillar.stem, s(it)).chinese },
+        ) // 「枭 食 日元 枭」
+        assertEquals("日柱丙申属甲午旬——旬空辰巳（局中月支辰空亡）——月令辰空亡，以年支辰为令", yWangMou272.xunKongNote) // 「（辰巳空）」
+        // 「年支辰土被制不旺，丙火日元旺」——**旺衰合**（新基线据此盘而落）：年支与月支同字（辰）而月支空亡——令为代令年支辰（非月令本位）；
+        //   年支辰为年干甲所克一次（同柱干克支；月支辰空亡、不以比和帮扶论）；丙火无坐下之根（日支申为财），而时支午火劫财不受制、得时干甲之生——
+        //   第七章·三「月支空亡，以年支定旺哀，但年支一次受制时应小于50%」（原文如此——「旺哀」疑当作「旺衰」）：令之力不足以定弱，综合评衡以旺论
+        assertEquals("身旺", yWangMou272.wangShuai)
+        assertEquals(
+            "第七章·一：月令为命局干支旺衰之主宰——丙火以年支辰为令（月令辰空亡），令为日主之食伤，本以弱论；然" +
+                "年支辰在局中受制一次（年干甲木克年支辰土（同柱干克支） → 受克（减力））——第七章·三：年支一次受制时应小于50%，令之力不足以定弱；" +
+                "日主又有时支午火为根，在局中不受制、可帮扶日元（第十一章一节一例2「时支卯木无伤可帮扶乙木」）——" +
+                "综合评衡，日主旺（第十一章四节 六 无子例 藤州市王某 甲辰 戊辰 丙申 甲午「年支辰土被制不旺，丙火日元旺」——【基线，待师示】）：日主旺",
+            yWangMou272.wangShuaiNote,
+        )
+        assertEquals("年干甲木克年支辰土·力大（同性）——天干作用地支，年支辰减力", yWangMou272.tongZhuNotes.first()) // 「年支辰土被制」
+        assertEquals(1, yWangMou272.zhiLiDu.first { it.label == "年支辰" }.zhi)
+        assertEquals(0, yWangMou272.zhiLiDu.first { it.label == "时支午" }.zhi) // 时支午不受制
+        assertEquals(1, yWangMou272.zhiLiDu.first { it.label == "时支午" }.zeng) // 得时干甲之生
+        // 「（身旺格）」——**格局合**：身旺格（扶抑）——日元旺而克泄耗犹有力（年支辰、月干戊、日支申）
+        assertEquals("身旺格（扶抑）", yWangMou272.geJu)
+        assertTrue(
+            yWangMou272.geJuNotes[0],
+            yWangMou272.geJuNotes[0].endsWith("本局：日元旺而克泄耗犹有力——年支辰、月干戊、日支申；抑得住——身旺格（扶抑格），用神取财、官、伤（病药见下）。"),
+        )
+        assertTrue(
+            yWangMou272.yongShenNotes[0],
+            yWangMou272.yongShenNotes[0].contains("本局身旺格：用神为财、官、伤（抑制日元），忌神为印枭、比劫；"),
+        )
+        assertEquals("财·官·伤（抑制日元）：年支辰（食神）、月干戊（食神）、月支辰（食神）、日支申（偏财）", yWangMou272.yongShenNotes[1])
+        assertEquals("印枭·比劫（扶持日元）：年干甲（偏印）、时干甲（偏印）、时支午（劫财）", yWangMou272.yongShenNotes[2])
+        assertTrue(
+            "${yWangMou272.duanYu}",
+            yWangMou272.duanYu.contains("五行：月令辰空亡——以年支辰为令·四季（土旺），土最多（3字·旺）；"),
+        ) // 五行注自同轮 fix 起曰「月令辰空亡——以年支辰为令」（原误作「月令辰」——年支与月支同字）
+        assertTrue(
+            "${yWangMou272.duanYu}",
+            yWangMou272.duanYu.endsWith("地支受制：年支辰受制一次、日支申二次受制。用神：财、官、伤（身旺——第八章·一）。"),
+        )
+        // 「局中辰土、戊土为子女」——丙火之食神即子女星：年支辰、月干戊（月支辰亦食神而空亡）；身旺格——食伤为用神
+        assertEquals(6, yWangMou272.liuQinNotes.size)
+        assertTrue(
+            yWangMou272.liuQinNotes[5],
+            yWangMou272.liuQinNotes[5].contains("男命：子——食神为子：年支辰（用神；地支主内——内部环境；受制1次；季令处旺之地）、月干戊（用神；天干主外——外部环境；为年干甲所克、得日干丙之生；季令处旺之地）、月支辰（用神；地支主内——内部环境；空亡（等于没有，分析旺衰时不予考虑）；季令处旺之地）；女——伤官为女：局中无；"),
+        )
+        // 「在局中被甲木克制不吉」——年支辰「年干甲木克年支辰土（同柱干克支） → 受克（减力）」、月干戊「甲克戊·力大（同性相克力大）」✓；
+        //   「甲木在局中无制」——局中干关系唯三条，无克、冲、合年干甲者（年干甲反克月干戊）✓；「此人无子女」——
+        //   总说「伤食在局中为用受制重或为忌力大时无子」之式：子女星为用而被忌神（印）所克制、克神无制——「受制重」之衡未授（此例子女星各受制一次），不判
+        assertEquals(
+            listOf(listOf("甲克戊·力大（同性相克力大）"), listOf("丙生戊·力大（同性相生力大）"), listOf("甲生丙·力大（同性相生力大）")),
+            yWangMou272.ganGuanXi.map { it.actions },
+        )
+        run {
+            val old = YongShenCalculator.analyze(wangMou272)
+            val strength = StrengthEngine.analyze(wangMou272)
+            val teShu = TeShuGeJuCalculator.analyze(wangMou272)
+            val jb = JinBiaoCalculator.analyze(wangMou272, null, Gender.MALE)
+            println("[云博第十一章四节·六 无子例 藤州市王某] ${wangMou272.birthDateTime} ${wangMou272.fullBazi}｜云博：${yWangMou272.wangShuai}｜${yWangMou272.geJu}｜${yWangMou272.xunKongNote}")
+            println(
+                "[云博第十一章四节·六 无子例 藤州市王某·老引擎] 强弱=$strength｜子平=${old.geJuName}｜${old.chengBai}｜身${old.strength}｜特殊格局=$teShu" +
                     "｜金镖门=${jb.quYongWay}｜${jb.quYongWay.chinese}｜弱极=${jb.ruoJi}｜旺极=${jb.wangJi}｜身${jb.strength}｜清浊=${jb.qingZhuo}",
             )
         }
